@@ -17,9 +17,9 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前工作 / Active work
 
-2026-12-13：在 stable 合入上游 Headplane 0.8.3，并完成社区 0.8.5 候选的安全修复和管理界面优化。最终验证分支上的 Build、Translations、Docs 全部通过，包括 255 项真实集成测试和 amd64／arm64 Headscale 运行验收。详见 [HISTORY.md](./HISTORY.md)。
+2026-12-13：在 stable 合入上游 Headplane 0.8.3，并完成社区 0.8.5 候选的安全修复和管理界面优化。最终验证分支上的 Build、Translations、Docs 全部通过，包括 255 项真实集成测试和 amd64／arm64 Headscale 运行验收。本机 UI 预览已启动于 `http://127.0.0.1:3000/admin/login`；当前只可查看登录页，完整管理界面需要真实 Headscale。详见 [HISTORY.md](./HISTORY.md)。
 
-Upstream Headplane 0.8.3 is merged locally. Community 0.8.5 changes are committed and pushed to an isolated CI branch; Build, Translations and Docs pass. Nothing is merged remotely or published.
+Upstream Headplane 0.8.3 is merged locally. Community 0.8.5 changes are committed and pushed to an isolated CI branch; Build, Translations and Docs pass. A local login-page preview is running at `http://127.0.0.1:3000/admin/login`; authenticated pages need a real Headscale. Nothing is merged remotely or published.
 
 ## 待办排查 / Pending investigation
 

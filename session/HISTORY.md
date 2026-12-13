@@ -4,6 +4,14 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-13：启动本机 UI 预览
+
+- **目标 / Scope**：给用户本机检查此次前端界面改动。
+- **访问 / Access**：本机 dev server 在 `http://127.0.0.1:3000/admin/login` 返回 HTTP 200，只绑定 loopback。临时配置和数据目录位于 `%TEMP%/headplane-ui-preview/`，未改仓库配置。
+- **限制 / Limits**：当前环境无 Docker CLI、无 WSL Linux 发行版，也未连接真实 Headscale；可以预览登录页，无法登录或打开需要认证的管理页。未使用模拟 Headscale、未连接生产。
+- **状态 / State**：Vite dev server 由本会话启动，当前仍运行；结束预览可停止对应的 dev server 会话。
+- **English**：Started a loopback-only Vite preview at `/admin/login` using temporary config and data. The login page returns HTTP 200. With no local Docker/WSL runtime or real Headscale, authenticated admin pages cannot be previewed; no fake or production Headscale was used.
+
 ## 2026-12-13：上游 0.8.3、安全修复与管理界面优化
 
 - **目标 / Scope**：在 `stable` 同步上游 Headplane `v0.8.3`，同时修复登录、会话和设备权限问题，并整理中英文管理界面。版本继续使用三段 SemVer；社区镜像候选为 `0.8.5`，不使用四段修订号。
