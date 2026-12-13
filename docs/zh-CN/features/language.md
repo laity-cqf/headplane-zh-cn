@@ -4,7 +4,7 @@
 
 [English](/features/language)
 
-本页说明社区维护仓库 `laity-cqf/headplane-zh-cn` 的 **0.8 发布线**，基于上游 [tale/headplane](https://github.com/tale/headplane) 0.8.2，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。保留上游 MIT 许可证原文及原作者版权声明。本发布线保留原有界面、VitePress 文档工具链、配置、权限及兼容要求，不引入 `main` 的新版界面或新功能。
+本页说明社区维护仓库 `laity-cqf/headplane-zh-cn` 的 **0.8 发布线**，基于上游 [tale/headplane](https://github.com/tale/headplane) 0.8.3，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。保留上游 MIT 许可证原文及原作者版权声明。社区版 0.8.5 优化了管理界面布局，同时保留本发布线的 VitePress 文档工具链、配置、权限及兼容要求，不引入 `main` 的新版界面或新功能。
 
 ## 当前范围 {#current-scope}
 
@@ -16,7 +16,9 @@
 
 [访问控制与策略编辑器](/zh-CN/features/acls)也已接入：访问规则、SSH 规则、主机别名、标签、用户组、提示、解析说明及编辑器控件。切换语言保留草稿和策略原始值。
 
-[DNS](/zh-CN/features/dns)、[设置](/zh-CN/features/settings)和[浏览器 SSH](/zh-CN/features/ssh)现已支持双语。全部 VitePress 页面均有中文版本，包括安装、配置、SSO、NixOS 选项、架构及完整历史更新日志；导航、本地搜索和语言切换支持根路径及 /0.8/ 归档。翻译及容器验收已完成，社区维护版 `v0.8.4-zh` 已发布，正式镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`（amd64/arm64）。
+[DNS](/zh-CN/features/dns)、[设置](/zh-CN/features/settings)和[浏览器 SSH](/zh-CN/features/ssh)现已支持双语。全部 VitePress 页面均有中文版本，包括安装、配置、SSO、NixOS 选项、架构及完整历史更新日志；导航、本地搜索和语言切换支持根路径及 /0.8/ 归档。翻译及容器验收已完成，社区维护版 `v0.8.5-zh` 已发布，正式镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5`（amd64/arm64）。
+
+社区版 0.8.5 将上游基础更新至 0.8.3，优化管理界面布局，并包含登录和授权安全修复，同时保留社区版 0.8.4 引入的 Headscale 0.29 管理功能。
 
 ## 选择界面语言 {#choose-the-interface-language}
 
@@ -64,7 +66,7 @@ pnpm i18n:check
 
 社区维护仓库只保留两条长期分支：`main` 跟随上游开发，`stable` 跟随上游最新正式发行标签。上游升级后继续更新 `stable`，不为每个版本新建分支；兼容范围和构建工具随对应上游版本保持一致。
 
-社区版本标签例如 `v0.8.2-zh`。每个已发布版本都在 GitHub Releases 保留源码、双语文档快照、正式多架构镜像的摘要和校验和。Docker 完整镜像标签使用 `vX.Y.Z`，例如 `v0.8.2`；GitHub Release/Git 标签保留 `-zh`。完整镜像标签不重复使用；`latest`、`0.8` 可以前移。后续仅发布普通正式镜像，保留 amd64/arm64。源码使用 GitHub 自带 ZIP/tar.gz，后续发行不再附加重复的源码包。默认沿用上游版本，不添加修订号。明确要求提前交付维护修正时，可在 `.github/fork-release.json` 单独记录社区补丁版本，绑定真实上游提交并附双语发行说明。社区 0.8.3 基于上游 0.8.2，增加 JSON/HuJSON 的 ACL、Grants 兼容。社区 0.8.4 在相同上游基础上增加 [Headscale 0.29 可视化操作](/features/headscale-029)。下次升级上游时清除或重新绑定此覆盖记录；若标签已占用，选择下一个未使用的社区版本。旧镜像、标签和附件保持原样。临时 PR 分支合并后自动删除。
+社区版本标签例如 `v0.8.2-zh`。每个已发布版本都在 GitHub Releases 保留源码、双语文档快照、正式多架构镜像的摘要和校验和。Docker 完整镜像标签使用 `vX.Y.Z`，例如 `v0.8.2`；GitHub Release/Git 标签保留 `-zh`。完整镜像标签不重复使用；`latest`、`0.8` 可以前移。后续仅发布普通正式镜像，保留 amd64/arm64。源码使用 GitHub 自带 ZIP/tar.gz，后续发行不再附加重复的源码包。默认沿用上游版本，不添加修订号。明确要求提前交付维护修正时，可在 `.github/fork-release.json` 单独记录社区补丁版本，绑定真实上游提交并附双语发行说明。社区 0.8.3 基于上游 0.8.2，增加 JSON/HuJSON 的 ACL、Grants 兼容。社区 0.8.4 在相同上游基础上增加 [Headscale 0.29 可视化操作](/features/headscale-029)。社区 0.8.5 将上游基础升级至 0.8.3，并优化管理界面和安全性。下次升级上游时清除或重新绑定此覆盖记录；若标签已占用，选择下一个未使用的社区版本。旧镜像、标签和附件保持原样。临时 PR 分支合并后自动删除。
 
 本项目是非官方社区维护版本，完整保留上游 MIT 许可证及来源说明。验收门禁和操作步骤见仓库内的 `session/MAINTENANCE.zh-CN.md`。
 

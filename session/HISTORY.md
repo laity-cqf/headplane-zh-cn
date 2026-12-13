@@ -4,12 +4,22 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-13：准备发行社区版 v0.8.5-zh
+
+- **目标 / Scope**：按用户要求发布稳定分支社区版本，使用三段镜像版本 `v0.8.5` 和 GitHub 标签 `v0.8.5-zh`；基础上游为 Headplane 0.8.3。
+- **兼容范围 / Compatibility**：确认 Headscale 最新稳定版为 0.29.8，将其加入 `tests/integration/setup/env.ts` canonical matrix；同步更新部署指南中的 Headplane 0.8.3 基础和 Headscale 测试范围。
+- **文档 / Docs**：更新双语 README、部署 Compose、Docker 安装和 Headscale 0.29／语言维护文档至候选 0.8.5，并复核相关翻译指纹；scope.upstreamCommit 绑定到 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`。
+- **本地验证 / Local validation**：类型检查、315 项单元测试、lint、`pnpm i18n:check`、`pnpm i18n:release`、发行翻译状态、VitePress 文档构建和变更文件格式检查通过。GHCR 完整镜像标签 `v0.8.5` 确认为未占用。Headscale 0.29.8 的真实集成与双架构镜像验收需在最终 stable push CI 重新执行。
+- **发行门禁 / Release gate**：`.github/fork-release.json` 当前 `publicationReady: false`；没有推送、打标签或发布。旧的 Build、Translations、Docs 通过结果来自独立验证提交，不替代最终 stable SHA 的 push CI。
+- **下一步 / Next**：提交并推送候选 stable 源码，等待同一 stable SHA 的 Build（含 0.29.8 集成及 amd64／arm64 运行）、Translations、Docs 全部通过；再更新 accepted 状态并对最终 stable SHA 重跑门禁，最后使用发行脚本打唯一新标签并推送该标签。
+- **English**：Preparing community release v0.8.5-zh on upstream Headplane 0.8.3. Added Headscale 0.29.8 to the canonical matrix and updated bilingual release/deployment docs. Local checks pass and image tag v0.8.5 is unused. Publication remains disabled pending successful push workflows on the exact final stable commit.
+
 ## 2026-12-13：启动本机 UI 预览
 
 - **目标 / Scope**：给用户本机检查此次前端界面改动。
 - **访问 / Access**：本机 dev server 在 `http://127.0.0.1:3000/admin/login` 返回 HTTP 200，只绑定 loopback。临时配置和数据目录位于 `%TEMP%/headplane-ui-preview/`，未改仓库配置。
 - **限制 / Limits**：当前环境无 Docker CLI、无 WSL Linux 发行版，也未连接真实 Headscale；可以预览登录页，无法登录或打开需要认证的管理页。未使用模拟 Headscale、未连接生产。
-- **状态 / State**：Vite dev server 由本会话启动，当前仍运行；结束预览可停止对应的 dev server 会话。
+- **状态 / State**：Vite dev server 已按用户要求停止。
 - **English**：Started a loopback-only Vite preview at `/admin/login` using temporary config and data. The login page returns HTTP 200. With no local Docker/WSL runtime or real Headscale, authenticated admin pages cannot be previewed; no fake or production Headscale was used.
 
 ## 2026-12-13：上游 0.8.3、安全修复与管理界面优化
