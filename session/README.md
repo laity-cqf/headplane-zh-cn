@@ -11,15 +11,15 @@ Start here and read the newest history entries. Read the relevant manual section
 - 发行源码：`28b94da361b005b1d8bca7d42ac0f3c1f4192a07`；真实上游 Headplane 基础为 `0.8.2`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.4` 已包含 ACL／Grants、子网网关列表及 Headscale 0.29 的节点能力、应用授权、策略测试／校验、SSH check、认证审批和服务器设置。
-- 本地 stable 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`。安全修复和管理界面优化仍是未发布的工作区改动。
-- 社区候选版为 `0.8.5`，发行清单已记录上游基线但 `publicationReady: false`。未推送、未打标签、未构建镜像或操作生产；正式版本仍为 `v0.8.4-zh`。
+- 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`。社区修复和 UI 优化已提交到本地，并推送到独立验证分支 `codex/ci-0.8.5-full-tests`。
+- 最终验证提交 `ce07007d6c9e5eec195d4bc53fee2f0f7b088b0d` 的 Build、Translations、Docs 均通过。社区候选版 `0.8.5` 的发行清单仍为 `publicationReady: false`；未创建 PR、未推送远端 `stable`、未打标签或发布镜像，也未操作生产。正式版本仍为 `v0.8.4-zh`。
 - 核对日期：2026-12-13。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
 
 ## 当前工作 / Active work
 
-2026-12-13：在 stable 合入上游 Headplane 0.8.3，并准备社区 0.8.5 的安全修复和管理界面优化。工作区变更已通过前端类型检查、315 项单元测试、Go 全仓测试、翻译检查和文档构建；真实集成测试因当前环境没有可用的 Docker 容器运行时而未通过。详见 [HISTORY.md](./HISTORY.md)。
+2026-12-13：在 stable 合入上游 Headplane 0.8.3，并完成社区 0.8.5 候选的安全修复和管理界面优化。最终验证分支上的 Build、Translations、Docs 全部通过，包括 255 项真实集成测试和 amd64／arm64 Headscale 运行验收。详见 [HISTORY.md](./HISTORY.md)。
 
-Upstream Headplane 0.8.3 is merged on local stable. Community 0.8.5 UI and security changes remain uncommitted and unpublished. Go tests pass; real integration tests need a working Docker runtime.
+Upstream Headplane 0.8.3 is merged locally. Community 0.8.5 changes are committed and pushed to an isolated CI branch; Build, Translations and Docs pass. Nothing is merged remotely or published.
 
 ## 待办排查 / Pending investigation
 
