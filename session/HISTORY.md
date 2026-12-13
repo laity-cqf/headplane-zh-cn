@@ -4,6 +4,14 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-13：正式发行社区版 v0.8.5-zh
+
+- **发行 / Release**：[GitHub Release v0.8.5-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.5-zh) 已正式发布并锁定为不可变版本。源码 stable SHA：`bb2256f54815f3651643e0da696e94a17b9fa92e`；上游 Headplane 0.8.3，Headscale 矩阵包含 0.29.8。
+- **镜像 / Image**：`ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5`，amd64／arm64；多架构摘要 `sha256:f01cc2dbea94b5a9a60c49943b6c1d24f33bd7c60214b8b2251d40a46bd3ba91`。Release 附带 `docs-root.tar.gz`、`docs-archive.tar.gz`、`release-manifest.json` 和 `SHA256SUMS`；未重复附加源码归档。
+- **最终 CI / Final checks**：[Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209457)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209382)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209530)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49106328438) 全部成功。Build 包含 315 项单元测试、Go、Nix、Headscale 0.27.0 至 0.29.8 集成及 amd64／arm64 真实运行验收。首次 Build 暴露容器 smoke 脚本不接受格式化版本数组尾逗号的问题；修复及回归测试包含于最终源码。
+- **状态 / State**：`.github/fork-release.json` 已接受并与 stable 来源绑定。未部署或操作生产服务。
+- **English**：Published immutable community release v0.8.5-zh from stable `bb2256f5`, based on upstream Headplane 0.8.3. The final Build, Translations, Docs and Release workflows passed, including Headscale 0.29.8 integration and real amd64/arm64 runtime acceptance. The final image digest and bilingual documentation/checksum assets are recorded above. No production deployment was performed.
+
 ## 2026-12-13：准备发行社区版 v0.8.5-zh
 
 - **目标 / Scope**：按用户要求发布稳定分支社区版本，使用三段镜像版本 `v0.8.5` 和 GitHub 标签 `v0.8.5-zh`；基础上游为 Headplane 0.8.3。

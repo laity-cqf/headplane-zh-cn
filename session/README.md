@@ -7,19 +7,19 @@ Start here and read the newest history entries. Read the relevant manual section
 ## 当前状态
 
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
-- 最新已核对正式版：[`v0.8.4-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.4-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`，支持 amd64／arm64。
-- 发行源码：`28b94da361b005b1d8bca7d42ac0f3c1f4192a07`；真实上游 Headplane 基础为 `0.8.2`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
+- 最新已核对正式版：[`v0.8.5-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.5-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5`，支持 amd64／arm64；Release 与附件已锁定为不可变。
+- 发行源码：`bb2256f54815f3651643e0da696e94a17b9fa92e`；上游 Headplane `0.8.3`（`8b9b679e793c40404fe9d3604bb792fab2a2e69c`）；镜像摘要 `sha256:f01cc2dbea94b5a9a60c49943b6c1d24f33bd7c60214b8b2251d40a46bd3ba91`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
-- `0.8.4` 已包含 ACL／Grants、子网网关列表及 Headscale 0.29 的节点能力、应用授权、策略测试／校验、SSH check、认证审批和服务器设置。
-- 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`。社区修复和 UI 优化已提交本地；完整 CI 曾在独立分支通过。
-- 正在准备社区发行 `v0.8.5-zh`：Headscale 矩阵扩展到 0.29.8，中英文部署示例与当前发行版本对齐。容器验收脚本解析修复已通过独立回归测试；Build、Translations、Docs 在 stable `83a57899` 上全绿。发行清单已记录候选接受状态，最终 stable SHA 的发布门禁待重跑；正式版本仍为 `v0.8.4-zh`。
+- `0.8.5` 保留 Headscale 0.29 ACL／Grants、子网和设置功能，更新上游 Agent 修复，优化管理界面并包含登录／授权安全修复。Build、Translations、Docs、Headscale 0.29.8 集成和双架构匿名运行验收均通过。
+- 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`；社区发行提交 `bb2256f5`。
+- 发布验收：[Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209457)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209382)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209530)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49106328438) 全部通过。未操作生产。
 - 核对日期：2026-12-13。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
 
 ## 当前工作 / Active work
 
-2026-12-13：社区 `0.8.5` 发布准备进行中。Headscale 0.29.8 已加入最终矩阵，容器验收脚本解析修复已通过；stable `83a57899` 的 Build、Translations、Docs 全部通过。发行清单状态提交更新后仍需在最终 stable SHA 重跑 push CI，再打标签发布。详见 [HISTORY.md](./HISTORY.md)。
+2026-12-13：社区版 `v0.8.5-zh` 已发布且不可变。双架构镜像、双语文档快照、摘要和校验和已附发行页，CI 全部通过。详见 [HISTORY.md](./HISTORY.md)。
 
-Community 0.8.5 release preparation is in progress. The smoke-matrix parser fix passed; Build, Translations and Docs are green on stable `83a57899`. The accepted-state update requires one final exact-SHA push CI run before tagging.
+Community v0.8.5-zh is published and immutable. Multi-architecture images, bilingual docs, digests and checksums are attached; all release CI passed.
 
 ## 待办排查 / Pending investigation
 
