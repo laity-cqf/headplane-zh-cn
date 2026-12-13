@@ -9,10 +9,11 @@ Newest entries first. Record actual changes, validation, source references, rele
 - **目标 / Scope**：按用户要求发布稳定分支社区版本，使用三段镜像版本 `v0.8.5` 和 GitHub 标签 `v0.8.5-zh`；基础上游为 Headplane 0.8.3。
 - **兼容范围 / Compatibility**：确认 Headscale 最新稳定版为 0.29.8，将其加入 `tests/integration/setup/env.ts` canonical matrix；同步更新部署指南中的 Headplane 0.8.3 基础和 Headscale 测试范围。
 - **文档 / Docs**：更新双语 README、部署 Compose、Docker 安装和 Headscale 0.29／语言维护文档至候选 0.8.5，并复核相关翻译指纹；scope.upstreamCommit 绑定到 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`。
-- **本地验证 / Local validation**：类型检查、315 项单元测试、lint、`pnpm i18n:check`、`pnpm i18n:release`、发行翻译状态、VitePress 文档构建和变更文件格式检查通过。GHCR 完整镜像标签 `v0.8.5` 确认为未占用。Headscale 0.29.8 的真实集成与双架构镜像验收需在最终 stable push CI 重新执行。
-- **发行门禁 / Release gate**：`.github/fork-release.json` 当前 `publicationReady: false`；没有推送、打标签或发布。旧的 Build、Translations、Docs 通过结果来自独立验证提交，不替代最终 stable SHA 的 push CI。
-- **下一步 / Next**：提交并推送候选 stable 源码，等待同一 stable SHA 的 Build（含 0.29.8 集成及 amd64／arm64 运行）、Translations、Docs 全部通过；再更新 accepted 状态并对最终 stable SHA 重跑门禁，最后使用发行脚本打唯一新标签并推送该标签。
-- **English**：Preparing community release v0.8.5-zh on upstream Headplane 0.8.3. Added Headscale 0.29.8 to the canonical matrix and updated bilingual release/deployment docs. Local checks pass and image tag v0.8.5 is unused. Publication remains disabled pending successful push workflows on the exact final stable commit.
+- **本地验证 / Local validation**：类型检查、315 项单元测试、lint、18 项发行／自动化脚本测试、`pnpm i18n:check`、`pnpm i18n:release`、发行翻译状态、VitePress 文档构建和变更文件格式检查通过。GHCR 完整镜像标签 `v0.8.5` 确认为未占用。候选 stable `68b07835` 的 Build 中，集成测试、Go、Nix 和容器构建通过；Translations／Docs 也通过。amd64／arm64 runtime 步骤失败在 `container-smoke.mjs` 对带尾逗号的多行 Headscale 版本数组直接调用 `JSON.parse`，未执行 Headscale 镜像测试。
+- **修复 / Fix**：新增共享的 Headscale 版本矩阵解析器，接受格式化 TypeScript 数组中的尾逗号；增加回归测试覆盖 stable `HS_VERSIONS` 和 main `HEADSCALE_VERSIONS` 两种导出名。修复尚未推送。
+- **发行门禁 / Release gate**：`.github/fork-release.json` 当前 `publicationReady: false`；标签和镜像尚未发布。旧的 Build、Translations、Docs 通过结果来自修复前提交，不替代修复后最终 stable SHA 的 push CI。
+- **下一步 / Next**：提交并推送 smoke 解析修复，重新运行 stable push Build、Translations、Docs；确认 0.29.8 真实集成及 amd64／arm64 运行通过。再置 accepted 状态并对最终 stable SHA 重跑门禁，之后才可打唯一新标签并推送该标签。
+- **English**：Preparing community release v0.8.5-zh on upstream Headplane 0.8.3. The first stable push passed translation, docs, integration, Go and Nix checks but exposed a smoke-script JSON parser that rejected the formatted matrix's trailing comma before runtime Headscale checks. A shared parser and regression test are ready; publication remains disabled until a new exact stable push passes all gates.
 
 ## 2026-12-13：启动本机 UI 预览
 

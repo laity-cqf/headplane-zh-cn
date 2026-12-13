@@ -3,11 +3,15 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { readHeadscaleVersions } = require("./headscale-matrix.cjs");
 
 const docker = (...args) =>
   execFileSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -18,16 +22,7 @@ if (!image || !/^linux\/(amd64|arm64)$/.test(platform ?? ""))
 const mainHarness = existsSync("tests/harness/versions.ts");
 const versionFile = mainHarness ? "tests/harness/versions.ts" : "tests/integration/setup/env.ts";
 const text = readFileSync(versionFile, "utf8");
-const declaration = text.match(
-  new RegExp(
-    `export const ${mainHarness ? "HEADSCALE_VERSIONS" : "HS_VERSIONS"} = (\\[[^\\]]+\\]) as const;`,
-  ),
-);
-if (!declaration)
-  throw new Error("Cannot read canonical Headscale version matrix; update the harness adapter");
-const versions = JSON.parse(declaration[1]);
-if (!versions.length || !versions.every((v) => /^\d+\.\d+\.\d+$/.test(v)))
-  throw new Error("Invalid Headscale versions");
+const versions = readHeadscaleVersions(text, mainHarness ? "HEADSCALE_VERSIONS" : "HS_VERSIONS");
 const { startHeadscale } = await import(
   pathToFileURL(
     resolve(
@@ -38,11 +33,27 @@ const { startHeadscale } = await import(
 // A registry digest can identify an index. Inspect its selected platform rather
 // than Docker's host-default entry, which may have no downloaded image config.
 assert.equal(
-  docker("image", "inspect", "--platform", platform, image, "--format", "{{.Os}}/{{.Architecture}}"),
+  docker(
+    "image",
+    "inspect",
+    "--platform",
+    platform,
+    image,
+    "--format",
+    "{{.Os}}/{{.Architecture}}",
+  ),
   platform,
 );
 const entrypoint = JSON.parse(
-  docker("image", "inspect", "--platform", platform, image, "--format", "{{json .Config.Entrypoint}}"),
+  docker(
+    "image",
+    "inspect",
+    "--platform",
+    platform,
+    image,
+    "--format",
+    "{{json .Config.Entrypoint}}",
+  ),
 );
 // Distroless uses an absolute Node entrypoint; the debug image puts Node on PATH.
 // /proc/1/exe points at the QEMU interpreter during cross-architecture checks.

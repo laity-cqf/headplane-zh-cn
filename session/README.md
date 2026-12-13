@@ -12,14 +12,14 @@ Start here and read the newest history entries. Read the relevant manual section
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.4` 已包含 ACL／Grants、子网网关列表及 Headscale 0.29 的节点能力、应用授权、策略测试／校验、SSH check、认证审批和服务器设置。
 - 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`。社区修复和 UI 优化已提交本地；完整 CI 曾在独立分支通过。
-- 正在准备社区发行 `v0.8.5-zh`：Headscale 矩阵扩展到 0.29.8，中英文部署示例与当前发行版本对齐。当前发行清单保持 `publicationReady: false`；尚未推送远端 `stable`、打标签或发布镜像。正式版本仍为 `v0.8.4-zh`。
+- 正在准备社区发行 `v0.8.5-zh`：Headscale 矩阵扩展到 0.29.8，中英文部署示例与当前发行版本对齐。首个候选 stable commit 已推送；Build 中的容器验收脚本未能解析格式化后的版本数组，修复和回归测试正在本地处理。`publicationReady: false`；正式版本仍为 `v0.8.4-zh`。
 - 核对日期：2026-12-13。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
 
 ## 当前工作 / Active work
 
-2026-12-13：社区 `0.8.5` 发布准备进行中。源码已经通过上一轮 Build、Translations、Docs；Headscale 0.29.8 现已加入最终发布矩阵，双语部署文档和复核指纹已更新，最终 `stable` push CI 待执行。本机 UI 预览已停止。详见 [HISTORY.md](./HISTORY.md)。
+2026-12-13：社区 `0.8.5` 发布准备进行中。最终矩阵已加入 Headscale 0.29.8；首个 stable push 的 Build 在容器验收脚本解析矩阵时失败，Translations、Docs、集成测试和 Go 测试通过。解析器回归修复已写好，本机 UI 预览已停止。详见 [HISTORY.md](./HISTORY.md)。
 
-Community 0.8.5 release preparation is in progress. Headplane 0.8.3 is merged locally; Headscale 0.29.8 is included in the final compatibility matrix. Final stable push CI is pending. No tag or image has been published.
+Community 0.8.5 release preparation is in progress. The first stable push exposed a container-smoke parser issue with formatted version arrays; a fix and regression test are ready. Translations, Docs, integration tests and Go tests passed. Publication remains disabled.
 
 ## 待办排查 / Pending investigation
 
