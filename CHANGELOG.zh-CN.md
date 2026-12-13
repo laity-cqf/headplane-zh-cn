@@ -3,10 +3,13 @@
 ## 升级步骤 {#upgrading}
 
 - 使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` 获取 Headscale 0.29 可视化操作。修改服务器设置前，以可写方式挂载 Headscale YAML；未配置 Docker 集成时，保存后完整重启 Headscale。在 Headscale 0.29.7+ 启用 SSH 环境变量转发前，将 SSH 目标客户端升级到 Tailscale 1.104.4+。
+- Headplane SSO 现在会在能读取 Headscale 配置时执行 `oidc.allowed_domains`、`oidc.allowed_groups` 和 `oidc.allowed_users` 限制。升级前确认预期管理员符合这些限制；若组声明需要提供商 scope，请先将其加入 `oidc.scope`。
 
 - 将社区镜像地址改为 `ghcr.io/laity-cqf/headplane-zh-cn`，保留原版本标签或摘要。GitHub 账号已更名，已发布镜像内容及应用数据不变。
 
 ## 变更 {#changes}
+
+- 管理界面调整为桌面侧边导航、移动端可滚动紧凑导航、统一页面标题，以及分组设置卡片。
 
 - 维护入口统一到 session/，提供任务索引和持续记录；合并重复指南与过时进度报告，并从 Git 和 Docker 构建中排除私有部署资料。
 
@@ -35,6 +38,11 @@
 
 ## 修复 {#fixes}
 
+- Agent 遇到没有 Tailscale 地址的节点时会跳过该节点，不再崩溃；同时信任 `NODE_EXTRA_CA_CERTS` 和 `headscale.tls_cert_path` 指定的额外 CA，并保留系统证书。
+- 会话 Cookie 现为 `HttpOnly`。设备所有者只能修改名称、过期时间或删除自己拥有且未加标签的设备；修改标签、路由、密钥过期和所有者需要设备管理权限。自助创建的认证密钥不能附加 ACL 标签。
+- 禁用 API 密钥登录且 SSO 提供商可用时，服务端会拒绝 API 密钥登录。Headplane SSO 会执行可读取到的 Headscale 域名、组和用户限制，并为 owner 保留恢复路径。
+- 会话过期后的实时更新流返回 401，不再产生服务器错误。认证密钥过期状态依据服务器时钟判断，新建 SSO 账号也会记录首次登录时间。
+
 - 社区仓库链接、镜像示例、上游通知及发布自动化已改用 GitHub 新账号 `laity-cqf`。历史不可变发行仍按原始记录的所有者和校验和验收。
 
 - 容器发行检查现按指定平台读取多架构镜像，并核对实际运行的 Node 架构。镜像上传成功但验收失败时，可通过恢复工作流验证并发布原始产物，无需重建镜像或修改版本标签。
@@ -45,6 +53,13 @@
 
 - 用户行和 OIDC 删除提示不再嵌套段落，避免无效 HTML 和用户列表水合错误。
 - 自定义表单错误对用户和辅助技术可见，设备菜单按钮保留双语可访问名称。
+
+# 0.8.3（2026年12月12日） {#_0-8-3-december-12-2026}
+
+## 修复 {#fixes-0-8-3}
+
+- Agent 遇到没有地址的节点（例如节点地址不在 Headscale 当前地址前缀内）时不再崩溃；跳过该节点并继续同步其他设备（关闭上游 [#728](https://github.com/tale/headplane/issues/728)）。
+- Agent 现会信任与 Headplane 相同的额外证书颁发机构，包括 `NODE_EXTRA_CA_CERTS` 和 `headscale.tls_cert_path`，以便连接使用私有 CA 的 Headscale，同时保留公共证书信任（关闭上游 [#706](https://github.com/tale/headplane/issues/706)）。
 
 # 0.8.2（2026年10月22日） {#_0-8-2-october-22-2026}
 

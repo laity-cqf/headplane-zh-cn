@@ -17,9 +17,7 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
   return (
     <footer
       className={cn(
-        "fixed w-full bottom-0 left-0 z-20",
-        "bg-mist-50 dark:bg-mist-950",
-        "dark:border-t dark:border-mist-800",
+        "mt-8 w-full border-t border-mist-200 bg-mist-50/80 dark:border-mist-800 dark:bg-mist-950/80",
       )}
     >
       <div className="container flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

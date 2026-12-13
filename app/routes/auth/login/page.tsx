@@ -53,16 +53,19 @@ export async function loader({ request, context, url }: Route.LoaderArgs) {
     oidcService &&
     config.oidc?.disable_api_key_login &&
     oidcStatus?.state === "ready" &&
-    urlState !== "logout"
+    urlState !== "logout" &&
+    !urlState?.startsWith("error_")
   ) {
     return redirect("/oidc/start");
   }
 
   const isOidcConnectorEnabled = oidcStatus?.state === "ready";
+  const isApiKeyLoginEnabled = !(isOidcConnectorEnabled && config.oidc?.disable_api_key_login);
   const oidcErrorCodes = oidcStatus?.state === "error" ? [oidcStatus.error.code] : [];
 
   return {
     isCookieSecureEnabled: config.server.cookie_secure,
+    isApiKeyLoginEnabled,
     isOidcConnectorEnabled,
     oidcErrorCodes,
     urlState,
@@ -80,7 +83,13 @@ function logLoginOidcError(context: string, error: OidcError): void {
 
 export default function Page({ loaderData, actionData }: Route.ComponentProps) {
   const { t } = useI18n();
-  const { isCookieSecureEnabled, isOidcConnectorEnabled, oidcErrorCodes, urlState } = loaderData;
+  const {
+    isApiKeyLoginEnabled,
+    isCookieSecureEnabled,
+    isOidcConnectorEnabled,
+    oidcErrorCodes,
+    urlState,
+  } = loaderData;
 
   const [showCookieWarning, setShowCookieWarning] = useState(false);
   const [params] = useSearchParams();
@@ -152,31 +161,33 @@ export default function Page({ loaderData, actionData }: Route.ComponentProps) {
             <Card.Title>{t("login.welcome")}</Card.Title>
             <LanguageSwitch compact />
           </div>
-          <Form method="POST">
-            <Card.Text>
-              <Message
-                id="login.instructions"
-                values={{ command: <Code>headscale apikeys create</Code> }}
-              />
-            </Card.Text>
-            <Input
-              className="mt-8 mb-2"
-              required
-              label={t("login.keyLabel")}
-              labelHidden
-              name="api_key"
-              placeholder={t("login.keyLabel")}
-              type="password"
-            />
-            {actionData?.success === false ? (
-              <Card.Text className="mb-2 text-sm text-red-600 dark:text-red-300">
-                {t(actionData.messageKey)}
+          {isApiKeyLoginEnabled ? (
+            <Form method="POST">
+              <Card.Text>
+                <Message
+                  id="login.instructions"
+                  values={{ command: <Code>headscale apikeys create</Code> }}
+                />
               </Card.Text>
-            ) : undefined}
-            <Button className="w-full" type="submit" variant="heavy">
-              {t("login.signIn")}
-            </Button>
-          </Form>
+              <Input
+                className="mt-8 mb-2"
+                required
+                label={t("login.keyLabel")}
+                labelHidden
+                name="api_key"
+                placeholder={t("login.keyLabel")}
+                type="password"
+              />
+              {actionData?.success === false ? (
+                <Card.Text className="mb-2 text-sm text-red-600 dark:text-red-300">
+                  {t(actionData.messageKey)}
+                </Card.Text>
+              ) : undefined}
+              <Button className="w-full" type="submit" variant="heavy">
+                {t("login.signIn")}
+              </Button>
+            </Form>
+          ) : null}
           {isOidcConnectorEnabled ? (
             <RouterLink to="/oidc/start" prefetch="none" reloadDocument>
               <Button className="mt-2 w-full" disabled={oidcErrorCodes.length > 0} variant="light">

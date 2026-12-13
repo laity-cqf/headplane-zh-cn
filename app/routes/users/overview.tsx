@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import PageError from "~/components/page-error";
+import PageHeader from "~/components/page-header";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { useI18n } from "~/i18n/provider";
@@ -194,8 +195,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
     <>
-      <h1 className="mb-1.5 text-2xl font-medium">{t("users.title")}</h1>
-      <p className="text-md mb-8">{t("users.description")}</p>
+      <PageHeader description={t("users.description")} title={t("users.title")} />
       <ManageBanner isDisabled={!loaderData.writable} oidc={loaderData.oidc} />
 
       {loaderData.apiError && (

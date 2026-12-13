@@ -67,6 +67,7 @@ export default {
   "login.error.noExpiration": "That API key has no expiration. Create a new one.",
   "login.error.expired": "That API key has expired.",
   "login.error.unavailable": "Couldn't check the API key. See the server logs.",
+  "login.error.apiKeyDisabled": "API key sign-in is turned off. Continue with SSO.",
   "logout.title": "You're signed out",
   "logout.description": "You can close this window.",
   "logout.signIn": "Sign in again",
@@ -89,6 +90,8 @@ export default {
     "Unable to complete SSO login due to missing or invalid session data. Ensure that your Headplane cookie configuration is correct and that your browser is accepting cookies.",
   "oidc.noSubject":
     "The SSO provider did not return a valid user identifier. Please ensure your SSO provider is correctly configured to provide the {claim} claim.",
+  "oidc.notAllowed":
+    "This account isn't allowed to sign in. Ask an administrator to check the sign-in restrictions.",
   "oidc.authFailed":
     "Authentication with the SSO provider failed. Please try again later. Headplane logs may provide more information.",
   "oidc.unknown": "An unknown error occurred during OIDC authentication. Please try again later.",

@@ -20,6 +20,7 @@ export function createOidcStateCookie(config: HeadplaneConfig) {
 
   return {
     ...cookie,
+    clear: async (): Promise<string> => cookie.serialize("", { expires: new Date(0) }),
     serialize: async (value: OidcStateCookie): Promise<string> => {
       return cookie.serialize(value);
     },

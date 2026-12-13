@@ -17,6 +17,7 @@ import Code from "~/components/code";
 import Link from "~/components/link";
 import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
+import PageHeader from "~/components/page-header";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/tabs";
 import { Message, useI18n } from "~/i18n/provider";
 import { isApiError } from "~/server/headscale/api/error-client";
@@ -154,24 +155,26 @@ export default function Page({
           />
         </Notice>
       ) : undefined}
-      <h1 className="mb-4 text-2xl font-medium">{t("acls.title")}</h1>
-      <p className="mb-4 max-w-prose">
-        <Message
-          id="acls.description"
-          values={{
-            tailscale: (
-              <Link external styled to="https://tailscale.com/kb/1018/acls">
-                {t("acls.tailscaleGuide")}
-              </Link>
-            ),
-            headscale: (
-              <Link external styled to="https://headscale.net/stable/ref/acls/">
-                {t("acls.headscaleDocs")}
-              </Link>
-            ),
-          }}
-        />
-      </p>
+      <PageHeader
+        description={
+          <Message
+            id="acls.description"
+            values={{
+              tailscale: (
+                <Link external styled to="https://tailscale.com/kb/1018/acls">
+                  {t("acls.tailscaleGuide")}
+                </Link>
+              ),
+              headscale: (
+                <Link external styled to="https://headscale.net/stable/ref/acls/">
+                  {t("acls.headscaleDocs")}
+                </Link>
+              ),
+            }}
+          />
+        }
+        title={t("acls.title")}
+      />
       {fetcher.data?.error !== undefined ? (
         <Notice title={t("acls.error.syntaxTitle")} variant="error">
           {fetcher.data.errorDetail}

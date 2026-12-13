@@ -60,6 +60,10 @@ export async function authKeysAction({ request, context }: Route.ActionArgs) {
         .map((t) => t.trim())
         .filter((t) => t.length > 0);
 
+      if (aclTags.length > 0 && !canGenerateAny) {
+        return data(t("authKeys.error.tagsForbidden"), { status: 403 });
+      }
+
       if (!user && aclTags.length === 0) {
         return data(t("authKeys.error.userOrTag"), {
           status: 400,

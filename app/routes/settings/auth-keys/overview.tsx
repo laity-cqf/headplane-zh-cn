@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Code from "~/components/code";
 import Link from "~/components/link";
 import Notice from "~/components/notice";
+import PageHeader from "~/components/page-header";
 import Select from "~/components/select";
 import TableList from "~/components/table-list";
 import { useI18n } from "~/i18n/provider";
@@ -98,6 +99,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       .map(({ user, error }) => ({ error, user }));
   }
 
+  const now = Date.now();
+  const listedKeys = keys.map(({ user, preAuthKeys }) => ({
+    user,
+    preAuthKeys: preAuthKeys.map((key) => ({
+      ...key,
+      expired: new Date(key.expiration).getTime() <= now,
+    })),
+  }));
+
   const canGenerateAny = auth.can(principal, Capabilities.generate_authkeys);
   const canGenerateOwn = auth.can(principal, Capabilities.generate_own_authkeys);
 
@@ -105,7 +115,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     access: canGenerateAny || canGenerateOwn,
     currentHeadscaleUserId: isUserPrincipal(principal) ? principal.user.headscaleUserId : undefined,
     currentSubject: isUserPrincipal(principal) ? principal.user.subject : undefined,
-    keys,
+    keys: listedKeys,
     missing,
     selfServiceOnly: !canGenerateAny && canGenerateOwn,
     url: config.headscale.public_url ?? config.headscale.url,
@@ -134,7 +144,6 @@ export default function Page({
   const isDisabled = !access || keys.flatMap(({ preAuthKeys }) => preAuthKeys).length === 0;
 
   const filteredKeys = useMemo(() => {
-    const now = new Date();
     return keys
       .filter(({ user }) => {
         if (selectedUser === "__headplane_all") {
@@ -161,7 +170,6 @@ export default function Page({
           return key.reusable;
         }
 
-        const expiry = new Date(key.expiration);
         if (status === "expired") {
           // Expired keys are either used or expired
           // BUT only used if they are not reusable
@@ -169,12 +177,12 @@ export default function Page({
             return true;
           }
 
-          return expiry < now;
+          return key.expired;
         }
 
         if (status === "active") {
           // Active keys are either not expired or reusable
-          if (expiry < now) {
+          if (key.expired) {
             return false;
           }
 
@@ -213,13 +221,17 @@ export default function Page({
           {t("authKeys.partialHint")}
         </Notice>
       ) : undefined}
-      <h1 className="mb-2 text-2xl font-medium">{t("authKeys.title")}</h1>
-      <p className="mb-4">
-        {t("authKeys.description")}{" "}
-        <Link external styled to="https://tailscale.com/kb/1085/auth-keys/">
-          {t("settings.tailscaleDocs")}
-        </Link>
-      </p>
+      <PageHeader
+        description={
+          <>
+            {t("authKeys.description")}{" "}
+            <Link external styled to="https://tailscale.com/kb/1085/auth-keys/">
+              {t("settings.tailscaleDocs")}
+            </Link>
+          </>
+        }
+        title={t("authKeys.title")}
+      />
       <AddAuthKey
         currentHeadscaleUserId={currentHeadscaleUserId}
         currentSubject={currentSubject}
@@ -238,7 +250,7 @@ export default function Page({
           items={[
             { value: "__headplane_all", label: t("authKeys.all") },
             ...keys
-              .filter((k): k is { user: User; preAuthKeys: PreAuthKey[] } => k.user !== null)
+              .filter((k): k is (typeof keys)[number] & { user: User } => k.user !== null)
               .map(({ user }) => ({ value: user.id, label: getUserDisplayName(user, locale) })),
             ...(keys.some(({ user }) => user === null)
               ? [{ value: "__headplane_tag_only", label: t("authKeys.tagOnly") }]

@@ -22,6 +22,7 @@ interface MenuProps {
   magic?: string;
   isFullButton?: boolean;
   isDisabled?: boolean;
+  canManageAll?: boolean;
   existingTags?: string[];
   policyTags?: string[];
   supportsNodeOwnerChange: boolean;
@@ -36,6 +37,7 @@ export default function MachineMenu({
   users,
   isFullButton,
   isDisabled,
+  canManageAll,
   existingTags,
   policyTags,
   supportsNodeOwnerChange,
@@ -166,7 +168,7 @@ export default function MachineMenu({
         </MenuTrigger>
         <MenuContent>
           <MenuItem onClick={() => setModal("rename")}>{t("machines.editName")}</MenuItem>
-          {supportsDisablingKeyExpiry && (
+          {canManageAll && supportsDisablingKeyExpiry && (
             <MenuItem
               onClick={() =>
                 submit(
@@ -182,9 +184,15 @@ export default function MachineMenu({
               {t(isNoExpiry(node.expiry) ? "machines.enableExpiry" : "machines.disableExpiry")}
             </MenuItem>
           )}
-          <MenuItem onClick={() => setModal("routes")}>{t("machines.editRouteSettings")}</MenuItem>
-          <MenuItem onClick={() => setModal("tags")}>{t("machines.editTags")}</MenuItem>
-          {supportsNodeOwnerChange && (
+          {canManageAll && (
+            <>
+              <MenuItem onClick={() => setModal("routes")}>
+                {t("machines.editRouteSettings")}
+              </MenuItem>
+              <MenuItem onClick={() => setModal("tags")}>{t("machines.editTags")}</MenuItem>
+            </>
+          )}
+          {canManageAll && supportsNodeOwnerChange && (
             <MenuItem onClick={() => setModal("move")}>{t("machines.changeOwner")}</MenuItem>
           )}
           <MenuSeparator />

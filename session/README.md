@@ -11,8 +11,21 @@ Start here and read the newest history entries. Read the relevant manual section
 - 发行源码：`28b94da361b005b1d8bca7d42ac0f3c1f4192a07`；真实上游 Headplane 基础为 `0.8.2`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.4` 已包含 ACL／Grants、子网网关列表及 Headscale 0.29 的节点能力、应用授权、策略测试／校验、SSH check、认证审批和服务器设置。
-- 本次分支文档整理没有新建镜像，也不修改已锁定的发行附件；生产是否部署需另行核实。
-- 核对日期：2026-11-22。开始工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
+- 本地 stable 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`。安全修复和管理界面优化仍是未发布的工作区改动。
+- 社区候选版为 `0.8.5`，发行清单已记录上游基线但 `publicationReady: false`。未推送、未打标签、未构建镜像或操作生产；正式版本仍为 `v0.8.4-zh`。
+- 核对日期：2026-12-13。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
+
+## 当前工作 / Active work
+
+2026-12-13：在 stable 合入上游 Headplane 0.8.3，并准备社区 0.8.5 的安全修复和管理界面优化。工作区变更已通过前端类型检查、315 项单元测试、Go 全仓测试、翻译检查和文档构建；真实集成测试因当前环境没有可用的 Docker 容器运行时而未通过。详见 [HISTORY.md](./HISTORY.md)。
+
+Upstream Headplane 0.8.3 is merged on local stable. Community 0.8.5 UI and security changes remain uncommitted and unpublished. Go tests pass; real integration tests need a working Docker runtime.
+
+## 待办排查 / Pending investigation
+
+2026-11-28：用户已确认网关为 Windows，直接安装 Tailscale。建议采用 PowerShell＋任务计划程序，每台网关按网段检测、故障撤销本机对应宣告、恢复稳定后重新宣告，由 Headscale 选主。正在询问每台网关的完整宣告列表、内网网卡／IP 和稳定探测目标，以编写针对实际环境的脚本。现场未切换的具体根因仍需断开前后路由输出确认；没有操作生产或修改应用代码。
+
+Windows gateways use native Tailscale. Proposed PowerShell monitoring with Task Scheduler, local LAN probes and per-prefix withdrawal/recovery. Complete route lists, LAN interfaces, stable targets and live failure evidence remain pending before implementation.
 
 ## 文件怎么用
 

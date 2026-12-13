@@ -28,6 +28,7 @@ interface Props {
   isAgent?: boolean;
   magic?: string;
   isDisabled?: boolean;
+  canManageAll?: boolean;
   existingTags?: string[];
   policyTags?: string[];
   supportsNodeOwnerChange: boolean;
@@ -40,6 +41,7 @@ export default function MachineRow({
   isAgent,
   magic,
   isDisabled,
+  canManageAll,
   existingTags,
   policyTags,
   supportsNodeOwnerChange,
@@ -151,6 +153,7 @@ export default function MachineRow({
           existingTags={existingTags}
           policyTags={policyTags}
           isDisabled={isDisabled}
+          canManageAll={canManageAll}
           magic={magic}
           node={node}
           users={users}

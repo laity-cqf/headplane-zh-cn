@@ -76,11 +76,17 @@ export async function machineAction({ request, context }: Route.ActionArgs) {
     });
   }
 
-  if (!auth.canManageNode(principal, node)) {
+  const nodeAccess = auth.nodeAccess(principal, node);
+  if (nodeAccess === "none") {
     throw data(t("machines.error.forbidden"), {
       status: 403,
     });
   }
+  const requireFullAccess = () => {
+    if (nodeAccess !== "full") {
+      throw data(t("machines.error.forbidden"), { status: 403 });
+    }
+  };
 
   switch (action) {
     case "rename": {
@@ -114,6 +120,7 @@ export async function machineAction({ request, context }: Route.ActionArgs) {
     }
 
     case "toggle_expiry": {
+      requireFullAccess();
       const disableExpiry = String(formData.get("disableExpiry")) === "true";
       await api.nodes.toggleExpiry(nodeId, disableExpiry);
       await headscaleLiveStore.refresh(nodesResource, api);
@@ -125,6 +132,7 @@ export async function machineAction({ request, context }: Route.ActionArgs) {
     }
 
     case "update_tags": {
+      requireFullAccess();
       const tags = formData.get("tags")?.toString().split(",") ?? [];
       if (tags.length === 0) {
         throw data(t("machines.error.missing.tags"), {
@@ -159,6 +167,7 @@ export async function machineAction({ request, context }: Route.ActionArgs) {
     }
 
     case "update_routes": {
+      requireFullAccess();
       const newApproved = node.approvedRoutes;
       const routes = formData.get("routes")?.toString();
       if (!routes) {
@@ -210,6 +219,7 @@ export async function machineAction({ request, context }: Route.ActionArgs) {
     }
 
     case "reassign": {
+      requireFullAccess();
       const user = formData.get("user_id")?.toString();
       if (!user) {
         throw data(t("machines.error.missing.user_id"), {

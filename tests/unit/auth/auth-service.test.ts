@@ -21,6 +21,8 @@ describe("findOrCreateUser", () => {
     await auth.findOrCreateUser("sub-owner", { name: "Owner" });
     const role = await auth.roleForSubject("sub-owner");
     expect(role).toBe("owner");
+    const [user] = await auth.listUsers();
+    expect(user.last_login_at).toBeInstanceOf(Date);
   });
 
   test("second distinct user stays member", async () => {
@@ -215,6 +217,7 @@ describe("session round-trip", () => {
       name: "Alice",
       email: "alice@test.com",
     });
+    expect(cookieHeader).toMatch(/; HttpOnly/i);
 
     const cookieValue = cookieHeader.split(";")[0];
     const request = new Request("http://localhost/test", {
@@ -398,15 +401,16 @@ describe("authorization", () => {
     expect(auth.can(apiKeyPrincipal, Capabilities.owner)).toBe(true);
   });
 
-  test("canManageNode() returns true when user owns the node (matching headscaleUserId)", () => {
+  test("node access limits owners to their own untagged machines", () => {
+    expect(auth.nodeAccess(oidcPrincipal, machine)).toBe("owner");
     expect(auth.canManageNode(oidcPrincipal, machine)).toBe(true);
-  });
-
-  test("canManageNode() returns false when user doesn't own the node and lacks write_machines", () => {
     const otherMachine: Machine = {
       ...machine,
       user: { id: "hs-other", name: "other", createdAt: "" },
     };
+    expect(auth.nodeAccess(oidcPrincipal, { ...machine, tags: ["tag:server"] })).toBe("none");
+    expect(auth.nodeAccess(oidcPrincipal, otherMachine)).toBe("none");
     expect(auth.canManageNode(oidcPrincipal, otherMachine)).toBe(false);
+    expect(auth.nodeAccess(apiKeyPrincipal, otherMachine)).toBe("full");
   });
 });

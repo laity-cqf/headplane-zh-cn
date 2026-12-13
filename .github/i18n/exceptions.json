@@ -51,31 +51,6 @@
     },
     {
       "file": "app/layout/header.tsx",
-      "text": "\"nav.machines\"",
-      "reason": "导航资源键，由 t(tab.label) 按当前语言翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.users\"",
-      "reason": "导航资源键，由 t(tab.label) 按当前语言翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.policy\"",
-      "reason": "导航资源键，由 t(tab.label) 按当前语言翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.dns\"",
-      "reason": "导航资源键，由 t(tab.label) 按当前语言翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.settings\"",
-      "reason": "导航资源键，由 t(tab.label) 按当前语言翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
       "text": "\"theme.system\"",
       "reason": "主题资源键，由 t(label) 按当前语言翻译。"
     },

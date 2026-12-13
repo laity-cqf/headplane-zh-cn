@@ -2,6 +2,7 @@ import { data, useFetcher, useLoaderData, type LoaderFunctionArgs } from "react-
 
 import Button from "~/components/button";
 import Input from "~/components/input";
+import PageHeader from "~/components/page-header";
 import { useI18n } from "~/i18n/provider";
 import { authContext, headscaleContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
@@ -23,8 +24,7 @@ export default function AuthRequestsPage() {
   const fetcher = useFetcher<typeof action>();
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-medium">{t("control.auth.title")}</h1>
-      <p>{t("control.auth.description")}</p>
+      <PageHeader description={t("control.auth.description")} title={t("control.auth.title")} />
       <p className="text-sm">{t(supported ? "control.auth.noList" : "policy29.version")}</p>
       <fetcher.Form className="flex flex-col gap-4" method="post">
         <Input

@@ -12,9 +12,10 @@ import (
 )
 
 func TestTrustExtraCAsTrustsAPrivateCA(t *testing.T) {
-	// macOS verifies against the keychain and ignores added roots
-	if runtime.GOOS == "darwin" {
-		t.Skip("the agent runs on Linux")
+	// This exercises Linux's fallback root pool. macOS uses its keychain and
+	// Windows uses its native certificate store instead.
+	if runtime.GOOS != "linux" {
+		t.Skip("extra CA fallback roots are only used by the Linux agent")
 	}
 
 	before, err := x509.SystemCertPool()

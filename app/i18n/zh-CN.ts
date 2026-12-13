@@ -67,6 +67,7 @@ export default {
   "login.error.noExpiration": "此 API 密钥未设置过期时间，请创建新的密钥。",
   "login.error.expired": "此 API 密钥已过期。",
   "login.error.unavailable": "无法验证 API 密钥，请查看服务器日志。",
+  "login.error.apiKeyDisabled": "已关闭 API 密钥登录，请使用 SSO 继续。",
   "logout.title": "已退出登录",
   "logout.description": "现在可以关闭此窗口。",
   "logout.signIn": "重新登录",
@@ -84,6 +85,7 @@ export default {
     "会话数据缺失或无效，无法完成 SSO 登录。请检查 Headplane 的 Cookie 配置，并确保浏览器允许 Cookie。",
   "oidc.noSubject":
     "SSO 提供商未返回有效的用户标识，请确保已正确配置 SSO 提供商以返回 {claim} 声明。",
+  "oidc.notAllowed": "此账号不允许登录，请联系管理员检查登录限制。",
   "oidc.authFailed": "SSO 提供商认证失败，请稍后重试。Headplane 日志中可能包含更多信息。",
   "oidc.unknown": "OIDC 认证时发生未知错误，请稍后重试。",
   "nav.machines": "设备",

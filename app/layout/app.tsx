@@ -20,6 +20,7 @@ import log from "~/utils/log";
 import type { Route } from "./+types/app";
 import Footer from "./footer";
 import Header from "./header";
+import Navigation from "./navigation";
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -120,27 +121,28 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <>
-      <Header
-        access={loaderData.access}
-        configAvailable={loaderData.configAvailable}
-        user={loaderData.user}
-      />
-      <main className="container mt-4 mb-24 overscroll-contain">
-        {!loaderData.isHealthy && (
-          <StatusBanner
-            className="mb-4"
-            dismissable={false}
-            title={t("live.unreachable")}
-            variant="critical"
-          >
-            {t("live.unreachableHint")}
-          </StatusBanner>
-        )}
-        <Outlet />
-      </main>
+    <div className="flex min-h-screen flex-col bg-mist-50 text-mist-900 dark:bg-mist-950 dark:text-mist-100">
+      <Header user={loaderData.user} />
+      <div className="container flex w-full flex-1 flex-col gap-3 py-4 sm:gap-5 sm:py-6 lg:flex-row lg:gap-8 lg:py-8">
+        {loaderData.access.ui ? (
+          <Navigation access={loaderData.access} configAvailable={loaderData.configAvailable} />
+        ) : null}
+        <main className="min-w-0 flex-1 overscroll-contain">
+          {!loaderData.isHealthy && (
+            <StatusBanner
+              className="mb-5"
+              dismissable={false}
+              title={t("live.unreachable")}
+              variant="critical"
+            >
+              {t("live.unreachableHint")}
+            </StatusBanner>
+          )}
+          <Outlet />
+        </main>
+      </div>
       <Footer isDebug={loaderData.isDebug} baseUrl={loaderData.baseUrl} />
-    </>
+    </div>
   );
 }
 

@@ -55,6 +55,8 @@ export interface Capabilities {
   readonly authRequestsCanBeDecided: boolean;
   /** SSH acceptEnv is effective from Headscale 0.29.7. */
   readonly sshAcceptEnvWorks: boolean;
+  /** Headscale 0.28+ can require a verified OIDC email. */
+  readonly signInCanRequireVerifiedEmail: boolean;
 }
 
 export function capabilitiesFor(version: ServerVersion): Capabilities {
@@ -68,5 +70,6 @@ export function capabilitiesFor(version: ServerVersion): Capabilities {
     policyCanBeChecked: gte(version, "0.29.0"),
     authRequestsCanBeDecided: gte(version, "0.29.0"),
     sshAcceptEnvWorks: gte(version, "0.29.7"),
+    signInCanRequireVerifiedEmail: gte(version, "0.28.0"),
   };
 }

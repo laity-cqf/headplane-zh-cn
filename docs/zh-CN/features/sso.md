@@ -67,6 +67,12 @@ oidc:
 
 Headplane 通过签发者的 `/.well-known/openid-configuration` 自动发现端点。不支持发现时，需手动配置各端点。
 
+### Headscale 登录限制
+
+Headplane 能读取 Headscale 配置时，SSO 回调也会检查 `oidc.allowed_domains`、`oidc.allowed_groups` 和 `oidc.allowed_users`，使 Headplane 登录与 Headscale 限制保持一致。请在身份提供商中配置对应的邮箱和组声明。如果组信息只由 UserInfo 端点提供，请将提供商要求的组 scope 加入 `oidc.scope`。
+
+Headscale 0.28 及更新版本还会对域名和用户白名单应用 `oidc.email_verified_required`。现有 Headplane owner 和空安装首次初始化所需的首个账号仍可登录以恢复管理权限。启用 `oidc.disable_api_key_login` 后，只要 OIDC 发现端点正常，服务端也会拒绝 API 密钥登录；身份提供商不可达时仍可使用 API 密钥恢复访问。
+
 ### 非标准 subject 声明 {#non-standard-subject-claims}
 
 部分提供商不在 ID token 中返回标准 `sub`。Headplane 始终优先使用 `sub`，再按 `oidc.subject_claims` 尝试备用声明。

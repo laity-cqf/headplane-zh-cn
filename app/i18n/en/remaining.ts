@@ -140,6 +140,7 @@ export default {
   "authKeys.error.permission": "You do not have permission to manage pre-auth keys",
   "authKeys.error.user": "User not found.",
   "authKeys.error.own": "You do not have permission to manage this user's pre-auth keys",
+  "authKeys.error.tagsForbidden": "You do not have permission to add ACL tags to pre-auth keys",
   "settings.error.action": "Missing `action_id` in the form data.",
   "authKeys.error.userOrTag": "Must specify either a user or ACL tags.",
   "authKeys.error.expiry": "Missing `expiry` in the form data.",

@@ -59,6 +59,8 @@ interface CookiePayload {
   };
 }
 
+export type NodeAccess = "full" | "owner" | "none";
+
 export interface AuthServiceOptions {
   secret: string;
   headscaleApiKey?: string;
@@ -76,6 +78,7 @@ export interface AuthService {
   registerRequestClientAddress(request: Request, address: string | undefined): void;
   require(request: Request): Promise<Principal>;
   can(principal: Principal, capabilities: Capabilities): boolean;
+  nodeAccess(principal: Principal, node: Machine): NodeAccess;
   canManageNode(principal: Principal, node: Machine): boolean;
   getHeadscaleApiKey(principal: Principal): string;
   createOidcSession(
@@ -256,6 +259,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
   async function encodeCookie(payload: CookiePayload, maxAge: number): Promise<string> {
     const cookie = createCookie(opts.cookie.name, {
       ...opts.cookie,
+      httpOnly: true,
       path: __PREFIX__,
       maxAge,
     });
@@ -501,18 +505,20 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
     return (capabilities & roleCaps) === capabilities;
   }
 
-  function canManageNode(principal: Principal, node: Machine): boolean {
-    if (principal.kind === "api_key") {
-      return true;
+  function nodeAccess(principal: Principal, node: Machine): NodeAccess {
+    if (can(principal, Capabilities.write_machines)) {
+      return "full";
     }
 
-    const caps = Roles[principal.user.role];
-    if ((caps & Capabilities.write_machines) !== 0) {
-      return true;
-    }
+    if (principal.kind === "api_key" || !can(principal, Capabilities.ui_access)) return "none";
+    if (node.tags.length > 0) return "none";
 
     const hsUserId = principal.user.headscaleUserId;
-    return hsUserId !== undefined && node.user?.id === hsUserId;
+    return hsUserId !== undefined && node.user?.id === hsUserId ? "owner" : "none";
+  }
+
+  function canManageNode(principal: Principal, node: Machine): boolean {
+    return nodeAccess(principal, node) !== "none";
   }
 
   function getHeadscaleApiKey(principal: Principal): string {
@@ -574,6 +580,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
 
     const cookie = createCookie(opts.cookie.name, {
       ...opts.cookie,
+      httpOnly: true,
       path: __PREFIX__,
     });
 
@@ -613,6 +620,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
       name: profile?.name,
       email: profile?.email,
       picture: profile?.picture,
+      last_login_at: new Date(),
       role: initialRole,
       caps: capsForRole(initialRole),
     });
@@ -777,6 +785,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
     registerRequestClientAddress,
     require: require,
     can,
+    nodeAccess,
     canManageNode,
     getHeadscaleApiKey,
     createOidcSession,

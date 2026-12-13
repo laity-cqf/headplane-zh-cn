@@ -4,6 +4,7 @@ import { useLoaderData } from "react-router";
 import Code from "~/components/code";
 import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
+import PageHeader from "~/components/page-header";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { Message, useI18n } from "~/i18n/provider";
@@ -63,7 +64,8 @@ export default function Page() {
   const isDisabled = data.access === false || data.writable === false;
 
   return (
-    <div className="flex max-w-(--breakpoint-lg) flex-col gap-16">
+    <div className="flex max-w-(--breakpoint-lg) flex-col gap-10">
+      <PageHeader title={t("nav.dns")} />
       {data.writable ? undefined : <Notice>{t("dns.readOnly")}</Notice>}
       {data.access ? undefined : <Notice>{t("dns.noPermission")}</Notice>}
       <RenameTailnet isDisabled={isDisabled} name={data.baseDomain} />

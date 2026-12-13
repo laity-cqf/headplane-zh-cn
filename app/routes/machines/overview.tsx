@@ -6,6 +6,7 @@ import Code from "~/components/code";
 import Input from "~/components/input";
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
+import PageHeader from "~/components/page-header";
 import Tooltip from "~/components/tooltip";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
@@ -243,24 +244,26 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col">
-          <h1 className="mb-2 text-2xl font-medium">{t("nav.machines")}</h1>
-          <p>
+      <PageHeader
+        actions={
+          <NewMachine
+            disabledKeys={loaderData.preAuth ? [] : ["pre-auth"]}
+            isDisabled={!loaderData.writable}
+            server={loaderData.publicServer ?? loaderData.server}
+            users={loaderData.users}
+          />
+        }
+        description={
+          <>
             {t("machines.description")}{" "}
             <Link external styled to="https://tailscale.com/kb/1372/manage-devices">
               {t("common.learnMore")}
             </Link>
-          </p>
-        </div>
-        <NewMachine
-          disabledKeys={loaderData.preAuth ? [] : ["pre-auth"]}
-          isDisabled={!loaderData.writable}
-          server={loaderData.publicServer ?? loaderData.server}
-          users={loaderData.users}
-        />
-      </div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+          </>
+        }
+        title={t("nav.machines")}
+      />
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="relative w-64">
           <Input
             label={t("machines.search")}
@@ -472,8 +475,9 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                   isDisabled={
                     loaderData.writable
                       ? false // If the user has write permissions, they can edit all machines
-                      : node.user?.id !== loaderData.headscaleUserId
+                      : node.user?.id !== loaderData.headscaleUserId || node.tags.length > 0
                   }
+                  canManageAll={loaderData.writable}
                   key={node.id}
                   magic={loaderData.magic}
                   node={node}

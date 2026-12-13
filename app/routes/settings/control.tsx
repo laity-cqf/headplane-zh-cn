@@ -2,6 +2,7 @@ import { data, useFetcher, useLoaderData, type LoaderFunctionArgs } from "react-
 
 import Button from "~/components/button";
 import Input from "~/components/input";
+import PageHeader from "~/components/page-header";
 import { useI18n } from "~/i18n/provider";
 import { authContext, headscaleConfigContext, headscaleContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
@@ -31,8 +32,7 @@ export default function ControlSettingsPage() {
   const disabled = !writable || !supported || fetcher.state !== "idle";
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-medium">{t("control.title")}</h1>
-      <p>{t("control.description")}</p>
+      <PageHeader description={t("control.description")} title={t("control.title")} />
       {!supported ? <p role="status">{t("policy29.version")}</p> : null}
       {!readable || !writable ? <p role="status">{t("control.readOnly")}</p> : null}
       <fetcher.Form className="flex flex-col gap-5" key={JSON.stringify(settings)} method="post">

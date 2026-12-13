@@ -41,6 +41,13 @@ function getErrorMessage(code: string) {
         </Card.Text>
       );
 
+    case "error_not_allowed":
+      return (
+        <Card.Text>
+          <Message id="oidc.notAllowed" values={{}} />
+        </Card.Text>
+      );
+
     case "error_auth_failed":
       return (
         <Card.Text>

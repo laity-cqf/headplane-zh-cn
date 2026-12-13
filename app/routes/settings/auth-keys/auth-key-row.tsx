@@ -6,7 +6,7 @@ import { getUserDisplayName } from "~/utils/user";
 import ExpireAuthKey from "./dialogs/expire-auth-key";
 
 interface Props {
-  authKey: PreAuthKey;
+  authKey: PreAuthKey & { expired: boolean };
   user: User | null;
 }
 
@@ -14,8 +14,7 @@ export default function AuthKeyRow({ authKey, user }: Props) {
   const { locale, t } = useI18n();
   const createdAt = new Date(authKey.createdAt).toLocaleString(locale);
   const expiration = new Date(authKey.expiration).toLocaleString(locale);
-  const isExpired =
-    (authKey.used && !authKey.reusable) || new Date(authKey.expiration) < new Date();
+  const isExpired = (authKey.used && !authKey.reusable) || authKey.expired;
   const userDisplay = user ? getUserDisplayName(user, locale) : t("authKeys.tagOnly");
 
   return (

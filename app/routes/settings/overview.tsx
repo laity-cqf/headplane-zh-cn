@@ -1,7 +1,9 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Bot, KeyRound, ServerCog, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
 
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
+import PageHeader from "~/components/page-header";
 import { useI18n } from "~/i18n/provider";
 import { authContext, headscaleConfigContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
@@ -25,66 +27,78 @@ export default function Page({
 }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <div className="flex max-w-(--breakpoint-lg) flex-col gap-8">
-      <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">{t("settings.title")}</h1>
-        <p>{t("settings.description")}</p>
+    <div className="max-w-(--breakpoint-lg)">
+      <PageHeader description={t("settings.description")} title={t("settings.title")} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SettingsTile
+          description={t("authKeys.description")}
+          icon={<KeyRound aria-hidden="true" className="size-5" />}
+          title={t("authKeys.title")}
+          to="/settings/auth-keys"
+        />
+        <SettingsTile
+          description={t("agent.description")}
+          icon={<Bot aria-hidden="true" className="size-5" />}
+          title={t("agent.title")}
+          to="/settings/agent"
+        />
+        {canConfigure ? (
+          <>
+            <SettingsTile
+              description={t("control.description")}
+              icon={<ServerCog aria-hidden="true" className="size-5" />}
+              title={t("control.title")}
+              to="/settings/headscale"
+            />
+            <SettingsTile
+              description={t("control.auth.description")}
+              icon={<ShieldCheck aria-hidden="true" className="size-5" />}
+              title={t("control.auth.title")}
+              to="/settings/auth-requests"
+            />
+          </>
+        ) : null}
+        {config && hasOidcConfig ? (
+          <SettingsTile
+            description={t("restrictions.description")}
+            icon={<ShieldCheck aria-hidden="true" className="size-5" />}
+            title={t("restrictions.title")}
+            to="/settings/restrictions"
+          />
+        ) : null}
       </div>
-      <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">{t("authKeys.title")}</h1>
-        <p>
-          {t("authKeys.description")}{" "}
-          <Link external styled to="https://tailscale.com/kb/1085/auth-keys/">
-            {t("settings.tailscaleDocs")}
-          </Link>
-        </p>
-      </div>
-      <Link to="/settings/auth-keys">
-        <div className="flex items-center text-lg font-medium">
-          {t("settings.manageKeys")}
-          <ArrowRight className="ml-2 h-5 w-5" />
-        </div>
-      </Link>
-      {canConfigure ? (
-        <>
-          <Link styled to="/settings/headscale">
-            {t("control.title")}
-          </Link>
-          <Link styled to="/settings/auth-requests">
-            {t("control.auth.title")}
-          </Link>
-        </>
-      ) : null}
-      <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">{t("agent.title")}</h1>
-        <p>{t("agent.description")}</p>
-      </div>
-      <Link to="/settings/agent">
-        <div className="flex items-center text-lg font-medium">
-          {t("settings.agentSettings")}
-          <ArrowRight className="ml-2 h-5 w-5" />
-        </div>
-      </Link>
-      {config && hasOidcConfig ? (
-        <>
-          <div className="flex w-full flex-col sm:w-2/3">
-            <h1 className="mb-4 text-2xl font-medium">{t("restrictions.title")}</h1>
-            <p>
-              {t("restrictions.description")}{" "}
-              <Link external styled to="https://headscale.net/stable/ref/oidc/#basic-configuration">
-                {t("common.learnMore")}
-              </Link>
-            </p>
-          </div>
-          <Link to="/settings/restrictions">
-            <div className="flex items-center text-lg font-medium">
-              {t("settings.manageRestrictions")}
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </div>
-          </Link>
-        </>
-      ) : undefined}
     </div>
+  );
+}
+
+function SettingsTile({
+  description,
+  icon,
+  title,
+  to,
+}: {
+  description: string;
+  icon: ReactNode;
+  title: string;
+  to: string;
+}) {
+  return (
+    <Link
+      className="group rounded-xl border border-mist-200 bg-white p-4 shadow-sm transition-colors hover:border-mist-300 hover:bg-mist-50 focus:ring-2 focus:ring-indigo-500/40 focus:outline-hidden dark:border-mist-800 dark:bg-mist-900 dark:hover:border-mist-700 dark:hover:bg-mist-800/70"
+      to={to}
+    >
+      <div className="mb-4 flex items-center justify-between">
+        <span className="flex size-10 items-center justify-center rounded-lg bg-mist-100 text-indigo-600 dark:bg-mist-800 dark:text-indigo-300">
+          {icon}
+        </span>
+        <ArrowRight
+          aria-hidden="true"
+          className="size-4 text-mist-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-300"
+        />
+      </div>
+      <h2 className="font-semibold text-mist-900 dark:text-mist-100">{title}</h2>
+      <p className="mt-1.5 text-sm leading-5 text-mist-600 dark:text-mist-300">{description}</p>
+    </Link>
   );
 }
 

@@ -80,6 +80,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   const tags = [...node.tags].toSorted();
   const supportsNodeOwnerChange = !headscale.capabilities.nodeOwnerIsImmutable;
   const supportsDisablingKeyExpiry = headscale.capabilities.keyExpiryCanBeDisabled;
+  const canManageAll = auth.can(principal, Capabilities.write_machines);
   const agentSync = agents?.lastSync();
   const policy = policyResult.status === "fulfilled" ? policyResult.value.policy : undefined;
 
@@ -96,6 +97,8 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     policyTags: extractTagOwnerTags(policy),
     magic,
     node: enhancedNode,
+    isDisabled: !auth.canManageNode(principal, enhancedNode),
+    canManageAll,
     stats: stats?.[enhancedNode.nodeKey],
     supportsNodeOwnerChange: supportsNodeOwnerChange,
     supportsDisablingKeyExpiry: supportsDisablingKeyExpiry,
@@ -109,6 +112,8 @@ export const action = machineAction;
 export default function Page({
   loaderData: {
     node,
+    isDisabled,
+    canManageAll,
     tags,
     users,
     magic,
@@ -151,6 +156,8 @@ export default function Page({
           existingTags={existingTags}
           policyTags={policyTags}
           isFullButton
+          isDisabled={isDisabled}
+          canManageAll={canManageAll}
           magic={magic}
           node={node}
           users={users}

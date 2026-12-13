@@ -3,10 +3,13 @@
 ## Upgrading
 
 - Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
+- Headplane SSO now applies Headscale's `oidc.allowed_domains`, `oidc.allowed_groups` and `oidc.allowed_users` when its configuration is readable. Check that intended administrators satisfy these restrictions; if group claims require a provider scope, add it to `oidc.scope` before upgrading.
 
 - Change community container image references to `ghcr.io/laity-cqf/headplane-zh-cn`, retaining the existing version tag or digest. The GitHub account has been renamed; the published image contents and application data are unchanged.
 
 ## Changes
+
+- The management UI now uses a persistent side navigation on desktop, a compact scrollable navigation on mobile, consistent page headings and grouped settings cards.
 
 - Maintenance now starts from session/ with a task index and ongoing history. Duplicate guides and stale progress reports have been consolidated, and private deployment files are excluded from Git and Docker builds.
 
@@ -34,6 +37,11 @@
 - This fork's 0.8 release line can switch English and Simplified Chinese for sign-in, SSO notices, shared navigation and common controls. Other pages and the full documentation are still being adapted; publication remains disabled until adaptation and acceptance are complete.
 
 ## Fixes
+
+- The agent skips peers without Tailscale addresses instead of crashing, and trusts the extra certificate authorities configured through `NODE_EXTRA_CA_CERTS` and `headscale.tls_cert_path` while retaining system roots.
+- Session cookies are now `HttpOnly`. Machine owners can rename, expire and remove only their own untagged machines; changing tags, routes, key expiry or ownership requires machine-management permission. Self-service auth keys cannot include ACL tags.
+- API-key sign-in is refused when disabled and a configured SSO provider is reachable. Headplane SSO now enforces readable Headscale domain, group and user restrictions, with an owner recovery path.
+- A live-update stream with an expired session returns 401 instead of a server error. Auth-key expiry is determined by the server clock, and new SSO accounts record their first sign-in.
 
 - Community repository links, image examples, upstream notifications and release automation now use the renamed GitHub account `laity-cqf`. Verification still checks the original owner and checksums recorded in immutable historical releases.
 

@@ -4,11 +4,13 @@ import {
   appConfigContext,
   authContext,
   headscaleApiKeyContext,
+  headscaleConfigContext,
   headscaleContext,
   oidcContext,
 } from "~/server/context";
 import { headscaleErrorMessage } from "~/server/headscale/api/error-client";
 import { logOidcError } from "~/server/oidc/provider";
+import { hasRestrictions, signInRefusal } from "~/server/oidc/restrictions";
 import { findHeadscaleUserBySubject } from "~/server/web/headscale-identity";
 import { Roles } from "~/server/web/roles";
 import log from "~/utils/log";
@@ -20,6 +22,7 @@ export async function loader({ request, context, url }: Route.LoaderArgs) {
   const auth = context.get(authContext);
   const config = context.get(appConfigContext);
   const headscale = context.get(headscaleContext);
+  const headscaleConfig = context.get(headscaleConfigContext);
   const headscaleApiKey = context.get(headscaleApiKeyContext);
   const oidc = context.get(oidcContext);
 
@@ -54,13 +57,49 @@ export async function loader({ request, context, url }: Route.LoaderArgs) {
     redirectUri: redirect_uri,
   };
 
-  const result = await service.handleCallback(url.searchParams, flowState);
+  const oidcConfig = headscaleConfig.getOIDCConfig();
+  const restrictions = oidcConfig && {
+    ...oidcConfig,
+    requireVerifiedEmail:
+      headscale.capabilities.signInCanRequireVerifiedEmail && oidcConfig.emailVerifiedRequired,
+  };
+  const isRestricted = restrictions !== undefined && hasRestrictions(restrictions);
+
+  const result = await service.handleCallback(url.searchParams, flowState, {
+    readUserInfo: isRestricted,
+  });
   if (!result.ok) {
     logOidcError("OIDC callback failed", result.error);
     return redirect("/login?s=error_auth_failed");
   }
 
   const identity = result.value;
+  if (restrictions && isRestricted) {
+    const refusal = signInRefusal(restrictions, {
+      email: identity.email,
+      emailVerified: identity.emailVerified,
+      groups: identity.groups,
+    });
+    if (refusal) {
+      const existingRole = await auth.roleForSubject(identity.subject);
+      const isFirstAccount = (await auth.listUsers()).length === 0;
+      if (existingRole !== "owner" && !isFirstAccount) {
+        log.warn(
+          "auth",
+          "Refused SSO sign-in for %s: %s",
+          identity.email ?? identity.subject,
+          refusal,
+        );
+        const clearState = await cookie.clear();
+        return redirect("/login?s=error_not_allowed", {
+          headers: { "Set-Cookie": clearState },
+        });
+      }
+
+      log.warn("auth", "Allowing owner/bootstrap sign-in despite: %s", refusal);
+    }
+  }
+
   const claimedRole =
     identity.role && identity.role !== "owner" && identity.role in Roles
       ? identity.role

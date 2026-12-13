@@ -4,6 +4,40 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-13：上游 0.8.3、安全修复与管理界面优化
+
+- **目标 / Scope**：在 `stable` 同步上游 Headplane `v0.8.3`，同时修复登录、会话和设备权限问题，并整理中英文管理界面。版本继续使用三段 SemVer；社区镜像候选为 `0.8.5`，不使用四段修订号。
+- **上游 / Upstream**：合并 `tale/headplane` 提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`，本地合并提交 `40123579`。包含 Agent 跳过无 Tailscale 地址节点、额外 CA 信任等上游修复。
+- **实现 / Changes**：会话 Cookie 加 `HttpOnly`；服务端执行 API key 登录开关、Headscale OIDC 白名单及设备／认证密钥权限约束；过期会话实时流返回 401，认证密钥期限以服务器时间判断。管理界面改为桌面侧栏和移动端滚动导航，统一页面标题，并将设置改成分组卡片。更新双语更新日志、SSO/TLS 文档和复核指纹。
+- **文件 / Files**：主要涉及 `app/layout/`、`app/components/page-header.tsx`、登录及 OIDC 路由、设备与设置路由、`app/server/web/auth.ts`、`app/server/oidc/restrictions.ts`、Agent CA 处理和相应测试。
+- **验证 / Validation**：`pnpm typecheck`、生产构建、`pnpm test:unit`（33 个文件、315 项）、`pnpm lint`、`pnpm i18n:check`（931 条消息、117 个 UI 源文件、29 对文档）、`pnpm docs:build` 和 `pnpm format` 通过。Lint 有 `app/utils/live-data.tsx` 未使用参数警告。设置本次命令级 `GOPROXY=https://goproxy.cn,direct` 后，`go test ./...` 全部通过。`pnpm test:integration` 已执行；14 个测试项目、255 项因 Testcontainers 找不到可用容器运行时而失败，14 项跳过，未能完成真实 Headscale 验收。
+- **发行与生产 / Release and production**：正式发行仍为 `v0.8.4-zh`。`.github/fork-release.json` 将社区候选设为 `0.8.5`、上游基线设为 `0.8.3`，`publicationReady: false`。未推送、未打标签、未发布镜像，未操作生产。
+- **下一步 / Next**：在启用了 Docker 的环境重跑完整集成矩阵；复核最终双语变更和 Headscale 0.29.8 兼容，再决定是否提交应用改动。按发布流程完成真实 amd64／arm64 Headscale 验收前，保持发行关闭。
+- **English**：Merged upstream 0.8.3 on stable and prepared bilingual security and admin UI updates for community 0.8.5. Typecheck, production build, 315 unit tests, all Go tests, scoped localization, lint and docs build passed. Integration tests could not start containers because no working Docker runtime was available; nothing was pushed, tagged, published or deployed.
+
+## 2026-11-28：内网健康检查与路由撤回方案
+
+- **任务 / Scope**：用户确认原生探测不检查网关背后的内网，询问如何实现内网故障后的自动切换。本次提供实施方案，尚未开始网关服务开发或生产部署。
+- **建议 / Proposal**：每台独立子网网关运行本地守护服务，绑定本机内网路径，按前缀探测多个合适的稳定目标；结合链路／路由与 ICMP 或 TCP 检测，避免把单一应用故障当作整个子网失效。仅网关本机探测不等于端到端转发验证，需额外使用远端新建业务连接验收。
+- **状态 / State transitions**：示例起点为每 5s 检查、连续 3 次失败撤回该网段，持续健康 60s 后重新宣告。阈值尚未选定；实现时需限定探测超时、禁止重叠运行、验证命令退出状态、保存受管路由与撤回原因，并在守护进程／机器重启后继续协调实际配置。
+- **路由 / Routing**：上游 `hscontrol/state/state.go` 明确按已宣告与已审批路由的交集选主，Hostinfo 缩减宣告会触发主用路由更新，无需同时取消审批。Tailscale `set --advertise-routes` 设置完整的子网宣告列表；多网段必须保留其他受管健康前缀和非受管前缀。仅在唯一宣告为示例 `10.82.0.0/16` 时，可用 `tailscale set --advertise-routes=` 撤回、`tailscale set --advertise-routes=10.82.0.0/16` 恢复。
+- **前提 / Prerequisites**：各网关事先宣告并获批同一目标前缀、确实独立可达内网、正确转发；检查 `via` 未排除备用网关。保持原生控制通道健康探测，路由变更需能传到 Headscale。恢复只重新取得候选资格，不承诺抢回主用或保留旧 TCP 会话。
+- **已确认与待确认 / Confirmed and pending**：用户确认各网关为 Windows，直接安装 Tailscale；建议 PowerShell＋任务计划程序，使用具备本机 Tailscale 配置权限的服务身份运行，开机启动、失败重启并禁止重复实例。已询问每台网关完整宣告列表、内网网卡名称或 IP、2～3 个稳定探测目标及协议／端口。旧 `ydzw/` 路径当前不存在，不推断或回填旧生产配置。
+- **验证与范围 / Validation and boundaries**：核对现有 Headscale v0.29.7 缓存源码及 Tailscale 1.104.6 `set.go` 的完整列表替换语义；未核实网关实际客户端版本。仅更新会话资料，不修改应用、不运行生产路由命令、不发布镜像或提交本次记录。
+- **本地检查 / Local checks**：会话文件格式化和 diff 检查通过；main 325 项、stable 307 项单元测试通过。未实现或验收 Windows 监控程序，这些测试不能代替实际故障切换验证。
+- **English**：Proposed a per-gateway, per-prefix LAN monitor with bounded probes, failure/recovery thresholds and route withdrawal. Platform-specific implementation awaits gateway details; probe traffic must not traverse another subnet router and conceal local failure.
+
+## 2026-11-24：子网网关自动主备未切换的初步排查
+
+- **现象 / Report**：用户报告 Headscale 0.29.7、社区面板 0.8.4，宣告三个子网路由后拔掉主网关，访问没有恢复。“三个路由”是否为三台独立网关、各自前缀、拔线方式和等待时间尚未确认；不将历史配置当作当前配置。
+- **依据 / Evidence**：核对上游 `v0.29.7`／`c9cf210b8bc84d13177e18b91f555788a44b47b6`，GitHub API 返回的标签提交与本地审计源码一致。主要入口为上游 `docs/ref/routes.md`、`config-example.yaml`、`hscontrol/state/ha_health.go`、`hscontrol/state/node_store.go`，以及本项目的 `app/utils/subnet-routes.ts` 和设置页面。
+- **机制 / Findings**：多台独立网关需在线、宣告并获批相同前缀；一台电脑宣告多个网段不构成设备冗余。HA 探测默认间隔 10s／超时 5s，稳定控制会话下默认探测检测窗口约 15s，之后还需客户端收到路由更新；新会话可能延后探测判断，不承诺所有故障 15s 内恢复。间隔为 0 关闭主动探测，但节点离线仍会参与路由重选。
+- **边界 / Limits**：探测通过控制通道请求回调，不检查 LAN 服务器、转发能力或每个客户端的数据通路。只拔内网链路但仍可响应 Headscale 时，可能不会切换。面板列表需刷新；配置候选数不等于健康备机数。`via` 可能限制客户端可用的网关范围。已有 TCP／SSH 会话不保证在网关切换后保持。
+- **待取证 / Next**：比较断开前后 `headscale nodes list-routes` 的 Available／Approved／Serving (Primary) 和 `headscale nodes list`；同时刷新面板。主用未变则检查同前缀审批、在线／探测和生效配置；主用已变则检查备用网关到目标的连通、IP 转发、SNAT／回程及客户端／策略。验证重新建立的实际业务连接，不能只凭 ping 失败或旧会话断开认定切换失败。
+- **范围 / Scope**：仅源码核对与会话记录；未读取生产配置、未连接生产服务、未修改应用、未提交本次记录或创建发行。未执行现场故障复现，具体根因仍待实时输出确认。
+- **本地检查 / Local checks**：会话文件格式与 diff 检查通过；main 325 项、stable 307 项单元测试通过。这些检查不证明生产主备已恢复。
+- **English**：Verified upstream HA election and health-probe behavior. The reported failure is not yet reproduced; distinguish missing redundancy, an undetected LAN failure, no primary transition and forwarding failure after transition using live route listings.
+
 ## 2026-11-22：会话目录、文档归并和提交工具
 
 - **任务 / Scope**：建立 `session/` 统一入口，移动两份交接手册，集中保存后续优化记录，清理重复／失效文档并提交 GitHub。
