@@ -54,6 +54,9 @@ describe.for(HS_VERSIONS)(
       const user = await api.users.create({
         name: `i18nsettings${crypto.randomUUID().slice(0, 8)}`,
       });
+      const otherUser = await api.users.create({
+        name: `i18nother${crypto.randomUUID().slice(0, 8)}`,
+      });
       await auth.linkHeadscaleUser(member, user.id);
       async function args(
         fields: Record<string, string>,
@@ -84,9 +87,11 @@ describe.for(HS_VERSIONS)(
             ephemeral: "on",
             expiry: "365000",
           };
-          await expect(authKeysAction(await args(preauth, locale, true))).rejects.toMatchObject({
+          await expect(
+            authKeysAction(await args({ ...preauth, user_id: otherUser.id }, locale, true)),
+          ).rejects.toMatchObject({
             init: { status: 403 },
-            data: t("authKeys.error.permission"),
+            data: t("authKeys.error.own"),
           });
           await expect(
             authKeysAction(await args({ ...preauth, acl_tags: "tag:server" }, locale, true)),
@@ -159,6 +164,7 @@ describe.for(HS_VERSIONS)(
           );
         }
       } finally {
+        await api.users.delete(otherUser.id);
         await api.users.delete(user.id);
       }
     });
