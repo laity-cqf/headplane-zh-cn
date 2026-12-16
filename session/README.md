@@ -7,19 +7,19 @@ Start here and read the newest history entries. Read the relevant manual section
 ## 当前状态
 
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
-- 最新已核对正式版：[`v0.8.5-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.5-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5`，支持 amd64／arm64；Release 与附件已锁定为不可变。
-- 发行源码：`bb2256f54815f3651643e0da696e94a17b9fa92e`；上游 Headplane `0.8.3`（`8b9b679e793c40404fe9d3604bb792fab2a2e69c`）；镜像摘要 `sha256:f01cc2dbea94b5a9a60c49943b6c1d24f33bd7c60214b8b2251d40a46bd3ba91`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
+- 最新已核对正式版：[`v0.8.6-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.6-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`，支持 amd64／arm64；Release 与附件已锁定为不可变。
+- 发行源码：`e852121522696b050eabd580cdd830d21be0e75b`；上游 Headplane `0.8.3`（`8b9b679e793c40404fe9d3604bb792fab2a2e69c`）；镜像摘要 `sha256:18a85616299d2025bde93febf8bb80b913eb4ec385485c2b5267aa52de30b018`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
-- `0.8.5` 保留 Headscale 0.29 ACL／Grants、子网和设置功能，更新上游 Agent 修复，优化管理界面并包含登录／授权安全修复。Build、Translations、Docs、Headscale 0.29.8 集成和双架构匿名运行验收均通过。
-- 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`；社区发行提交 `bb2256f5`。
-- 发布验收：[Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209457)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209382)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49105209530)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49106328438) 全部通过。未操作生产。
-- 核对日期：2026-12-13。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
+- `0.8.6` 将桌面管理框架扩展到可用宽度，优化 ACL 概览、吸顶保存工具栏、响应式标签栏及宽屏双列编辑区；保留既有策略功能、权限和登录安全修复。
+- 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`；社区发行提交 `e8521215`。
+- 发布验收：[Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530291)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769529960)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530221)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49772038837) 全部通过，含完整 Headscale 矩阵和双架构匿名运行验收。未操作生产。
+- 核对日期：2026-12-16。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
 
 ## 当前工作 / Active work
 
-2026-12-16：用户要求发布已预览的 UI 优化，社区候选为 `v0.8.6-zh`／镜像 `v0.8.6`（上游 Headplane 0.8.3）。stable 候选 `3b26d313` 的 Build、Translations、Docs push 已全部通过，包含 14 个集成测试文件、Go/Nix 及完整 Headscale 矩阵的 amd64/arm64 真实运行验收；已记录 `publicationReady=true`。本次就绪提交仍需重新通过精确 SHA 的三项 push CI，之后才能打新标签并发布；当前没有生产部署。
+2026-12-16：已按用户授权完成 UI 改动的 stable 合并和 `v0.8.6-zh` 正式发行。最终源码 `e8521215` 的三项 push CI 和 Release 全部通过，包含 14 个集成文件、Go/Nix、七个 Headscale 版本和双架构真实运行／匿名拉取验收。四个公开附件、校验和、镜像平台／摘要及 `latest`／`0.8` 别名已核对。后续升级使用完整镜像 `v0.8.6`；未部署生产。
 
-December 16: preparing community `v0.8.6-zh` on upstream Headplane 0.8.3. Candidate `3b26d313` passed Build, Translations and Docs push CI, including 14 integration files, Go/Nix and real amd64/arm64 runtime checks across the complete Headscale matrix. Publication is now marked ready; this new acceptance commit still needs exact-SHA push CI before tagging and publishing. No production deployment.
+December 16: published immutable community `v0.8.6-zh` from stable `e8521215`, based on upstream Headplane 0.8.3. Exact-source push CI and Release passed, including the complete Headscale matrix and real amd64/arm64 anonymous runtime checks. Public assets, checksums, image platforms/digest and moving aliases are verified. Use full image tag `v0.8.6` for upgrades. No production deployment.
 
 ## 待办排查 / Pending investigation
 

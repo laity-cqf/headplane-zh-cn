@@ -4,6 +4,17 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-16：正式发行社区版 v0.8.6-zh
+
+- **发行 / Release**：[GitHub Release v0.8.6-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.6-zh) 已公开且 `immutable=true`。发行源码 `e852121522696b050eabd580cdd830d21be0e75b`，上游基础保持 Headplane 0.8.3；package.json 保留上游版本。
+- **界面 / UI**：包含全宽桌面管理框架、ACL 策略概览卡片、吸顶草稿／保存工具栏、响应式标签栏和宽屏双列编辑区。沿用既有策略操作和权限。
+- **镜像 / Image**：`ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`；amd64／arm64；摘要 `sha256:18a85616299d2025bde93febf8bb80b913eb4ec385485c2b5267aa52de30b018`。匿名 registry 查询确认平台和摘要，`latest`／`0.8` 别名均指向该摘要。
+- **验收 / Acceptance**：最终源码的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530291)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769529960)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530221)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49772038837) 全部成功。包含 315 项单测、Go/Nix、14 个集成文件及完整 Headscale 矩阵；上传后两架构真实 Headscale／健康／中英登录和认证访问、公开匿名拉取与运行均通过。
+- **附件 / Assets**：`docs-root.tar.gz`、`docs-archive.tar.gz`、`release-manifest.json`、`SHA256SUMS` 齐全。本地 `published-assets.cjs` 验证不可变状态、源码身份、双语文档和全部校验和通过。未覆盖历史完整标签或附件。
+- **记录检查 / Session checks**：发行后仅追加会话状态；stable 315 项、main 325 项单元测试及会话格式／diff 检查通过。该记录提交不改变已发布源码或附件。
+- **范围 / Scope**：仅发行软件及维护记录；未部署或操作生产服务。main 既有未提交会话修改保留。
+- **English**：Published immutable community v0.8.6-zh from stable `e8521215` on upstream Headplane 0.8.3. Full-width desktop and ACL UI changes are included. Exact-source Build, Translations, Docs and Release passed, including both architectures' real Headscale and anonymous runtime checks. Public documentation/checksum assets, image digest/platforms and aliases are verified. No production deployment.
+
 ## 2026-12-16：准备发行社区版 v0.8.6-zh
 
 - **授权与范围 / Scope**：用户确认将已预览的全宽桌面框架与 ACL 界面优化合并到 stable，并发布新版本。上游基础保持 Headplane 0.8.3，社区标签计划为 `v0.8.6-zh`，完整镜像为 `v0.8.6`；package.json 保留真实上游版本。
