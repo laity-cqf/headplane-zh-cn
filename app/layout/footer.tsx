@@ -20,7 +20,7 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
         "mt-8 w-full border-t border-mist-200 bg-mist-50/80 dark:border-mist-800 dark:bg-mist-950/80",
       )}
     >
-      <div className="container flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="mx-auto flex w-full max-w-none flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8 2xl:px-10">
         <p className="min-w-0 text-xs">
           <Message
             id="footer.sponsor"

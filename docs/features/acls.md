@@ -14,6 +14,11 @@ Headscale stores its Access Control List (ACL) as a single HuJSON policy. The
 structured editor for the parts most people change day to day, and the raw file
 editor for everything else.
 
+The page summarizes access rules, Grants, SSH rules, tags and groups above the
+editors. On wide screens, rule sections use two columns; narrower screens stack
+them. Its policy tabs and save/discard toolbar stay together while browsing the
+sections; switching tabs never saves a draft.
+
 ## Requirements
 
 The policy can only be written through the web UI when Headscale runs in

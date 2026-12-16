@@ -4,6 +4,25 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-16：准备发行社区版 v0.8.6-zh
+
+- **授权与范围 / Scope**：用户确认将已预览的全宽桌面框架与 ACL 界面优化合并到 stable，并发布新版本。上游基础保持 Headplane 0.8.3，社区标签计划为 `v0.8.6-zh`，完整镜像为 `v0.8.6`；package.json 保留真实上游版本。
+- **发行准备 / Preparation**：更新社区发行元数据、双语说明、更新日志、README、部署 Compose、Docker 安装指南和语言维护说明；重置 `publicationReady=false`，只复核本次涉及的翻译指纹。远端未发现 v0.8.6-zh 标签；完整镜像占用仍由正式 preflight 检查。
+- **本地验证 / Local validation**：Node 24.11.1、pnpm 10.4.0；类型检查、应用构建、文档构建、315 项单元测试、18 项发行／同步脚本测试、lint、格式、翻译及完整发行翻译检查通过。Lint 只有原有 live-data.tsx 警告。本机没有 Docker，真实 Headscale 和双架构验收交给相同源码提交的 GitHub CI。
+- **既有 CI / Existing CI**：旧 stable 提交 `4006b7e4` 的 Build 失败于 Headscale 0.28 Agent 重注册场景超时，本次不沿用该运行；必须等待新最终 SHA 的 Build、Translations、Docs push 全部通过。
+- **下一步 / Next**：提交并推送 stable 候选，处理真实 CI 结果后记录就绪；就绪提交仍需重新通过精确 SHA 的三项 push 门禁，再用发行脚本创建并仅推送新标签。未发布镜像或操作生产。
+- **English**：Preparing the requested community 0.8.6 release on upstream 0.8.3. Local typecheck, builds, translations, formatting, lint, 315 unit tests and 18 release/sync script tests passed. Publication remains disabled until the new stable source passes CI; the old agent timeout is not accepted evidence. No image publication or production action yet.
+
+## 2026-12-16：稳定线 ACL 页面视觉优化
+
+- **目标 / Goal**：按用户给出的 Headplane ACL 页面截图，借鉴 Headscale-Admin-Pro 的概览卡片、分段和紧凑工具栏视觉，优化当前稳定线的 ACL 页面。仅做 Web UI 呈现调整，不增加融合功能或改变策略操作。
+- **改动 / Changes**：在 `app/routes/acls/overview.tsx` 加入访问规则、Grants、SSH 规则、标签／用户组数量卡片；把草稿状态、放弃、保存和加载状态放入吸顶工具栏；选项卡变为响应式横向滚动条。`app/routes/acls/components/editor-section.tsx` 将规则／Grants／SSH 等编辑区整理为独立卡片。保持现有 ACL loader/action、策略解析、权限、Headscale 版本检查和保存路径。
+- **宽屏布局 / Desktop layout**：按用户对桌面预览留白过多的反馈，移除管理框架的全局 `container` 最大宽度，将顶栏、侧栏、内容和页脚扩展到可用视口宽度；侧栏略加宽。ACL 概览与工具栏使用主内容宽度，规则区在宽屏下双列排列，窄屏仍单列。
+- **文档 / Docs**：更新中英文 `CHANGELOG` 和 ACL 功能指南，并只刷新相关翻译复核指纹。
+- **验证 / Validation**：`pnpm typecheck`、`pnpm build`、`pnpm docs:build`、`pnpm lint`、`pnpm i18n:check`、格式检查及 `pnpm test:unit` 通过（33 个文件／315 项）。Lint 只有原有 `app/utils/live-data.tsx` 未使用参数警告。Playwright 在 1920×1200 桌面和 390px 移动视口渲染静态预览，确认桌面工作区铺满且窄屏保持单列；Docker 不可用，未连接真实应用或 Headscale 验收。
+- **分支与发布 / Branch and release**：修改位于 `.cache/release-0.8` 的 stable worktree；main 仅更新会话记录。本机 stable 从已发布的 `v0.8.5-zh` 后继续开发；没有提交、打标签、推送、改不可变附件或部署生产。
+- **English**：Expanded the stable desktop shell to use the available viewport and changed ACL editors to two columns on wide screens, while keeping narrow screens single-column. Policy summary cards, sticky draft/save controls and existing authorization remain. Typecheck, builds, translations, lint, formatting and 315 unit tests passed. Playwright rendered static desktop and mobile previews; Docker was unavailable for live application/Headscale validation. No release or production deployment.
+
 ## 2026-12-13：正式发行社区版 v0.8.5-zh
 
 - **发行 / Release**：[GitHub Release v0.8.5-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.5-zh) 已正式发布并锁定为不可变版本。源码 stable SHA：`bb2256f54815f3651643e0da696e94a17b9fa92e`；上游 Headplane 0.8.3，Headscale 矩阵包含 0.29.8。

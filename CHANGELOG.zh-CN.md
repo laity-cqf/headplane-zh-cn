@@ -2,12 +2,14 @@
 
 ## 升级步骤 {#upgrading}
 
-- 使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5` 获取 Headscale 0.29 可视化操作。修改服务器设置前，以可写方式挂载 Headscale YAML；未配置 Docker 集成时，保存后完整重启 Headscale。在 Headscale 0.29.7+ 启用 SSH 环境变量转发前，将 SSH 目标客户端升级到 Tailscale 1.104.4+。
+- 使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6` 获取 Headscale 0.29 可视化操作。修改服务器设置前，以可写方式挂载 Headscale YAML；未配置 Docker 集成时，保存后完整重启 Headscale。在 Headscale 0.29.7+ 启用 SSH 环境变量转发前，将 SSH 目标客户端升级到 Tailscale 1.104.4+。
 - Headplane SSO 现在会在能读取 Headscale 配置时执行 `oidc.allowed_domains`、`oidc.allowed_groups` 和 `oidc.allowed_users` 限制。升级前确认预期管理员符合这些限制；若组声明需要提供商 scope，请先将其加入 `oidc.scope`。
 
 - 将社区镜像地址改为 `ghcr.io/laity-cqf/headplane-zh-cn`，保留原版本标签或摘要。GitHub 账号已更名，已发布镜像内容及应用数据不变。
 
 ## 变更 {#changes}
+
+- 管理界面现已充分利用桌面宽度。访问控制页面在宽屏下以双列卡片展示现有编辑器，并提供吸顶的标签与保存工具栏及策略计数概览；小屏幕自动改为单列，ACL 行为和权限保持不变。
 
 - 管理界面调整为桌面侧边导航、移动端可滚动紧凑导航、统一页面标题，以及分组设置卡片。
 

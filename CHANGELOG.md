@@ -2,12 +2,14 @@
 
 ## Upgrading
 
-- Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
+- Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
 - Headplane SSO now applies Headscale's `oidc.allowed_domains`, `oidc.allowed_groups` and `oidc.allowed_users` when its configuration is readable. Check that intended administrators satisfy these restrictions; if group claims require a provider scope, add it to `oidc.scope` before upgrading.
 
 - Change community container image references to `ghcr.io/laity-cqf/headplane-zh-cn`, retaining the existing version tag or digest. The GitHub account has been renamed; the published image contents and application data are unchanged.
 
 ## Changes
+
+- The management UI now uses the full desktop width. Access Control presents its existing editors in a responsive two-column card workspace on wide screens, with a sticky tab and save toolbar and clearer policy counts, while keeping ACL behavior and permissions intact. Narrow screens retain a single-column layout.
 
 - The management UI now uses a persistent side navigation on desktop, a compact scrollable navigation on mobile, consistent page headings and grouped settings cards.
 

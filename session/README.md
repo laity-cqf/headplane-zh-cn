@@ -17,9 +17,9 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前工作 / Active work
 
-2026-12-13：社区版 `v0.8.5-zh` 已发布且不可变。双架构镜像、双语文档快照、摘要和校验和已附发行页，CI 全部通过。详见 [HISTORY.md](./HISTORY.md)。
+2026-12-16：用户要求将已预览的 UI 改动合并并发布新版本。stable 已准备社区版本 `0.8.6`（上游基础仍为 Headplane 0.8.3），更新双语更新日志、README、部署示例、Docker 安装指南、语言维护文档及双语发行说明；发行门禁重置为 `publicationReady=false`。尚未提交或发布，需完成本地检查、最终 stable push CI 和 Release 工作流验收后再更新本页。最近旧 SHA `4006b7e4` 的 Build 因 Headscale 0.28 Agent 集成场景超时失败；该运行不作为本次发行验收。
 
-Community v0.8.5-zh is published and immutable. Multi-architecture images, bilingual docs, digests and checksums are attached; all release CI passed.
+December 16: the user requested a new release containing the reviewed UI changes. Stable now prepares community version `0.8.6` on upstream Headplane 0.8.3, with bilingual release notes, updated installation references and `publicationReady=false`. It is not committed or published. Local checks, exact-SHA stable push CI and the Release workflow must pass before updating this status. The older `4006b7e4` Build had a timeout in a Headscale 0.28 agent integration scenario and does not count for this release.
 
 ## 待办排查 / Pending investigation
 

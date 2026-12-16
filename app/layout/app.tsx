@@ -123,7 +123,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex min-h-screen flex-col bg-mist-50 text-mist-900 dark:bg-mist-950 dark:text-mist-100">
       <Header user={loaderData.user} />
-      <div className="container flex w-full flex-1 flex-col gap-3 py-4 sm:gap-5 sm:py-6 lg:flex-row lg:gap-8 lg:py-8">
+      <div className="mx-auto flex w-full max-w-none flex-1 flex-col gap-3 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:flex-row lg:gap-8 lg:px-8 lg:py-8 2xl:px-10">
         {loaderData.access.ui ? (
           <Navigation access={loaderData.access} configAvailable={loaderData.configAvailable} />
         ) : null}

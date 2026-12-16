@@ -2,9 +2,13 @@ import {
   AlertCircle,
   Eye,
   FlaskConical,
+  KeyRound,
+  LoaderCircle,
   Pencil,
   Route as RouteIcon,
   Shield,
+  Tags,
+  Terminal,
   TagsIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -28,6 +32,7 @@ import {
   serializePolicy,
   type Policy,
 } from "~/utils/acl-policy";
+import cn from "~/utils/cn";
 import toast from "~/utils/toast";
 
 import type { Route } from "./+types/overview";
@@ -45,7 +50,6 @@ const LazyEditor = lazy(() =>
 const LazyDiffer = lazy(() =>
   import("./components/cm.client").then((m) => ({ default: m.Differ })),
 );
-
 export const loader = aclLoader;
 export const action = aclAction;
 
@@ -73,6 +77,7 @@ export default function Page({
   // Keep model references stable when only the language changes: dialog
   // effects use those references to initialize their drafts.
   const parsed = useMemo(() => parsePolicy(codePolicy), [codePolicy]);
+  const hasChanges = codePolicy !== policy;
   const sources = useMemo(
     () => (parsed.ok ? policySources(parsed.policy, users) : []),
     [parsed, users],
@@ -137,24 +142,38 @@ export default function Page({
     );
   }
 
+  const summary = parsed.ok
+    ? [
+        {
+          icon: Shield,
+          label: t("acls.accessRules"),
+          tone: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300",
+          value: parsed.policy.acls.length,
+        },
+        {
+          icon: KeyRound,
+          label: t("acls.grants"),
+          tone: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
+          value: parsed.policy.grants.length,
+        },
+        {
+          icon: Terminal,
+          label: t("acls.sshRules"),
+          tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
+          value: parsed.policy.ssh.length,
+        },
+        {
+          icon: Tags,
+          label: t("acls.tagsGroups"),
+          tone: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
+          value:
+            Object.keys(parsed.policy.groups).length + Object.keys(parsed.policy.tagOwners).length,
+        },
+      ]
+    : [];
+
   return (
-    <div>
-      {!access ? (
-        <Notice title={t("acls.restrictedTitle")} variant="warning">
-          {t("acls.restricted")}
-        </Notice>
-      ) : !writable ? (
-        <Notice title={t("acls.readOnlyTitle")} variant="error">
-          <Message
-            id="acls.readOnly"
-            values={{
-              file: <Code>file</Code>,
-              setting: <Code>policy.mode</Code>,
-              database: <Code>database</Code>,
-            }}
-          />
-        </Notice>
-      ) : undefined}
+    <div className="w-full min-w-0">
       <PageHeader
         description={
           <Message
@@ -173,154 +192,246 @@ export default function Page({
             }}
           />
         }
+        className="mb-4"
         title={t("acls.title")}
       />
+      {!access ? (
+        <Notice title={t("acls.restrictedTitle")} variant="warning">
+          {t("acls.restricted")}
+        </Notice>
+      ) : !writable ? (
+        <Notice title={t("acls.readOnlyTitle")} variant="error">
+          <Message
+            id="acls.readOnly"
+            values={{
+              file: <Code>file</Code>,
+              setting: <Code>policy.mode</Code>,
+              database: <Code>database</Code>,
+            }}
+          />
+        </Notice>
+      ) : undefined}
+      {summary.length > 0 ? (
+        <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {summary.map(({ icon: Icon, label, tone, value }) => (
+            <div
+              className="flex min-w-0 items-center gap-3 rounded-xl border border-mist-200 bg-white p-3.5 shadow-sm sm:p-4 dark:border-mist-800 dark:bg-mist-900/70"
+              key={label}
+            >
+              <span
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${tone}`}
+              >
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-mist-600 sm:text-sm dark:text-mist-300">
+                  {label}
+                </p>
+                <p className="mt-0.5 text-2xl leading-none font-semibold text-mist-950 tabular-nums dark:text-mist-50">
+                  {value}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {fetcher.data?.error !== undefined ? (
         <Notice title={t("acls.error.syntaxTitle")} variant="error">
           {fetcher.data.errorDetail}
         </Notice>
       ) : undefined}
-      <Tabs className="mb-4" label={t("acls.editor")} defaultValue="rules">
-        <TabsList>
-          <TabsTab value="rules">
-            <div className="flex items-center gap-2">
-              <Shield className="p-1" />
-              <span>{t("acls.rules")}</span>
-            </div>
-          </TabsTab>
-          {canReadRoutes ? (
-            <TabsTab value="routes">
+      <Tabs className="mb-5" label={t("acls.editor")} defaultValue="rules">
+        <div className="rounded-2xl border border-mist-200 bg-white shadow-sm dark:border-mist-800 dark:bg-mist-900/60">
+          <div className="sticky top-16 z-20 rounded-t-2xl border-b border-mist-200 bg-white/95 shadow-sm backdrop-blur dark:border-mist-800 dark:bg-mist-950/95">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-4">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium",
+                  hasChanges
+                    ? "bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300"
+                    : "bg-mist-100 text-mist-600 dark:bg-mist-800 dark:text-mist-300",
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    hasChanges ? "bg-amber-500" : "bg-mist-400 dark:bg-mist-500",
+                  )}
+                />
+                {t(hasChanges ? "acls.modifiedLabel" : "acls.noChanges")}
+              </span>
               <div className="flex items-center gap-2">
-                <RouteIcon className="p-1" />
-                <span>{t("acls.subnetRoutes")}</span>
+                <Button
+                  disabled={disabled || fetcher.state !== "idle" || !hasChanges}
+                  onClick={() => setCodePolicy(policy)}
+                >
+                  {t("acls.discard")}
+                </Button>
+                <Button
+                  disabled={
+                    disabled ||
+                    fetcher.state !== "idle" ||
+                    codePolicy.length === 0 ||
+                    !parsed.ok ||
+                    !hasChanges
+                  }
+                  onClick={() => {
+                    const formData = new FormData();
+                    formData.append("policy", codePolicy);
+                    fetcher.submit(formData, { method: "PATCH" });
+                  }}
+                  variant="heavy"
+                >
+                  {fetcher.state !== "idle" ? (
+                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  ) : null}
+                  {t("acls.save")}
+                </Button>
               </div>
-            </TabsTab>
-          ) : null}
-          <TabsTab value="tags">
-            <div className="flex items-center gap-2">
-              <TagsIcon className="p-1" />
-              <span>{t("acls.tagsGroups")}</span>
             </div>
-          </TabsTab>
-          <TabsTab value="extensions">{t("policy29.title")}</TabsTab>
-          <TabsTab value="edit">
-            <div className="flex items-center gap-2">
-              <Pencil className="p-1" />
-              <span>{t("acls.editFile")}</span>
-            </div>
-          </TabsTab>
-          <TabsTab value="diff">
-            <div className="flex items-center gap-2">
-              <Eye className="p-1" />
-              <span>{t("acls.previewChanges")}</span>
-            </div>
-          </TabsTab>
-          <TabsTab value="preview">
-            <div className="flex items-center gap-2">
-              <FlaskConical className="p-1" />
-              <span>{t("acls.previewRules")}</span>
-            </div>
-          </TabsTab>
-        </TabsList>
-        <TabsPanel value="rules">
-          {structuredPanel((value) => (
-            <RulesEditor
-              canEditGrants={canEditGrants}
-              canEditSshEnvironment={canEditSshEnvironment}
-              destinations={destinations}
-              isDisabled={disabled}
-              onChange={applyPolicy}
-              policy={value}
-              sources={sources}
-            />
-          ))}
-        </TabsPanel>
-        {canReadRoutes ? (
-          <TabsPanel value="routes">
-            <SubnetRoutes loaded={routesLoaded} routes={subnetRoutes} />
-          </TabsPanel>
-        ) : null}
-        <TabsPanel value="tags">
-          {structuredPanel((value) => (
-            <TagsGroupsEditor
-              isDisabled={disabled}
-              onChange={applyPolicy}
-              policy={value}
-              tagUsage={tagUsage}
-              users={users}
-            />
-          ))}
-        </TabsPanel>
-        <TabsPanel value="edit">
-          <Suspense fallback={<Fallback />}>
-            <LazyEditor isDisabled={disabled} onChange={setCodePolicy} value={codePolicy} />
-          </Suspense>
-        </TabsPanel>
-        <TabsPanel value="extensions">
-          {structuredPanel((value) => (
-            <ExtensionsEditor
-              destinations={destinations}
-              isDisabled={disabled}
-              onChange={applyPolicy}
-              policy={value}
-              sources={sources}
-              supported={canEditGrants}
-            />
-          ))}
-        </TabsPanel>
-        <TabsPanel value="diff">
-          <Suspense fallback={<Fallback />}>
-            <LazyDiffer left={policy} right={codePolicy} />
-          </Suspense>
-        </TabsPanel>
-        <TabsPanel value="preview">
-          <div className="flex flex-col gap-4 p-4">
-            <p>{t(canCheckPolicy ? "policy29.checkDescription" : "policy29.version")}</p>
-            <Button
-              disabled={
-                !canCheckPolicy ||
-                !access ||
-                !parsed.ok ||
-                codePolicy.trim() === "" ||
-                fetcher.state !== "idle"
-              }
-              onClick={() =>
-                fetcher.submit({ action_id: "check", policy: codePolicy }, { method: "PATCH" })
-              }
-            >
-              {t("policy29.check")}
-            </Button>
-            {fetcher.data?.success &&
-            fetcher.data.operation === "check" &&
-            fetcher.data.policy === codePolicy ? (
-              <p role="status">{t("policy29.checked")}</p>
-            ) : null}
+            <TabsList className="w-full max-w-none gap-1 overflow-x-auto rounded-none border-0 bg-mist-100/70 px-2 py-2 sm:px-3 dark:bg-mist-900/80">
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="rules"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Shield className="size-4" />
+                  <span>{t("acls.rules")}</span>
+                </div>
+              </TabsTab>
+              {canReadRoutes ? (
+                <TabsTab
+                  className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                  value="routes"
+                >
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <RouteIcon className="size-4" />
+                    <span>{t("acls.subnetRoutes")}</span>
+                  </div>
+                </TabsTab>
+              ) : null}
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="tags"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <TagsIcon className="size-4" />
+                  <span>{t("acls.tagsGroups")}</span>
+                </div>
+              </TabsTab>
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="extensions"
+              >
+                <span className="whitespace-nowrap">{t("policy29.title")}</span>
+              </TabsTab>
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="edit"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Pencil className="size-4" />
+                  <span>{t("acls.editFile")}</span>
+                </div>
+              </TabsTab>
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="diff"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <Eye className="size-4" />
+                  <span>{t("acls.previewChanges")}</span>
+                </div>
+              </TabsTab>
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="preview"
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <FlaskConical className="size-4" />
+                  <span>{t("acls.previewRules")}</span>
+                </div>
+              </TabsTab>
+            </TabsList>
           </div>
-        </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="rules">
+            {structuredPanel((value) => (
+              <RulesEditor
+                canEditGrants={canEditGrants}
+                canEditSshEnvironment={canEditSshEnvironment}
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                sources={sources}
+              />
+            ))}
+          </TabsPanel>
+          {canReadRoutes ? (
+            <TabsPanel className="min-h-80 rounded-none border-0" value="routes">
+              <SubnetRoutes loaded={routesLoaded} routes={subnetRoutes} />
+            </TabsPanel>
+          ) : null}
+          <TabsPanel className="min-h-80 rounded-none border-0" value="tags">
+            {structuredPanel((value) => (
+              <TagsGroupsEditor
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                tagUsage={tagUsage}
+                users={users}
+              />
+            ))}
+          </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="edit">
+            <Suspense fallback={<Fallback />}>
+              <LazyEditor isDisabled={disabled} onChange={setCodePolicy} value={codePolicy} />
+            </Suspense>
+          </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="extensions">
+            {structuredPanel((value) => (
+              <ExtensionsEditor
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                sources={sources}
+                supported={canEditGrants}
+              />
+            ))}
+          </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="diff">
+            <Suspense fallback={<Fallback />}>
+              <LazyDiffer left={policy} right={codePolicy} />
+            </Suspense>
+          </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="preview">
+            <div className="flex flex-col gap-4 p-4">
+              <p>{t(canCheckPolicy ? "policy29.checkDescription" : "policy29.version")}</p>
+              <Button
+                disabled={
+                  !canCheckPolicy ||
+                  !access ||
+                  !parsed.ok ||
+                  codePolicy.trim() === "" ||
+                  fetcher.state !== "idle"
+                }
+                onClick={() =>
+                  fetcher.submit({ action_id: "check", policy: codePolicy }, { method: "PATCH" })
+                }
+              >
+                {t("policy29.check")}
+              </Button>
+              {fetcher.data?.success &&
+              fetcher.data.operation === "check" &&
+              fetcher.data.policy === codePolicy ? (
+                <p role="status">{t("policy29.checked")}</p>
+              ) : null}
+            </div>
+          </TabsPanel>
+        </div>
       </Tabs>
-      <Button
-        className="mr-2"
-        disabled={
-          disabled || fetcher.state !== "idle" || codePolicy.length === 0 || codePolicy === policy
-        }
-        onClick={() => {
-          const formData = new FormData();
-          formData.append("policy", codePolicy);
-          fetcher.submit(formData, { method: "PATCH" });
-        }}
-        variant="heavy"
-      >
-        {t("acls.save")}
-      </Button>
-      <Button
-        disabled={disabled || fetcher.state !== "idle" || codePolicy === policy}
-        onClick={() => {
-          // Reset the editor to the original policy
-          setCodePolicy(policy);
-        }}
-      >
-        {t("acls.discard")}
-      </Button>
     </div>
   );
 }

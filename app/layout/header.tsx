@@ -49,7 +49,7 @@ export default function Header({ user }: HeaderProps) {
         "dark:border-mist-800 dark:bg-mist-950/90 dark:text-mist-200",
       )}
     >
-      <div className="container flex h-16 items-center gap-4">
+      <div className="mx-auto flex h-16 w-full max-w-none items-center gap-4 px-4 sm:px-6 lg:px-8 2xl:px-10">
         <div className="flex min-w-0 items-center gap-3">
           <picture className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mist-900 dark:bg-mist-100">
             <source srcSet={logoLight} media="(prefers-color-scheme: dark)" />

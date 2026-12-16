@@ -125,7 +125,7 @@ export default function RulesEditor({
   const hostEntries = Object.entries(policy.hosts).sort(([a], [b]) => a.localeCompare(b));
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid min-w-0 grid-cols-1 gap-5 p-4 min-[1100px]:grid-cols-2 min-[1100px]:gap-6">
       {editing?.kind === "acl" ? (
         <AclRuleDialog
           destinations={destinations}

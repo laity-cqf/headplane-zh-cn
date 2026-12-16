@@ -27,7 +27,7 @@ export default function Navigation({ access, configAvailable }: Props) {
   const { t } = useI18n();
 
   return (
-    <nav aria-label={t("nav.navigation")} className="w-full shrink-0 lg:w-56">
+    <nav aria-label={t("nav.navigation")} className="w-full shrink-0 lg:w-60 2xl:w-64">
       <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:rounded-xl lg:border lg:border-mist-200 lg:bg-mist-100/70 lg:p-2 lg:pb-2 lg:dark:border-mist-800 lg:dark:bg-mist-900/70">
         {items.map((item) => {
           if (!access[item.key]) return null;
