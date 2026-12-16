@@ -10,8 +10,9 @@ Newest entries first. Record actual changes, validation, source references, rele
 - **发行准备 / Preparation**：更新社区发行元数据、双语说明、更新日志、README、部署 Compose、Docker 安装指南和语言维护说明；重置 `publicationReady=false`，只复核本次涉及的翻译指纹。远端未发现 v0.8.6-zh 标签；完整镜像占用仍由正式 preflight 检查。
 - **本地验证 / Local validation**：Node 24.11.1、pnpm 10.4.0；类型检查、应用构建、文档构建、315 项单元测试、18 项发行／同步脚本测试、lint、格式、翻译及完整发行翻译检查通过。Lint 只有原有 live-data.tsx 警告。本机没有 Docker，真实 Headscale 和双架构验收交给相同源码提交的 GitHub CI。
 - **既有 CI / Existing CI**：旧 stable 提交 `4006b7e4` 的 Build 失败于 Headscale 0.28 Agent 重注册场景超时，本次不沿用该运行；必须等待新最终 SHA 的 Build、Translations、Docs push 全部通过。
-- **下一步 / Next**：提交并推送 stable 候选，处理真实 CI 结果后记录就绪；就绪提交仍需重新通过精确 SHA 的三项 push 门禁，再用发行脚本创建并仅推送新标签。未发布镜像或操作生产。
-- **English**：Preparing the requested community 0.8.6 release on upstream 0.8.3. Local typecheck, builds, translations, formatting, lint, 315 unit tests and 18 release/sync script tests passed. Publication remains disabled until the new stable source passes CI; the old agent timeout is not accepted evidence. No image publication or production action yet.
+- **候选 CI / Candidate CI**：已推送 stable `3b26d313c0b52a87a3f56c1d20a097548a311397`。对应 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49766761605)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49766761621)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49766761860) 全部通过；Build 包含 14 个集成文件、Go/Nix，以及七个 Headscale 版本的 amd64/arm64 健康检查、中英登录和认证设备页面验收。
+- **就绪与下一步 / Acceptance and next**：基于候选完整 CI 将 publicationReady 设为 true。此元数据和记录变更产生新的 stable SHA，必须重新通过三项 push 门禁，再由发行脚本创建并仅推送新标签。未发布镜像或操作生产。
+- **English**：Preparing the requested community 0.8.6 release on upstream 0.8.3. Local checks passed, including 315 unit tests and 18 script tests. Candidate `3b26d313` passed Build, Translations and Docs push CI, including 14 integration files, Go/Nix and real amd64/arm64 runtime acceptance across seven Headscale versions. Publication is marked ready, but the acceptance commit must pass exact-SHA push checks before tagging. No image publication or production action yet.
 
 ## 2026-12-16：稳定线 ACL 页面视觉优化
 

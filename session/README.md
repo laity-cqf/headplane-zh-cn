@@ -17,9 +17,9 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前工作 / Active work
 
-2026-12-16：用户要求将已预览的 UI 改动合并并发布新版本。stable 已准备社区版本 `0.8.6`（上游基础仍为 Headplane 0.8.3），更新双语更新日志、README、部署示例、Docker 安装指南、语言维护文档及双语发行说明；发行门禁重置为 `publicationReady=false`。尚未提交或发布，需完成本地检查、最终 stable push CI 和 Release 工作流验收后再更新本页。最近旧 SHA `4006b7e4` 的 Build 因 Headscale 0.28 Agent 集成场景超时失败；该运行不作为本次发行验收。
+2026-12-16：用户要求发布已预览的 UI 优化，社区候选为 `v0.8.6-zh`／镜像 `v0.8.6`（上游 Headplane 0.8.3）。stable 候选 `3b26d313` 的 Build、Translations、Docs push 已全部通过，包含 14 个集成测试文件、Go/Nix 及完整 Headscale 矩阵的 amd64/arm64 真实运行验收；已记录 `publicationReady=true`。本次就绪提交仍需重新通过精确 SHA 的三项 push CI，之后才能打新标签并发布；当前没有生产部署。
 
-December 16: the user requested a new release containing the reviewed UI changes. Stable now prepares community version `0.8.6` on upstream Headplane 0.8.3, with bilingual release notes, updated installation references and `publicationReady=false`. It is not committed or published. Local checks, exact-SHA stable push CI and the Release workflow must pass before updating this status. The older `4006b7e4` Build had a timeout in a Headscale 0.28 agent integration scenario and does not count for this release.
+December 16: preparing community `v0.8.6-zh` on upstream Headplane 0.8.3. Candidate `3b26d313` passed Build, Translations and Docs push CI, including 14 integration files, Go/Nix and real amd64/arm64 runtime checks across the complete Headscale matrix. Publication is now marked ready; this new acceptance commit still needs exact-SHA push CI before tagging and publishing. No production deployment.
 
 ## 待办排查 / Pending investigation
 

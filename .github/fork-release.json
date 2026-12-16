@@ -15,5 +15,5 @@
       "zh-CN": "### 全宽管理界面\n\n- 桌面管理框架现在使用可用的视口宽度。访问控制页面提供策略概览卡片、吸顶草稿／保存工具栏、可滚动标签栏及卡片式编辑区，并在宽屏下采用双列布局；窄屏保持单列。现有策略行为和权限不变。\n\n### 升级与兼容说明\n\n- 部署时使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`，保留现有配置和数据卷。本次只更新 Headplane，不升级 Headscale，也不修改子网路由。\n- 保留既有 Headscale 0.29 管理功能及上一版本的登录和授权安全修复。Grants 需要 Headscale 0.29 或更高版本。\n- 发行 CI 将验收受支持的 Headscale 矩阵及 amd64/arm64 容器启动。"
     }
   },
-  "publicationReady": false
+  "publicationReady": true
 }
