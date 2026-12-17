@@ -2,7 +2,7 @@
 
 [简体中文](./README.zh-CN.md)
 
-This is the unofficial bilingual fork of [tale/headplane](https://github.com/tale/headplane). Upstream licensing and attribution remain intact. Confirm [v0.8.6-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.6-zh) has been published before pulling the image.
+This is the unofficial bilingual fork of [tale/headplane](https://github.com/tale/headplane). Upstream licensing and attribution remain intact. Confirm [v0.8.7-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.7-zh) has been published before pulling the image.
 
 Run Docker and Docker Compose with an existing Headscale instance. This release is based on upstream Headplane 0.8.3; CI tests Headscale 0.27.0, 0.27.1, 0.28.0, 0.29.0, 0.29.1, 0.29.7 and 0.29.8.
 
@@ -18,4 +18,4 @@ The named volume preserves Headplane data across restarts. The minimal configura
 
 See [Headscale 0.29 web management](../docs/features/headscale-029.md) for the new controls and their version, permission and restart requirements.
 
-The full image tag `v0.8.6` remains fixed. `latest` and `0.8` follow later published versions. Future releases publish only the final image, supporting amd64 and arm64. No Cloudflare account or documentation hosting is required.
+The full image tag `v0.8.7` remains fixed. `latest` and `0.8` follow later published versions. Future releases publish only the final image, supporting amd64 and arm64. No Cloudflare account or documentation hosting is required.

@@ -4,6 +4,11 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-17：管理界面重构与 0.8.7 候选
+
+- 从 main 适配侧栏、总览、子网路由、分页和分标签的策略编辑器。设备页保留注册入口，策略编辑使用统一草稿。
+- 社区候选为 v0.8.7-zh，上游基础为 Headplane 0.8.3。
+
 ## 2026-12-16：正式发行社区版 v0.8.6-zh
 
 - **发行 / Release**：[GitHub Release v0.8.6-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.6-zh) 已公开且 `immutable=true`。发行源码 `e852121522696b050eabd580cdd830d21be0e75b`，上游基础保持 Headplane 0.8.3；package.json 保留上游版本。

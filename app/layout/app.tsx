@@ -20,7 +20,7 @@ import log from "~/utils/log";
 import type { Route } from "./+types/app";
 import Footer from "./footer";
 import Header from "./header";
-import Navigation from "./navigation";
+import { Sidebar } from "./sidebar";
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -96,6 +96,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
     return {
       access: {
+        authKeys:
+          auth.can(principal, Capabilities.generate_authkeys) ||
+          auth.can(principal, Capabilities.generate_own_authkeys),
         dns: auth.can(principal, Capabilities.read_network),
         machines: auth.can(principal, Capabilities.read_machines),
         policy: auth.can(principal, Capabilities.read_policy),
@@ -121,13 +124,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-screen flex-col bg-mist-50 text-mist-900 dark:bg-mist-950 dark:text-mist-100">
-      <Header user={loaderData.user} />
-      <div className="mx-auto flex w-full max-w-none flex-1 flex-col gap-3 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:flex-row lg:gap-8 lg:px-8 lg:py-8 2xl:px-10">
-        {loaderData.access.ui ? (
-          <Navigation access={loaderData.access} configAvailable={loaderData.configAvailable} />
-        ) : null}
-        <main className="min-w-0 flex-1 overscroll-contain">
+    <div className="bg-canvas text-fg flex min-h-screen flex-col">
+      <Header
+        user={loaderData.user}
+        access={loaderData.access}
+        configAvailable={loaderData.configAvailable}
+      />
+      <div className="flex flex-1">
+        <Sidebar access={loaderData.access} configAvailable={loaderData.configAvailable} />
+        <main className="min-w-0 flex-1 overscroll-contain px-4 py-5 sm:px-6 lg:px-8">
           {!loaderData.isHealthy && (
             <StatusBanner
               className="mb-5"

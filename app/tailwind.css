@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @plugin "tailwindcss-animate";
 
@@ -32,6 +33,7 @@
   --radius-lg: 0.75rem; /* 12px — cards, panels, dialogs, popovers */
 
   /* Design tokens: box-shadow */
+  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.08);
   --shadow-surface: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06);
   --shadow-overlay: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 6px -1px rgb(0 0 0 / 0.06);
 
@@ -45,6 +47,10 @@
       transform: translateX(100%);
     }
   }
+}
+
+@utility focus-ring {
+  @apply focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2;
 }
 
 @utility container {
@@ -70,6 +76,16 @@
 }
 
 @layer base {
+  html.dark {
+    @apply dark-tokens;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not(.light):not(.dark) {
+      @apply dark-tokens;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 5px;
   }

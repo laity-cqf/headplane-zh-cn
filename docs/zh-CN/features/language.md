@@ -16,7 +16,7 @@
 
 [访问控制与策略编辑器](/zh-CN/features/acls)也已接入：访问规则、SSH 规则、主机别名、标签、用户组、提示、解析说明及编辑器控件。切换语言保留草稿和策略原始值。
 
-[DNS](/zh-CN/features/dns)、[设置](/zh-CN/features/settings)和[浏览器 SSH](/zh-CN/features/ssh)现已支持双语。全部 VitePress 页面均有中文版本，包括安装、配置、SSO、NixOS 选项、架构及完整历史更新日志；导航、本地搜索和语言切换支持根路径及 /0.8/ 归档。翻译及既有兼容性容器验收已完成，社区维护版 `v0.8.6-zh` 正在准备发行，计划镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`（amd64/arm64）。
+[DNS](/zh-CN/features/dns)、[设置](/zh-CN/features/settings)和[浏览器 SSH](/zh-CN/features/ssh)现已支持双语。全部 VitePress 页面均有中文版本，包括安装、配置、SSO、NixOS 选项、架构及完整历史更新日志；导航、本地搜索和语言切换支持根路径及 /0.8/ 归档。翻译及既有兼容性容器验收已完成，社区维护版 `v0.8.7-zh` 正在准备发行，计划镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7`（amd64/arm64）。
 
 社区版 0.8.6 扩展全宽桌面框架并重新整理 ACL 编辑区，保留现有策略行为和权限，同时包含 0.8.5 的上游安全修复及 0.8.4 的 Headscale 0.29 管理功能。
 

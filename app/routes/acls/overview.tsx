@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
-import { isRouteErrorResponse, useFetcher, useRevalidator } from "react-router";
+import { isRouteErrorResponse, useFetcher, useRevalidator, useSearchParams } from "react-router";
 
 import Button from "~/components/button";
 import Card from "~/components/card";
@@ -69,6 +69,8 @@ export default function Page({
   },
 }: Route.ComponentProps) {
   const { locale, t } = useI18n();
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get("tab") === "approvers" ? "approvers" : "access";
   const [codePolicy, setCodePolicy] = useState(policy);
   const fetcher = useFetcher<typeof action>();
   const { revalidate } = useRevalidator();
@@ -164,7 +166,7 @@ export default function Page({
         },
         {
           icon: Tags,
-          label: t("acls.tagsGroups"),
+          label: t("acls.tagsAliases"),
           tone: "bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300",
           value:
             Object.keys(parsed.policy.groups).length + Object.keys(parsed.policy.tagOwners).length,
@@ -240,7 +242,7 @@ export default function Page({
           {fetcher.data.errorDetail}
         </Notice>
       ) : undefined}
-      <Tabs className="mb-5" label={t("acls.editor")} defaultValue="rules">
+      <Tabs className="mb-5" label={t("acls.editor")} defaultValue={initialTab} key={initialTab}>
         <div className="rounded-2xl border border-mist-200 bg-white shadow-sm dark:border-mist-800 dark:bg-mist-900/60">
           <div className="sticky top-16 z-20 rounded-t-2xl border-b border-mist-200 bg-white/95 shadow-sm backdrop-blur dark:border-mist-800 dark:bg-mist-950/95">
             <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-4">
@@ -290,15 +292,32 @@ export default function Page({
                 </Button>
               </div>
             </div>
-            <TabsList className="w-full max-w-none gap-1 overflow-x-auto rounded-none border-0 bg-mist-100/70 px-2 py-2 sm:px-3 dark:bg-mist-900/80">
+            <TabsList className="w-full max-w-none flex-nowrap gap-1 overflow-x-auto rounded-none border-0 bg-mist-100/70 px-2 py-2 sm:px-3 dark:bg-mist-900/80">
               <TabsTab
                 className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
-                value="rules"
+                value="access"
               >
-                <div className="flex items-center gap-2 whitespace-nowrap">
-                  <Shield className="size-4" />
-                  <span>{t("acls.rules")}</span>
-                </div>
+                {t("acls.accessRules")}
+              </TabsTab>
+              {canEditGrants ? (
+                <TabsTab
+                  className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                  value="grants"
+                >
+                  {t("acls.grants")}
+                </TabsTab>
+              ) : null}
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="ssh"
+              >
+                {t("acls.sshRules")}
+              </TabsTab>
+              <TabsTab
+                className="h-10 shrink-0 rounded-lg border-0 px-3 py-2 text-sm font-medium text-mist-600 hover:bg-white/70 hover:text-mist-950 data-[selected]:bg-white data-[selected]:text-indigo-700 data-[selected]:shadow-sm dark:text-mist-300 dark:hover:bg-mist-800 dark:hover:text-white dark:data-[selected]:bg-mist-800 dark:data-[selected]:text-indigo-300"
+                value="approvers"
+              >
+                {t("acls.autoApprovers")}
               </TabsTab>
               {canReadRoutes ? (
                 <TabsTab
@@ -355,7 +374,7 @@ export default function Page({
               </TabsTab>
             </TabsList>
           </div>
-          <TabsPanel className="min-h-80 rounded-none border-0" value="rules">
+          <TabsPanel className="min-h-80 rounded-none border-0" value="access">
             {structuredPanel((value) => (
               <RulesEditor
                 canEditGrants={canEditGrants}
@@ -364,6 +383,51 @@ export default function Page({
                 isDisabled={disabled}
                 onChange={applyPolicy}
                 policy={value}
+                section="acl"
+                sources={sources}
+              />
+            ))}
+          </TabsPanel>
+          {canEditGrants ? (
+            <TabsPanel className="min-h-80 rounded-none border-0" value="grants">
+              {structuredPanel((value) => (
+                <RulesEditor
+                  canEditGrants={canEditGrants}
+                  canEditSshEnvironment={canEditSshEnvironment}
+                  destinations={destinations}
+                  isDisabled={disabled}
+                  onChange={applyPolicy}
+                  policy={value}
+                  section="grants"
+                  sources={sources}
+                />
+              ))}
+            </TabsPanel>
+          ) : null}
+          <TabsPanel className="min-h-80 rounded-none border-0" value="ssh">
+            {structuredPanel((value) => (
+              <RulesEditor
+                canEditGrants={canEditGrants}
+                canEditSshEnvironment={canEditSshEnvironment}
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                section="ssh"
+                sources={sources}
+              />
+            ))}
+          </TabsPanel>
+          <TabsPanel className="min-h-80 rounded-none border-0" value="approvers">
+            {structuredPanel((value) => (
+              <RulesEditor
+                canEditGrants={canEditGrants}
+                canEditSshEnvironment={canEditSshEnvironment}
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                section="approvers"
                 sources={sources}
               />
             ))}

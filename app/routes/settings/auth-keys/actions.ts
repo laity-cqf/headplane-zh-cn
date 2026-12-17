@@ -3,8 +3,7 @@ import { data } from "react-router";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { authContext, requestApiContext } from "~/server/context";
-import { isUserPrincipal } from "~/server/web/auth";
-import { getOidcSubject } from "~/server/web/headscale-identity";
+import { ownsHeadscaleUser } from "~/server/web/headscale-identity";
 import { Capabilities } from "~/server/web/roles";
 import type { PreAuthKey } from "~/types";
 
@@ -32,11 +31,7 @@ export async function authKeysAction({ request, context }: Route.ActionArgs) {
     if (!targetUser) {
       throw data(t("authKeys.error.user"), { status: 404 });
     }
-    const targetSubject = getOidcSubject(targetUser);
-    const ownsTarget =
-      isUserPrincipal(principal) &&
-      (principal.user.headscaleUserId === userId || targetSubject === principal.user.subject);
-    if (!ownsTarget) {
+    if (!ownsHeadscaleUser(principal, targetUser)) {
       throw data(t("authKeys.error.own"), {
         status: 403,
       });

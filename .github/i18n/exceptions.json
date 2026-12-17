@@ -76,7 +76,7 @@
     },
     {
       "file": "app/routes/machines/dialogs/new.tsx",
-      "text": "`tailscale up --login-server=${data.server}`",
+      "text": "`tailscale up --login-server=${server}`",
       "reason": "可执行的 Tailscale 命令或注册密钥格式示例，不能翻译。"
     },
     {

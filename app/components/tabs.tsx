@@ -29,9 +29,7 @@ function TabList({ children, className }: { children: ReactNode; className?: str
   return (
     <BaseTabs.List
       className={cn(
-        "flex items-center rounded-t-md w-fit max-w-full",
-        "border-mist-200 dark:border-mist-800",
-        "border-t border-x",
+        "flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-line bg-subtle p-1",
         className,
       )}
     >
@@ -51,12 +49,9 @@ function Tab({
       value={value}
       {...props}
       className={cn(
-        "pl-2 pr-3 py-2.5",
-        "data-[selected]:bg-mist-50 dark:data-[selected]:bg-mist-950",
-        "focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 focus:ring-offset-1 z-10",
-        "dark:focus:ring-indigo-400/40 dark:focus:ring-offset-mist-900",
-        "border-r border-mist-200 dark:border-mist-800",
-        "first:rounded-tl-md last:rounded-tr-md last:border-r-0",
+        "focus-ring whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium",
+        "text-muted hover:bg-hover hover:text-fg",
+        "data-[selected]:bg-surface data-[selected]:text-accent data-[selected]:shadow-card",
         className,
       )}
     >
@@ -75,11 +70,7 @@ function Panel({
     <BaseTabs.Panel
       value={value}
       {...props}
-      className={cn(
-        "w-full overflow-clip rounded-b-md rounded-r-md",
-        "border border-mist-200 dark:border-mist-800",
-        className,
-      )}
+      className={cn("w-full overflow-clip rounded-lg border border-line bg-surface", className)}
     >
       {children}
     </BaseTabs.Panel>

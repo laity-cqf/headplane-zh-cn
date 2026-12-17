@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp, Info, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import Button from "~/components/button";
 import Code from "~/components/code";
 import Input from "~/components/input";
 import Link from "~/components/link";
@@ -126,11 +127,15 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   const [sortField, setSortField] = useState<SortField>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
+  const [pageSize, setPageSize] = useState<number | "all">(20);
+  const [page, setPage] = useState(1);
+
   const searchQuery = searchParams.get("q") ?? "";
   const { filterUser, filterTag, filterStatus, filterRoute, hasActiveFilters } =
     useMachineFilterParams();
 
   const setSearchQuery = (value: string) => {
+    setPage(1);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       const v = value.slice(0, 100);
@@ -141,6 +146,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   };
 
   const clearSearch = () => {
+    setPage(1);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete("q");
@@ -233,7 +239,19 @@ export default function Page({ loaderData }: Route.ComponentProps) {
     sortDirection,
   ]);
 
+  const totalCount = filteredAndSortedNodes.length;
+  const totalPages = pageSize === "all" ? 1 : Math.max(1, Math.ceil(totalCount / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const visibleNodes =
+    pageSize === "all"
+      ? filteredAndSortedNodes
+      : filteredAndSortedNodes.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageStart =
+    totalCount === 0 ? 0 : (currentPage - 1) * (pageSize === "all" ? totalCount : pageSize) + 1;
+  const pageEnd = pageSize === "all" ? totalCount : Math.min(currentPage * pageSize, totalCount);
+
   const handleSort = (field: SortField) => {
+    setPage(1);
     if (sortField === field) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
@@ -463,7 +481,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                 </td>
               </tr>
             ) : (
-              filteredAndSortedNodes.map((node) => (
+              visibleNodes.map((node) => (
                 <MachineRow
                   existingTags={loaderData.existingTags}
                   policyTags={loaderData.policyTags}
@@ -490,6 +508,54 @@ export default function Page({ loaderData }: Route.ComponentProps) {
           </tbody>
         </table>
       </div>
+      {totalCount > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-mist-600 dark:text-mist-300">
+          <label className="flex items-center gap-1.5">
+            <span>{t("machines.perPage")}</span>
+            <select
+              className="border-line-strong bg-surface text-fg focus-ring rounded-md border px-2 py-1 text-xs"
+              onChange={(event) => {
+                const value = event.target.value;
+                setPageSize(value === "all" ? "all" : Number(value));
+                setPage(1);
+              }}
+              value={String(pageSize)}
+            >
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">{t("machines.allRows")}</option>
+            </select>
+          </label>
+          <span className="tabular-nums">
+            {t("machines.range", { from: pageStart, to: pageEnd, total: totalCount })}
+          </span>
+          {pageSize !== "all" && totalPages > 1 ? (
+            <span className="ml-auto flex items-center gap-1">
+              <Button
+                aria-label={t("machines.prevPage")}
+                disabled={currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+                type="button"
+              >
+                ‹
+              </Button>
+              <span className="px-1 tabular-nums">
+                {currentPage} / {totalPages}
+              </span>
+              <Button
+                aria-label={t("machines.nextPage")}
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage(currentPage + 1)}
+                type="button"
+              >
+                ›
+              </Button>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }

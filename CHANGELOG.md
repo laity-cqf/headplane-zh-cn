@@ -9,6 +9,8 @@
 
 ## Changes
 
+- The management interface adds a desktop sidebar and mobile drawer, a tailnet overview and a dedicated Subnet routes page. Machines supports pagination, Auth keys includes device registration, and Access Control groups policy editors into separate tabs with a shared draft.
+
 - The management UI now uses the full desktop width. Access Control presents its existing editors in a responsive two-column card workspace on wide screens, with a sticky tab and save toolbar and clearer policy counts, while keeping ACL behavior and permissions intact. Narrow screens retain a single-column layout.
 
 - The management UI now uses a persistent side navigation on desktop, a compact scrollable navigation on mobile, consistent page headings and grouped settings cards.

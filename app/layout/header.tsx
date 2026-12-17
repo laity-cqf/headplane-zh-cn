@@ -11,7 +11,11 @@ import logoLight from "~/logo/light.svg";
 import cn from "~/utils/cn";
 import type { ColorScheme } from "~/utils/color-scheme";
 
+import { MobileSidebar, type SidebarAccess } from "./sidebar";
+
 export interface HeaderProps {
+  access: SidebarAccess;
+  configAvailable: boolean;
   user: {
     subject: string;
     name: string;
@@ -31,7 +35,7 @@ const colorSchemes = [
   icon: typeof Monitor;
 }>;
 
-export default function Header({ user }: HeaderProps) {
+export default function Header({ user, access, configAvailable }: HeaderProps) {
   const { t } = useI18n();
   const submit = useSubmit();
   const rootRoute = useRoute("root");
@@ -43,27 +47,23 @@ export default function Header({ user }: HeaderProps) {
   const returnTo = location.pathname + location.search;
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-30 border-b border-mist-200/80 bg-mist-50/90 text-mist-800 backdrop-blur-xl",
-        "dark:border-mist-800 dark:bg-mist-950/90 dark:text-mist-200",
-      )}
-    >
-      <div className="mx-auto flex h-16 w-full max-w-none items-center gap-4 px-4 sm:px-6 lg:px-8 2xl:px-10">
+    <header className={cn("bg-surface text-fg border-line sticky top-0 z-30 border-b")}>
+      <div className="flex h-13 w-full items-center gap-3 px-4 sm:px-6">
+        <MobileSidebar access={access} configAvailable={configAvailable} />
         <div className="flex min-w-0 items-center gap-3">
-          <picture className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mist-900 dark:bg-mist-100">
+          <picture className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mist-900 dark:bg-mist-100">
             <source srcSet={logoLight} media="(prefers-color-scheme: dark)" />
             <source srcSet={logoDark} media="(prefers-color-scheme: light)" />
-            <img className="size-8" src={logoBg} alt={t("nav.logo")} />
+            <img className="size-6" src={logoBg} alt={t("nav.logo")} />
           </picture>
-          <span className="truncate text-lg font-semibold tracking-tight text-mist-950 dark:text-mist-50">
+          <span className="truncate text-sm font-semibold tracking-tight text-mist-950 dark:text-mist-50">
             headplane
           </span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <LanguageSwitch compact />
           <Menu>
-            <MenuTrigger className="size-8 rounded-full p-1">
+            <MenuTrigger aria-label={t("nav.help")} className="size-8 rounded-full p-1">
               <CircleQuestionMark className="w-5" />
             </MenuTrigger>
             <MenuContent align="end">
@@ -85,7 +85,7 @@ export default function Header({ user }: HeaderProps) {
             </MenuContent>
           </Menu>
           <Menu>
-            <MenuTrigger className="size-8 overflow-hidden rounded-full">
+            <MenuTrigger aria-label={user.name} className="size-8 overflow-hidden rounded-full">
               {user.picture ? (
                 <img alt={user.name} className="size-8" src={user.picture} />
               ) : (

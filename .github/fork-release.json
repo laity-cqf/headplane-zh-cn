@@ -8,12 +8,12 @@
     "commit": "8b9b679e793c40404fe9d3604bb792fab2a2e69c"
   },
   "communityRelease": {
-    "version": "0.8.6",
+    "version": "0.8.7",
     "upstreamCommit": "8b9b679e793c40404fe9d3604bb792fab2a2e69c",
     "notes": {
-      "en": "### Full-width management UI\n\n- The desktop management shell now uses the available viewport width. Access Control has policy summary cards, a sticky draft/save toolbar, scrollable tabs and card-based editors arranged in two columns on wide screens. Narrow screens keep a single-column layout. Existing policy behavior and permissions are unchanged.\n\n### Upgrade and compatibility\n\n- Deploy `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6` with existing configuration and data volumes. This release updates Headplane only; it does not upgrade Headscale or change subnet routes.\n- Existing Headscale 0.29 controls and the prior release's sign-in and authorization security fixes remain included. Grants require Headscale 0.29 or later.\n- Release CI validates the supported Headscale matrix and real amd64/arm64 container startup.",
-      "zh-CN": "### 全宽管理界面\n\n- 桌面管理框架现在使用可用的视口宽度。访问控制页面提供策略概览卡片、吸顶草稿／保存工具栏、可滚动标签栏及卡片式编辑区，并在宽屏下采用双列布局；窄屏保持单列。现有策略行为和权限不变。\n\n### 升级与兼容说明\n\n- 部署时使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`，保留现有配置和数据卷。本次只更新 Headplane，不升级 Headscale，也不修改子网路由。\n- 保留既有 Headscale 0.29 管理功能及上一版本的登录和授权安全修复。Grants 需要 Headscale 0.29 或更高版本。\n- 发行 CI 将验收受支持的 Headscale 矩阵及 amd64/arm64 容器启动。"
+      "en": "### Redesigned management UI\n\n- Use the desktop sidebar or mobile navigation drawer to open Overview, Machines, Users, Subnet routes, Access Control and Settings. Overview shows connection health, device status, approved subnet routes and upcoming auth key expirations when the account has access to that data.\n- Change the number of rows on Machines, register a device from Auth keys or Machines, and edit access rules, Grants, SSH rules, auto approvers and tags and aliases in separate Access Control tabs. The access policy uses one draft across its tabs. Grants require Headscale 0.29 or later.\n\n### Upgrade\n\n- Update the Headplane image to ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7 and retain the existing configuration and data volumes. This community release is based on Headplane 0.8.3. The release checks cover the supported Headscale versions on amd64 and arm64.",
+      "zh-CN": "### 管理界面改版\n\n- 桌面侧栏和移动导航抽屉可打开总览、设备、用户、子网路由、访问控制和设置。总览根据账号权限显示连接健康状态、设备状态、已批准的子网路由及即将过期的认证密钥。\n- 设备列表支持调整每页条数。认证密钥及设备页面均可注册设备。在访问控制的独立标签页中编辑访问规则、Grants、SSH 规则、自动批准者及标签与别名，各标签页共用一份策略草稿。Grants 需要 Headscale 0.29 或更高版本。\n\n### 升级\n\n- 将 Headplane 镜像更新为 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7，保留现有配置及数据卷。本社区版本基于 Headplane 0.8.3。发布检查覆盖受支持的 Headscale 版本和 amd64、arm64 两种架构。"
     }
   },
-  "publicationReady": true
+  "publicationReady": false
 }

@@ -11,17 +11,20 @@ import type { SubnetRouteGroup } from "~/utils/subnet-routes";
 export default function SubnetRoutes({
   routes,
   loaded,
+  page = false,
 }: {
   routes: SubnetRouteGroup[];
   loaded: boolean;
+  page?: boolean;
 }) {
   const { t } = useI18n();
   const revalidator = useRevalidator();
+  const Heading = page ? "h1" : "h2";
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-medium">{t("acls.subnetRoutes")}</h2>
+          <Heading className="text-lg font-medium">{t("acls.subnetRoutes")}</Heading>
           <p className="max-w-prose text-sm opacity-70">{t("acls.subnetRoutesDescription")}</p>
         </div>
         <Button

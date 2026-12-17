@@ -152,6 +152,15 @@ for (const version of versions) {
       assert.ok(html.includes(title), `Missing ${locale} login title`);
       assert.ok(html.includes(`lang="${locale}"`), `Incorrect ${locale} HTML language`);
     }
+    if (!mainHarness) {
+      for (const page of ["/overview", "/subnet-routes"]) {
+        const anonymous = await fetch(`${base}${page}`, { redirect: "manual" });
+        assert.ok(
+          [302, 303, 401, 403].includes(anonymous.status),
+          `Signed-out access to ${page} must be refused`,
+        );
+      }
+    }
     const login = await fetch(`${base}/login`, {
       method: "POST",
       redirect: "manual",
@@ -170,6 +179,29 @@ for (const version of versions) {
       headers: { Cookie: cookies, "Accept-Language": "zh-CN" },
     });
     assert.equal(machines.status, 200, "Authenticated Machines page must load");
+    if (!mainHarness) {
+      for (const [locale, overview, routes] of [
+        ["en", "A quick look at your tailnet", "Subnet routes"],
+        ["zh-CN", "tailnet 运行状态一览", "子网路由"],
+      ]) {
+        for (const [page, title] of [
+          ["/overview", overview],
+          ["/subnet-routes", routes],
+        ]) {
+          const response = await fetch(`${base}${page}`, {
+            redirect: "manual",
+            headers: { Cookie: cookies, "Accept-Language": locale },
+          });
+          assert.equal(response.status, 200, `Authenticated ${page} must load`);
+          const html = await response.text();
+          assert.ok(html.includes(title), `Missing ${locale} content on ${page}`);
+          assert.ok(
+            html.includes(`lang="${locale}"`),
+            `Incorrect ${locale} HTML language on ${page}`,
+          );
+        }
+      }
+    }
     console.log(
       `${platform} ${image}: Headscale ${version}, healthcheck, EN/中文 sign-in and authenticated Machines passed`,
     );

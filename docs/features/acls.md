@@ -62,6 +62,8 @@ without memorising the syntax.
 
 ## Subnet routes and automatic failover
 
+Open **Network → Subnet routes** from the sidebar or select **Subnet routes** in Access Control. Select **Auto approvers** from the standalone page to open the shared policy editor.
+
 Open **Subnet routes** to see gateways grouped by subnet, with their online,
 advertisement and approval states. **Current primary** comes from Headscale's
 reported primary routes. **Manage gateway** opens machine details to approve

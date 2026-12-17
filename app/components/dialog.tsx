@@ -49,12 +49,13 @@ export interface DialogPanelProps {
   variant?: "normal" | "destructive" | "unactionable";
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
   method?: HTMLFormMethod;
+  action?: string;
   isDisabled?: boolean;
 }
 
 function Panel(props: DialogPanelProps) {
   const { t } = useI18n();
-  const { children, onSubmit, isDisabled, variant, method = "POST" } = props;
+  const { children, onSubmit, isDisabled, variant, action, method = "POST" } = props;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -69,6 +70,7 @@ function Panel(props: DialogPanelProps) {
       )}
     >
       <Form
+        action={action}
         method={method ?? "POST"}
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {

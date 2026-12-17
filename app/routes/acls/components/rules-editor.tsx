@@ -9,9 +9,10 @@ import type { AclRule, Grant, Policy, SshRule } from "~/utils/acl-policy";
 import AclRuleDialog from "../dialogs/acl-rule";
 import AutoApproverDialog, { type ApproverTarget } from "../dialogs/auto-approver";
 import GrantDialog from "../dialogs/grant";
-import HostDialog from "../dialogs/host";
 import SshRuleDialog from "../dialogs/ssh-rule";
 import { Empty, RowActions, Section } from "./editor-section";
+
+export type RulesSection = "acl" | "grants" | "ssh" | "approvers";
 
 interface RulesEditorProps {
   policy: Policy;
@@ -21,6 +22,7 @@ interface RulesEditorProps {
   canEditSshEnvironment: boolean;
   sources: string[];
   destinations: string[];
+  section: RulesSection;
 }
 
 type Editing =
@@ -28,7 +30,6 @@ type Editing =
   | { kind: "ssh"; index: number | null }
   | { kind: "grant"; index: number | null }
   | { kind: "approver"; target?: ApproverTarget }
-  | { kind: "host"; name: string | null }
   | null;
 
 export default function RulesEditor({
@@ -39,6 +40,7 @@ export default function RulesEditor({
   canEditSshEnvironment,
   sources,
   destinations,
+  section,
 }: RulesEditorProps) {
   const { t } = useI18n();
   const [editing, setEditing] = useState<Editing>(null);
@@ -47,10 +49,8 @@ export default function RulesEditor({
     editing?.kind === "acl" && editing.index !== null ? policy.acls[editing.index] : undefined;
   const sshRule =
     editing?.kind === "ssh" && editing.index !== null ? policy.ssh[editing.index] : undefined;
-  const hostName = editing?.kind === "host" ? editing.name : null;
   const grant =
     editing?.kind === "grant" && editing.index !== null ? policy.grants[editing.index] : undefined;
-  const { autoApprovers } = policy;
 
   function saveAcl(rule: AclRule) {
     const acls = [...policy.acls];
@@ -72,15 +72,6 @@ export default function RulesEditor({
     onChange({ ...policy, ssh });
   }
 
-  function saveHost(name: string, value: string) {
-    const hosts = { ...policy.hosts };
-    if (hostName !== null && hostName !== name) {
-      delete hosts[hostName];
-    }
-    hosts[name] = value;
-    onChange({ ...policy, hosts });
-  }
-
   function saveGrant(next: Grant) {
     const grants = [...policy.grants];
     if (editing?.kind === "grant" && editing.index !== null) {
@@ -90,6 +81,8 @@ export default function RulesEditor({
     }
     onChange({ ...policy, grants });
   }
+
+  const { autoApprovers } = policy;
 
   function setApprovers(target: ApproverTarget, approvers: string[]) {
     if (target === null) {
@@ -122,48 +115,8 @@ export default function RulesEditor({
       : []),
   ];
 
-  const hostEntries = Object.entries(policy.hosts).sort(([a], [b]) => a.localeCompare(b));
-
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-5 p-4 min-[1100px]:grid-cols-2 min-[1100px]:gap-6">
-      {editing?.kind === "acl" ? (
-        <AclRuleDialog
-          destinations={destinations}
-          isOpen
-          onSave={saveAcl}
-          rule={aclRule}
-          setIsOpen={(open) => {
-            if (!open) setEditing(null);
-          }}
-          sources={sources}
-        />
-      ) : null}
-      {editing?.kind === "ssh" ? (
-        <SshRuleDialog
-          destinations={destinations}
-          isOpen
-          onSave={saveSsh}
-          supportsCheck={canEditGrants}
-          supportsAcceptEnv={canEditSshEnvironment}
-          rule={sshRule}
-          setIsOpen={(open) => {
-            if (!open) setEditing(null);
-          }}
-          sources={sources}
-        />
-      ) : null}
-      {editing?.kind === "grant" ? (
-        <GrantDialog
-          destinations={destinations}
-          grant={grant}
-          isOpen
-          onSave={saveGrant}
-          setIsOpen={(open) => {
-            if (!open) setEditing(null);
-          }}
-          sources={sources}
-        />
-      ) : null}
+    <div className="flex flex-col gap-8">
       {editing?.kind === "approver" ? (
         <AutoApproverDialog
           approvers={
@@ -184,56 +137,85 @@ export default function RulesEditor({
           target={approverTarget}
         />
       ) : null}
-      {editing?.kind === "host" ? (
-        <HostDialog
-          existingNames={Object.keys(policy.hosts)}
+
+      {editing?.kind === "acl" ? (
+        <AclRuleDialog
+          destinations={destinations}
           isOpen
-          name={hostName ?? undefined}
-          onSave={saveHost}
+          onSave={saveAcl}
+          rule={aclRule}
           setIsOpen={(open) => {
             if (!open) setEditing(null);
           }}
-          value={hostName ? policy.hosts[hostName] : undefined}
+          sources={sources}
+        />
+      ) : null}
+      {editing?.kind === "ssh" ? (
+        <SshRuleDialog
+          destinations={destinations}
+          isOpen
+          onSave={saveSsh}
+          rule={sshRule}
+          setIsOpen={(open) => {
+            if (!open) setEditing(null);
+          }}
+          sources={sources}
+          supportsAcceptEnv={canEditSshEnvironment}
+          supportsCheck={canEditGrants}
+        />
+      ) : null}
+      {editing?.kind === "grant" ? (
+        <GrantDialog
+          destinations={destinations}
+          grant={grant}
+          isOpen
+          onSave={saveGrant}
+          setIsOpen={(open) => {
+            if (!open) setEditing(null);
+          }}
+          sources={sources}
         />
       ) : null}
 
-      <Section
-        description={t("acls.accessRulesDescription")}
-        isDisabled={isDisabled}
-        onAdd={() => setEditing({ kind: "acl", index: null })}
-        title={t("acls.accessRules")}
-      >
-        {policy.acls.length === 0 ? (
-          <Empty text={t("acls.noAccessRules")} />
-        ) : (
-          policy.acls.map((rule, index) => (
-            <TableList.Item
-              className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
-              key={`acl-${index}`}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                {/* An unknown action is shown verbatim, never relabelled. */}
-                <span className="text-xs font-semibold uppercase opacity-60">
-                  {rule.action === "accept" ? t("acls.allow") : rule.action}
-                </span>
-                <ChipRow values={rule.src} />
-                <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
-                <ChipRow values={rule.dst} />
-                {rule.proto ? <Chip className="uppercase" text={rule.proto} /> : null}
-              </div>
-              <RowActions
-                isDisabled={isDisabled}
-                onDelete={() =>
-                  onChange({ ...policy, acls: policy.acls.filter((_, i) => i !== index) })
-                }
-                onEdit={() => setEditing({ kind: "acl", index })}
-              />
-            </TableList.Item>
-          ))
-        )}
-      </Section>
+      {section === "acl" ? (
+        <Section
+          description={t("acls.accessRulesDescription")}
+          isDisabled={isDisabled}
+          onAdd={() => setEditing({ kind: "acl", index: null })}
+          title={t("acls.accessRules")}
+        >
+          {policy.acls.length === 0 ? (
+            <Empty text={t("acls.noAccessRules")} />
+          ) : (
+            policy.acls.map((rule, index) => (
+              <TableList.Item
+                className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
+                key={`acl-${index}`}
+              >
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {/* An unknown action is shown verbatim, never relabelled. */}
+                  <span className="text-xs font-semibold uppercase opacity-60">
+                    {rule.action === "accept" ? t("acls.allow") : rule.action}
+                  </span>
+                  <ChipRow values={rule.src} />
+                  <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChipRow values={rule.dst} />
+                  {rule.proto ? <Chip className="uppercase" text={rule.proto} /> : null}
+                </div>
+                <RowActions
+                  isDisabled={isDisabled}
+                  onDelete={() =>
+                    onChange({ ...policy, acls: policy.acls.filter((_, i) => i !== index) })
+                  }
+                  onEdit={() => setEditing({ kind: "acl", index })}
+                />
+              </TableList.Item>
+            ))
+          )}
+        </Section>
+      ) : null}
 
-      {canEditGrants ? (
+      {section === "grants" && canEditGrants ? (
         <Section
           description={t("acls.grantsDescription")}
           isDisabled={isDisabled}
@@ -280,112 +262,86 @@ export default function RulesEditor({
         </Section>
       ) : null}
 
-      <Section
-        description={t("acls.sshRulesDescription")}
-        isDisabled={isDisabled}
-        onAdd={() => setEditing({ kind: "ssh", index: null })}
-        title={t("acls.sshRules")}
-      >
-        {policy.ssh.length === 0 ? (
-          <Empty text={t("acls.noSshRules")} />
-        ) : (
-          policy.ssh.map((rule, index) => (
-            <TableList.Item
-              className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
-              key={`ssh-${index}`}
-            >
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <Terminal className="h-4 w-4 shrink-0 opacity-60" />
-                <span className="text-xs font-semibold uppercase opacity-60">
-                  {rule.action === "accept"
-                    ? t("acls.sshAccept")
-                    : rule.action === "check"
-                      ? t("acls.sshCheck")
-                      : rule.action}
-                </span>
-                <ChipRow values={rule.src} />
-                <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
-                <ChipRow values={rule.dst} />
-                <span className="text-xs opacity-60">{t("acls.as")}</span>
-                <ChipRow values={rule.users} />
-              </div>
-              <RowActions
-                isDisabled={isDisabled}
-                onDelete={() =>
-                  onChange({ ...policy, ssh: policy.ssh.filter((_, i) => i !== index) })
-                }
-                onEdit={() => setEditing({ kind: "ssh", index })}
-              />
-            </TableList.Item>
-          ))
-        )}
-      </Section>
-
-      <Section
-        description={t("acls.hostsDescription")}
-        isDisabled={isDisabled}
-        onAdd={() => setEditing({ kind: "host", name: null })}
-        title={t("acls.hosts")}
-      >
-        {hostEntries.length === 0 ? (
-          <Empty text={t("acls.noHosts")} />
-        ) : (
-          hostEntries.map(([name, value]) => (
-            <TableList.Item key={name}>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="font-mono text-sm">{name}</span>
-                <span className="font-mono text-sm opacity-60">{value}</span>
-              </div>
-              <RowActions
-                isDisabled={isDisabled}
-                onDelete={() => {
-                  const hosts = { ...policy.hosts };
-                  delete hosts[name];
-                  onChange({ ...policy, hosts });
-                }}
-                onEdit={() => setEditing({ kind: "host", name })}
-              />
-            </TableList.Item>
-          ))
-        )}
-      </Section>
-
-      <Section
-        description={t("acls.autoApproversDescription")}
-        isDisabled={isDisabled}
-        onAdd={() => setEditing({ kind: "approver" })}
-        title={t("acls.autoApprovers")}
-      >
-        {approverEntries.length === 0 ? (
-          <Empty text={t("acls.noAutoApprovers")} />
-        ) : (
-          approverEntries.map(([target, approvers]) => (
-            <TableList.Item key={target ?? "exit-node"}>
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <Route className="h-4 w-4 shrink-0 opacity-60" />
-                <span className={target === null ? "text-sm" : "font-mono text-sm"}>
-                  {target ?? t("acls.exitNodes")}
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
-                <ChipRow values={approvers} />
-              </div>
-              <RowActions
-                isDisabled={isDisabled}
-                onDelete={() => {
-                  if (target === null) {
-                    onChange({ ...policy, autoApprovers: { ...autoApprovers, exitNode: [] } });
-                    return;
+      {section === "ssh" ? (
+        <Section
+          description={t("acls.sshRulesDescription")}
+          isDisabled={isDisabled}
+          onAdd={() => setEditing({ kind: "ssh", index: null })}
+          title={t("acls.sshRules")}
+        >
+          {policy.ssh.length === 0 ? (
+            <Empty text={t("acls.noSshRules")} />
+          ) : (
+            policy.ssh.map((rule, index) => (
+              <TableList.Item
+                className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
+                key={`ssh-${index}`}
+              >
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Terminal className="h-4 w-4 shrink-0 opacity-60" />
+                  <span className="text-xs font-semibold uppercase opacity-60">
+                    {rule.action === "accept"
+                      ? t("acls.sshAccept")
+                      : rule.action === "check"
+                        ? t("acls.sshCheck")
+                        : rule.action}
+                  </span>
+                  <ChipRow values={rule.src} />
+                  <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChipRow values={rule.dst} />
+                  <span className="text-xs opacity-60">{t("acls.as")}</span>
+                  <ChipRow values={rule.users} />
+                </div>
+                <RowActions
+                  isDisabled={isDisabled}
+                  onDelete={() =>
+                    onChange({ ...policy, ssh: policy.ssh.filter((_, i) => i !== index) })
                   }
-                  const routes = { ...autoApprovers.routes };
-                  delete routes[target];
-                  onChange({ ...policy, autoApprovers: { ...autoApprovers, routes } });
-                }}
-                onEdit={() => setEditing({ kind: "approver", target })}
-              />
-            </TableList.Item>
-          ))
-        )}
-      </Section>
+                  onEdit={() => setEditing({ kind: "ssh", index })}
+                />
+              </TableList.Item>
+            ))
+          )}
+        </Section>
+      ) : null}
+      {section === "approvers" ? (
+        <Section
+          description={t("acls.autoApproversDescription")}
+          isDisabled={isDisabled}
+          onAdd={() => setEditing({ kind: "approver" })}
+          title={t("acls.autoApprovers")}
+        >
+          {approverEntries.length === 0 ? (
+            <Empty text={t("acls.noAutoApprovers")} />
+          ) : (
+            approverEntries.map(([target, approvers]) => (
+              <TableList.Item key={target ?? "exit-node"}>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Route className="h-4 w-4 shrink-0 opacity-60" />
+                  <span className={target === null ? "text-sm" : "font-mono text-sm"}>
+                    {target ?? t("acls.exitNodes")}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChipRow values={approvers} />
+                </div>
+                <RowActions
+                  isDisabled={isDisabled}
+                  onDelete={() => {
+                    if (target === null) {
+                      onChange({ ...policy, autoApprovers: { ...autoApprovers, exitNode: [] } });
+                      return;
+                    }
+                    const routes = { ...autoApprovers.routes };
+                    delete routes[target];
+                    onChange({ ...policy, autoApprovers: { ...autoApprovers, routes } });
+                  }}
+                  onEdit={() => setEditing({ kind: "approver", target })}
+                />
+              </TableList.Item>
+            ))
+          )}
+        </Section>
+      ) : null}
     </div>
   );
 }

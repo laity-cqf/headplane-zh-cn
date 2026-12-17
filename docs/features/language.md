@@ -14,7 +14,7 @@ Language preferences, API-key sign-in and its errors, SSO configuration and sign
 
 [Access Control and policy editors](/features/acls) now also support bilingual rules, SSH rules, hosts, tags and groups, notices, parse explanations and editor controls. Drafts and original policy values are preserved when switching languages.
 
-[DNS](/features/dns), [Settings](/features/settings) and [Browser SSH](/features/ssh) now also support both languages. Every VitePress page has a Chinese counterpart, including installation, configuration, SSO, NixOS options, architecture and the complete historical changelog. Navigation, local search and language switching work at the root and under /0.8/. Translation and prior container acceptance are complete. Community `v0.8.6-zh` is being prepared; after publication, use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6` (amd64/arm64).
+[DNS](/features/dns), [Settings](/features/settings) and [Browser SSH](/features/ssh) now also support both languages. Every VitePress page has a Chinese counterpart, including installation, configuration, SSO, NixOS options, architecture and the complete historical changelog. Navigation, local search and language switching work at the root and under /0.8/. Translation and prior container acceptance are complete. Community `v0.8.7-zh` is being prepared; after publication, use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7` (amd64/arm64).
 
 Community 0.8.6 expands the full-width desktop shell and ACL editor workspace, retaining existing policy behavior and permissions. It includes the upstream 0.8.3 base and the security fixes and Headscale 0.29 controls from 0.8.5 and 0.8.4.
 

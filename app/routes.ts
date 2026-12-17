@@ -27,6 +27,8 @@ export default [
       route("/:id", "routes/machines/machine.tsx"),
     ]),
 
+    route("/overview", "routes/overview.tsx"),
+    route("/subnet-routes", "routes/subnet-routes.tsx"),
     route("/users", "routes/users/overview.tsx"),
     route("/acls", "routes/acls/overview.tsx"),
     route("/dns", "routes/dns/overview.tsx"),
