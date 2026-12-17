@@ -15,5 +15,5 @@
       "zh-CN": "### 管理界面改版\n\n- 桌面侧栏和移动导航抽屉可打开总览、设备、用户、子网路由、访问控制和设置。总览根据账号权限显示连接健康状态、设备状态、已批准的子网路由及即将过期的认证密钥。\n- 设备列表支持调整每页条数。认证密钥及设备页面均可注册设备。在访问控制的独立标签页中编辑访问规则、Grants、SSH 规则、自动批准者及标签与别名，各标签页共用一份策略草稿。Grants 需要 Headscale 0.29 或更高版本。\n\n### 升级\n\n- 将 Headplane 镜像更新为 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7，保留现有配置及数据卷。本社区版本基于 Headplane 0.8.3。发布检查覆盖受支持的 Headscale 版本和 amd64、arm64 两种架构。"
     }
   },
-  "publicationReady": false
+  "publicationReady": true
 }
