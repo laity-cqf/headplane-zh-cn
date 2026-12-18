@@ -5,9 +5,9 @@ import React from "react";
 import cn from "~/utils/cn";
 
 const variants = {
-  heavy: "bg-ink text-ink-fg hover:bg-ink/90",
+  heavy: "app-primary-button",
   light: "border border-line-strong bg-surface hover:bg-hover",
-  primary: "bg-ink text-ink-fg hover:bg-ink/90",
+  primary: "app-primary-button",
   secondary: "border border-line-strong bg-surface hover:bg-hover",
   ghost: "text-muted hover:bg-hover hover:text-fg",
   danger: "bg-danger text-white hover:bg-danger/90",
@@ -15,8 +15,8 @@ const variants = {
 };
 
 const sizes = {
-  md: "h-8 px-3",
-  sm: "h-7 px-2",
+  md: "ui-button-md",
+  sm: "ui-button-sm",
 };
 
 const iconSizes = {
@@ -44,8 +44,8 @@ export default function Button({
       {...props}
       aria-busy={pending || undefined}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-md",
-        "text-sm font-medium whitespace-nowrap transition-colors duration-100",
+        "ui-button inline-flex w-fit shrink-0 items-center justify-center gap-1.5",
+        "whitespace-nowrap transition-colors duration-100",
         "focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50",
         variant === "icon" ? iconSizes[size] : sizes[size],
         variants[variant],

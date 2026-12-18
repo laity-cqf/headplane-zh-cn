@@ -50,11 +50,11 @@ export default function HeadplaneUserRow({
       <td className="py-2 pl-2">
         <div className="flex items-center">
           {user.profilePicUrl ? (
-            <img alt={displayName} className="h-10 w-10 rounded-full" src={user.profilePicUrl} />
+            <img alt={displayName} className="size-6 rounded-full" src={user.profilePicUrl} />
           ) : (
-            <CircleUser className="h-10 w-10" />
+            <CircleUser className="size-6" />
           )}
-          <div className="ml-4">
+          <div className="ml-2.5">
             <p className="leading-snug font-semibold">{displayName}</p>
             {displayUsername && <p className="text-sm opacity-50">{displayUsername}</p>}
             {displayEmail && <p className="text-sm opacity-50">{displayEmail}</p>}
@@ -72,7 +72,7 @@ export default function HeadplaneUserRow({
         </div>
       </td>
       <td className="py-2 pl-0.5">
-        <p>{mapRoleToName(user.role, locale)}</p>
+        <span className="ui-badge">{mapRoleToName(user.role, locale)}</span>
       </td>
       <td className="py-2 pl-0.5">
         <p className="text-sm text-mist-600 dark:text-mist-300" suppressHydrationWarning>
@@ -86,7 +86,7 @@ export default function HeadplaneUserRow({
           <span
             className={cn("flex items-center gap-x-1 text-sm", "text-mist-600 dark:text-mist-300")}
           >
-            <StatusCircle className="h-4 w-4" isOnline={isOnline} />
+            <StatusCircle className="size-2" isOnline={isOnline} />
             <p suppressHydrationWarning>
               {isOnline ? t("users.connected") : new Date(lastSeen).toLocaleString(locale)}
             </p>

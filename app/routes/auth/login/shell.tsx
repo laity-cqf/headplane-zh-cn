@@ -6,8 +6,6 @@ import LogoMark from "~/components/logo-mark";
 import { Message, useI18n } from "~/i18n/provider";
 import cn from "~/utils/cn";
 
-import Grid from "./grid";
-
 interface Props {
   title: string;
   description?: React.ReactNode;
@@ -18,43 +16,36 @@ interface Props {
 export default function Shell({ title, description, isWide, children }: Props) {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-dvh">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-2 p-6 sm:p-8">
-          <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-            <LogoMark className="size-5" />
-            headplane
-          </span>
-        </header>
-        <main className="flex flex-1 items-center justify-center px-6 py-6 sm:px-8">
-          <div className={cn("w-full", isWide ? "max-w-md" : "max-w-sm")}>
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
-            {description && <p className="text-muted mt-1.5">{description}</p>}
-            <div className="mt-8">{children}</div>
-          </div>
-        </main>
-        <footer className="text-muted flex flex-wrap items-center justify-between gap-2 p-6 text-xs sm:p-8">
-          <p>{t("shell.description")}</p>
-          <span className="flex gap-3">
-            <Link className="hover:text-fg" external to="https://headplane.net">
-              {t("common.docs")}
-            </Link>
-            <Link
-              className="hover:text-fg"
-              external
-              to="https://github.com/laity-cqf/headplane-zh-cn"
-            >
-              GitHub
-            </Link>
-            <span>{__VERSION__}</span>
-          </span>
-        </footer>
-      </div>
-      <div aria-hidden className="sticky top-0 hidden h-dvh flex-1 p-3 lg:block">
-        <div className="bg-subtle border-line relative size-full overflow-hidden rounded-xl border">
-          <Grid />
+    <div className="auth-shell">
+      <header className="auth-header">
+        <span className="flex items-center gap-[9px] text-sm font-semibold tracking-tight">
+          <LogoMark />
+          headplane
+        </span>
+      </header>
+      <main className="auth-main">
+        <div className={cn("auth-card", isWide && "auth-card-wide")}>
+          <h1 className="auth-card-title">{title}</h1>
+          {description && <p className="text-muted mt-1.5 text-[12.5px]">{description}</p>}
+          <div className="mt-3">{children}</div>
         </div>
-      </div>
+      </main>
+      <footer className="auth-footer">
+        <p>{t("shell.description")}</p>
+        <span className="flex gap-3">
+          <Link className="hover:text-fg" external to="https://headplane.net">
+            {t("common.docs")}
+          </Link>
+          <Link
+            className="hover:text-fg"
+            external
+            to="https://github.com/laity-cqf/headplane-zh-cn"
+          >
+            GitHub
+          </Link>
+          <span>{__VERSION__}</span>
+        </span>
+      </footer>
     </div>
   );
 }

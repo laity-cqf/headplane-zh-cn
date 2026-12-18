@@ -5,8 +5,8 @@ import cn from "~/utils/cn";
 
 export function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="-mx-2 overflow-x-auto">
-      <table {...props} className={cn("w-full min-w-160 border-collapse text-sm", className)} />
+    <div className="ui-table">
+      <table {...props} className={cn("w-full", className)} />
     </div>
   );
 }
@@ -24,19 +24,11 @@ export function TableBody({ className, ...props }: React.ComponentProps<"tbody">
 }
 
 export function TableHeader({ className, ...props }: React.ComponentProps<"th">) {
-  return (
-    <th
-      {...props}
-      className={cn(
-        "h-9 px-2 text-left text-xs font-medium whitespace-nowrap text-muted",
-        className,
-      )}
-    />
-  );
+  return <th {...props} className={cn("text-left whitespace-nowrap", className)} />;
 }
 
 export function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-  return <td {...props} className={cn("px-2 py-2.5", className)} />;
+  return <td {...props} className={cn(className)} />;
 }
 
 export type SortDirection = "asc" | "desc";

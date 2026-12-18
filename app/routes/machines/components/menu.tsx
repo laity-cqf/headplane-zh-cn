@@ -130,11 +130,7 @@ export default function MachineMenu({
           </Button>
         ) : (
           <Button
-            className={cn(
-              "py-0.5 rounded-lg",
-              "opacity-0 pointer-events-none group-hover:opacity-100",
-              "group-hover:pointer-events-auto",
-            )}
+            className={cn("py-0.5 rounded-lg")}
             variant="light"
             onClick={() => {
               window.open(

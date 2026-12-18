@@ -43,6 +43,9 @@
   --hp-ink: #e8edf9;
   --hp-ink-fg: #0d1220;
   --hp-accent: #8b93ff;
+  --hp-accent-strong: #a5abff;
+  --hp-chart-green: #3dd6a0;
+  --hp-chart-amber: #f4bd5b;
   --hp-accent-fg: #0d1220;
   --hp-accent-subtle: #232a55;
   --hp-ok: #3dd6a0;
@@ -72,6 +75,9 @@
     --hp-ink: #172033;
     --hp-ink-fg: #ffffff;
     --hp-accent: #4f46e5;
+    --hp-accent-strong: #4338ca;
+    --hp-chart-green: #069668;
+    --hp-chart-amber: #d97706;
     --hp-accent-fg: #ffffff;
     --hp-accent-subtle: #eef0ff;
     --hp-ok: #047857;

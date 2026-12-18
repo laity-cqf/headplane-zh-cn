@@ -1,34 +1,32 @@
-import { CircleAlert, CircleSlash2, LucideProps, TriangleAlert } from "lucide-react";
-import React from "react";
+import { Info, TriangleAlert, CircleAlert } from "lucide-react";
+import type { ReactNode, ReactElement } from "react";
 
-import Card from "~/components/card";
-
+import cn from "~/utils/cn";
 export interface NoticeProps {
-  children: React.ReactNode;
+  children: ReactNode;
   title?: string;
   variant?: "default" | "error" | "warning";
-  icon?: React.ReactElement<LucideProps>;
+  icon?: ReactElement;
 }
-
-export default function Notice({ children, title, variant, icon }: NoticeProps) {
+export default function Notice({ children, title, variant = "default", icon }: NoticeProps) {
+  const Icon = variant === "error" ? CircleAlert : variant === "warning" ? TriangleAlert : Info;
   return (
-    <Card variant="flat" className="my-6 max-w-2xl">
-      <div className="flex items-center justify-between">
-        {title ? <Card.Title className="mb-0 text-xl">{title}</Card.Title> : undefined}
-        {!variant && icon ? icon : iconForVariant(variant)}
+    <div
+      role={variant === "default" ? "status" : "alert"}
+      className={cn(
+        "ui-callout mb-4 flex items-start gap-2.5 border",
+        variant === "error"
+          ? "bg-bad-subtle border-bad/20 text-bad"
+          : variant === "warning"
+            ? "bg-warn-subtle border-warn/20 text-warn"
+            : "bg-subtle border-line text-muted",
+      )}
+    >
+      <span className="shrink-0 [&>svg]:size-4">{icon ?? <Icon className="size-4" />}</span>
+      <div className="min-w-0">
+        {title && <b className="font-semibold">{title}</b>}
+        <div>{children}</div>
       </div>
-      <Card.Text className="mt-4">{children}</Card.Text>
-    </Card>
+    </div>
   );
-}
-
-function iconForVariant(variant?: "default" | "error" | "warning") {
-  switch (variant) {
-    case "error":
-      return <TriangleAlert className="text-red-500" />;
-    case "warning":
-      return <CircleAlert className="text-yellow-500" />;
-    default:
-      return <CircleSlash2 />;
-  }
 }

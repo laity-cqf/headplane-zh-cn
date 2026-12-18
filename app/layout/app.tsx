@@ -126,15 +126,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <>
+    <div className="app-shell">
       <Header
         access={loaderData.access}
         configAvailable={loaderData.configAvailable}
         user={loaderData.user}
       />
-      <div className="flex min-h-[calc(100dvh-3.25rem)]">
+      <div className="app-body">
         <Sidebar access={loaderData.access} configAvailable={loaderData.configAvailable} />
-        <main className="min-w-0 flex-1 overscroll-contain px-4 pt-5 pb-24 md:px-8 md:pt-6">
+        <main className="app-main overscroll-contain">
           {!loaderData.isHealthy && (
             <Callout
               className="mb-4"
@@ -150,7 +150,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       </div>
       <Footer isDebug={loaderData.isDebug} baseUrl={loaderData.baseUrl} />
       <Scrollbar />
-    </>
+    </div>
   );
 }
 

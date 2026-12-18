@@ -15,25 +15,26 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
   const [urlVisible, setUrlVisible] = useState(false);
 
   return (
-    <footer
-      className={cn(
-        "mt-8 w-full border-t border-mist-200 bg-mist-50/80 dark:border-mist-800 dark:bg-mist-950/80",
-      )}
-    >
-      <div className="mx-auto flex w-full max-w-none flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8 2xl:px-10">
-        <p className="min-w-0 text-xs">
+    <footer className="app-footer">
+      <div className="app-footer-inner">
+        <p className="app-footer-sponsor min-w-0">
           <Message
             id="footer.sponsor"
             values={{
               link: (
-                <Link external styled to="https://tale.me/sponsor">
+                <Link
+                  className="text-accent hover:text-accent"
+                  external
+                  styled
+                  to="https://tale.me/sponsor"
+                >
                   {t("footer.sponsoring")}
                 </Link>
               ),
             }}
           />
         </p>
-        <div className="flex min-w-0 items-center gap-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
           {isDebug && (
             <span
               className={cn(
@@ -45,7 +46,7 @@ export default function Footer({ isDebug, baseUrl }: FooterProps) {
               {t("footer.debug")}
             </span>
           )}
-          <p className="text-mist-500 dark:text-mist-400">
+          <p className="app-footer-meta text-muted">
             {__VERSION__} &middot;{" "}
             {urlVisible ? (
               <code className="break-all">{baseUrl}</code>

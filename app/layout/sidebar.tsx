@@ -98,7 +98,7 @@ function navigationGroups(access: SidebarAccess, configAvailable: boolean): NavG
   if (access.settings && configAvailable) {
     groups.push({
       labelKey: "nav.system",
-      items: [{ to: "/settings", labelKey: "nav.settings", icon: Settings, end: true }],
+      items: [{ to: "/settings", labelKey: "nav.settings", icon: Settings, end: false }],
     });
   }
 
@@ -108,12 +108,16 @@ function navigationGroups(access: SidebarAccess, configAvailable: boolean): NavG
 function NavList({ access, configAvailable, onNavigate }: Props & { onNavigate?: () => void }) {
   const { t } = useI18n();
   const groups = navigationGroups(access, configAvailable);
+  const { pathname } = useLocation();
   return (
-    <nav aria-label={t("nav.navigation")} className="flex flex-col gap-1">
+    <nav aria-label={t("nav.navigation")} className="app-navigation flex flex-col">
       {groups.map((group) => (
-        <div key={group.labelKey ?? group.items[0].to} className="flex flex-col gap-0.5">
+        <div
+          key={group.labelKey ?? group.items[0].to}
+          className="app-navigation-group flex flex-col"
+        >
           {group.labelKey && (
-            <p className="text-faint px-2.5 pt-3 pb-1 text-[10.5px] font-semibold tracking-wider uppercase first:pt-1">
+            <p className="app-navigation-heading text-faint text-[10.5px] font-semibold uppercase">
               {t(group.labelKey)}
             </p>
           )}
@@ -123,8 +127,9 @@ function NavList({ access, configAvailable, onNavigate }: Props & { onNavigate?:
               <NavLink
                 className={({ isActive }) =>
                   cn(
-                    "focus-ring relative flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] transition-colors",
-                    isActive
+                    "app-navigation-link focus-ring relative flex items-center text-[13px] transition-colors",
+                    isActive &&
+                      !(item.to === "/settings" && pathname.startsWith("/settings/auth-keys"))
                       ? "bg-surface text-accent font-semibold shadow-sm before:bg-accent before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full"
                       : "text-muted hover:bg-hover hover:text-fg",
                   )
@@ -149,7 +154,7 @@ function NavList({ access, configAvailable, onNavigate }: Props & { onNavigate?:
 export function Sidebar({ access, configAvailable }: Props) {
   if (!access.ui) return null;
   return (
-    <aside className="bg-subtle border-line sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-48 shrink-0 self-start overflow-y-auto border-r px-2.5 py-3 lg:block">
+    <aside className="app-sidebar bg-subtle border-line sticky hidden w-48 shrink-0 self-start overflow-y-auto border-r min-[821px]:block">
       <NavList access={access} configAvailable={configAvailable} />
     </aside>
   );
@@ -172,13 +177,13 @@ export function MobileSidebar(props: Props) {
     >
       <Dialog.Trigger
         aria-label={t("nav.navigation")}
-        className="focus-ring hover:bg-hover grid size-8 shrink-0 place-items-center rounded-md lg:hidden"
+        className="focus-ring hover:bg-hover grid size-8 shrink-0 place-items-center rounded-md min-[821px]:hidden"
       >
         <MenuIcon aria-hidden className="size-4" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="bg-backdrop fixed inset-0 z-40 lg:hidden" />
-        <Dialog.Popup className="bg-subtle border-line fixed inset-y-0 left-0 z-50 w-64 max-w-[90vw] overflow-y-auto border-r p-3 outline-hidden lg:hidden">
+        <Dialog.Backdrop className="bg-backdrop fixed inset-0 z-40 min-[821px]:hidden" />
+        <Dialog.Popup className="bg-subtle border-line fixed inset-y-0 left-0 z-50 w-64 max-w-[90vw] overflow-y-auto border-r p-3 outline-hidden min-[821px]:hidden">
           <div className="mb-3 flex items-center justify-between gap-3">
             <Dialog.Title className="px-2.5 text-sm font-semibold">
               {t("nav.navigation")}

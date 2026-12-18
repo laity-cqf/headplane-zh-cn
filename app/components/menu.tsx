@@ -53,13 +53,13 @@ export const MenuContent = ({
   align?: ComponentProps<typeof BaseMenu.Positioner>["align"];
 }): JSX.Element => (
   <BaseMenu.Portal>
-    <BaseMenu.Positioner side={side} sideOffset={sideOffset} align={align}>
+    <BaseMenu.Positioner className="z-[60]" side={side} sideOffset={sideOffset} align={align}>
       <BaseMenu.Popup
         className={cn(
-          "max-h-(--available-height) min-w-50 overflow-y-auto rounded-lg py-1",
-          "bg-white dark:bg-mist-900",
-          "shadow-lg dark:shadow-none",
-          "border border-mist-200 dark:border-mist-700",
+          "max-h-(--available-height) min-w-[184px] overflow-y-auto rounded-[11px] p-[5px]",
+          "bg-surface",
+          "shadow-overlay",
+          "border border-line",
           "focus:outline-hidden",
           className,
         )}
@@ -81,7 +81,7 @@ export const MenuItem = ({
 }): JSX.Element => (
   <BaseMenu.Item
     className={cn(
-      "py-2 px-3 mx-1 rounded-md",
+      "py-[7px] px-2.5 rounded-[7px] text-xs",
       "select-none cursor-pointer",
       "focus:outline-hidden",
       "text-mist-700 dark:text-mist-300",

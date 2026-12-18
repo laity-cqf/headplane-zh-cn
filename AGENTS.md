@@ -74,9 +74,15 @@ Use it for compatibility notes and upgrade warnings.
 This repository is an unofficial English/Simplified Chinese fork of tale/headplane.
 Preserve LICENSE, upstream attribution and the non-official notice.
 
-- Maintain only two long-lived branches: main follows upstream main; stable follows
-  the newest published, non-prerelease upstream tag. Keep each line's native UI,
-  toolchain and supported Headscale matrix. Do not create per-version release branches.
+- Maintain only two long-lived branches: main follows upstream development; stable
+  follows the newest published, non-prerelease upstream release. Keep each line's
+  required toolchain and supported Headscale matrix. Do not create per-version branches.
+- The community frontend is now an independently maintained product surface, based
+  on `ui-mockups/`, rather than an upstream UI localization. Upstream history and
+  compatible server/API/toolchain changes remain sources for maintenance. When
+  upstream adds or changes a frontend capability, port its behavior into the
+  community UI and keep community page structure, shell, styling and Simplified
+  Chinese interface. Do not replace community pages with upstream UI during sync.
 - Merge upstream history without force-pushing over translations. Review changed
   English and Chinese together, then update only the selected i18n fingerprints.
 - Record upstream version/commit and acceptance status in

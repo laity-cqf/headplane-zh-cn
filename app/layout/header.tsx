@@ -53,12 +53,12 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
   const returnTo = location.pathname + location.search;
 
   return (
-    <header className="bg-surface text-fg border-line sticky top-0 z-30 border-b">
-      <div className="flex h-13 items-center gap-x-4 px-4 md:px-6">
+    <header className="app-header bg-surface text-fg border-line sticky top-0 z-30 border-b">
+      <div className="app-topbar flex items-center">
         <MobileSidebar access={access} configAvailable={configAvailable} />
-        <div className="flex items-center gap-x-2">
-          <LogoMark className="size-[18px] shrink-0" />
-          <span className="text-sm font-semibold tracking-tight">headplane</span>
+        <div className="flex items-center gap-[9px]">
+          <LogoMark />
+          <span className="text-[14px] font-semibold tracking-tight">headplane</span>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-x-2">
           <Menu>
@@ -85,7 +85,11 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
           </Menu>
           <Menu>
             <MenuTrigger className="rounded-full">
-              <Avatar name={user.name} src={user.picture} />
+              <Avatar
+                className="border-accent/20 bg-accent-subtle text-accent"
+                name={user.name}
+                src={user.picture}
+              />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem disabled>

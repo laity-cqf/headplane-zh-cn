@@ -287,185 +287,188 @@ export default function Page({ loaderData }: Route.ComponentProps) {
         }
         title={t("nav.machines")}
       />
-      <div className="mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <div className="overview-grid overview-grid-four mb-3.5">
         <StatCard label={t("machines.statTotal")} value={totalCount} />
         <StatCard label={t("machines.statOnline")} value={onlineCount} tone="ok" />
         <StatCard label={t("machines.statOffline")} value={offlineCount} tone="warn" />
         <StatCard label={t("machines.statTagged")} value={taggedCount} />
       </div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="relative w-64 max-w-full">
-          <Search className="text-faint pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2" />
-          <Input
-            className="[&_input]:pl-8"
-            label={t("machines.search")}
-            labelHidden
-            maxLength={100}
-            onChange={setSearchQuery}
-            placeholder={t("machines.searchPlaceholder")}
-            value={searchQuery}
-          />
-          {searchQuery && (
+      <div className="ui-panel">
+        <div className="ui-toolbar">
+          <div className="relative w-64 max-w-full">
+            <Search className="text-faint pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 -translate-y-1/2" />
+            <Input
+              className="[&_input]:pl-8"
+              label={t("machines.search")}
+              labelHidden
+              maxLength={100}
+              onChange={setSearchQuery}
+              placeholder={t("machines.searchPlaceholder")}
+              value={searchQuery}
+            />
+            {searchQuery && (
+              <button
+                aria-label={t("machines.clearSearch")}
+                className={cn(
+                  "absolute right-2 top-1/2 -translate-y-1/2",
+                  "p-1 rounded-full",
+                  "text-muted hover:text-muted",
+                  "hover:bg-hover",
+                )}
+                onClick={clearSearch}
+                type="button"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <MachineFilters users={loaderData.users} populatedNodes={loaderData.populatedNodes} />
+          <span className="text-muted ml-auto text-xs whitespace-nowrap tabular-nums">
+            {searchQuery || hasActiveFilters
+              ? t(
+                  loaderData.populatedNodes.length === 1
+                    ? "machines.showing.one"
+                    : "machines.showing.other",
+                  { shown: filteredAndSortedNodes.length, total: loaderData.populatedNodes.length },
+                )
+              : t(
+                  loaderData.populatedNodes.length === 1
+                    ? "machines.count.one"
+                    : "machines.count.other",
+                  { count: loaderData.populatedNodes.length },
+                )}
+          </span>
+        </div>
+        <Table>
+          <thead>
+            <tr>
+              <SortHeader field="name" {...sortProps}>
+                {t("machines.name")}
+              </SortHeader>
+              <SortHeader
+                className="w-1/4"
+                field="ip"
+                suffix={
+                  loaderData.magic ? (
+                    <span className="ml-1 inline-flex align-middle">
+                      <Tooltip
+                        content={
+                          <span className="font-normal">
+                            <Message
+                              id="machines.magicHint"
+                              values={{ domain: <Code>[name].{loaderData.magic}</Code> }}
+                            />
+                          </span>
+                        }
+                      >
+                        <Info className="size-3.5" />
+                      </Tooltip>
+                    </span>
+                  ) : undefined
+                }
+                {...sortProps}
+              >
+                {t("machines.addresses")}
+              </SortHeader>
+              {loaderData.agent !== undefined ? (
+                <SortHeader field="version" {...sortProps}>
+                  {t("machines.version")}
+                </SortHeader>
+              ) : undefined}
+              <SortHeader field="lastSeen" {...sortProps}>
+                {t("machines.lastSeen")}
+              </SortHeader>
+              <TableHeader>{t("machines.status")}</TableHeader>
+              <TableHeader className="w-12">
+                <span className="sr-only">{t("common.actions")}</span>
+              </TableHeader>
+            </tr>
+          </thead>
+          <TableBody>
+            {filteredAndSortedNodes.length === 0 ? (
+              <tr>
+                <TableCell
+                  className="text-muted py-8 text-center"
+                  colSpan={loaderData.agent !== undefined ? 6 : 5}
+                >
+                  {t("machines.empty")}
+                </TableCell>
+              </tr>
+            ) : (
+              pagedNodes.map((node) => (
+                <MachineRow
+                  existingTags={loaderData.existingTags}
+                  policyTags={loaderData.policyTags}
+                  isAgent={
+                    loaderData.agent !== undefined
+                      ? node.nodeKey === loaderData.agent.nodeKey
+                      : undefined
+                  }
+                  isDisabled={
+                    loaderData.writable
+                      ? false // If the user has write permissions, they can edit all machines
+                      : node.user?.id !== loaderData.headscaleUserId
+                  }
+                  canManageAll={loaderData.writable}
+                  key={node.id}
+                  magic={loaderData.magic}
+                  node={node}
+                  users={loaderData.users}
+                  supportsNodeOwnerChange={loaderData.supportsNodeOwnerChange}
+                  supportsDisablingKeyExpiry={loaderData.supportsDisablingKeyExpiry}
+                />
+              ))
+            )}
+          </TableBody>
+        </Table>
+        <div className="ui-pagination">
+          <label className="flex items-center gap-1.5">
+            {t("machines.pageSize")}
+            <select
+              aria-label={t("machines.pageSize")}
+              className="bg-surface border-line focus-ring rounded-md border px-2 py-1"
+              onChange={(event) => {
+                setRowsPerPage(Number(event.target.value));
+                setPage(0);
+              }}
+              value={rowsPerPage}
+            >
+              {[10, 20, 50, 100].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+              <option value={0}>{t("acls.all")}</option>
+            </select>
+          </label>
+          <span className="ml-auto tabular-nums">
+            {t("machines.pageInfo", {
+              from: filteredAndSortedNodes.length === 0 ? 0 : currentPage * pageSize + 1,
+              to: Math.min((currentPage + 1) * pageSize, filteredAndSortedNodes.length),
+              total: filteredAndSortedNodes.length,
+            })}
+          </span>
+          <div className="flex items-center gap-1">
             <button
-              aria-label={t("machines.clearSearch")}
-              className={cn(
-                "absolute right-2 top-1/2 -translate-y-1/2",
-                "p-1 rounded-full",
-                "text-muted hover:text-muted",
-                "hover:bg-hover",
-              )}
-              onClick={clearSearch}
+              className="focus-ring bg-surface border-line hover:border-accent rounded-md border px-2.5 py-1 disabled:opacity-40"
+              disabled={currentPage === 0}
+              onClick={() => setPage(currentPage - 1)}
               type="button"
             >
-              <X className="h-4 w-4" />
+              {t("machines.prev")}
             </button>
-          )}
-        </div>
-        <MachineFilters users={loaderData.users} populatedNodes={loaderData.populatedNodes} />
-        <span className="text-muted ml-auto text-xs whitespace-nowrap tabular-nums">
-          {searchQuery || hasActiveFilters
-            ? t(
-                loaderData.populatedNodes.length === 1
-                  ? "machines.showing.one"
-                  : "machines.showing.other",
-                { shown: filteredAndSortedNodes.length, total: loaderData.populatedNodes.length },
-              )
-            : t(
-                loaderData.populatedNodes.length === 1
-                  ? "machines.count.one"
-                  : "machines.count.other",
-                { count: loaderData.populatedNodes.length },
-              )}
-        </span>
-      </div>
-      <Table>
-        <thead>
-          <tr>
-            <SortHeader field="name" {...sortProps}>
-              {t("machines.name")}
-            </SortHeader>
-            <SortHeader
-              className="w-1/4"
-              field="ip"
-              suffix={
-                loaderData.magic ? (
-                  <span className="ml-1 inline-flex align-middle">
-                    <Tooltip
-                      content={
-                        <span className="font-normal">
-                          <Message
-                            id="machines.magicHint"
-                            values={{ domain: <Code>[name].{loaderData.magic}</Code> }}
-                          />
-                        </span>
-                      }
-                    >
-                      <Info className="size-3.5" />
-                    </Tooltip>
-                  </span>
-                ) : undefined
-              }
-              {...sortProps}
+            <span className="px-1 tabular-nums">
+              {currentPage + 1} / {pageCount}
+            </span>
+            <button
+              className="focus-ring bg-surface border-line hover:border-accent rounded-md border px-2.5 py-1 disabled:opacity-40"
+              disabled={currentPage >= pageCount - 1}
+              onClick={() => setPage(currentPage + 1)}
+              type="button"
             >
-              {t("machines.addresses")}
-            </SortHeader>
-            {loaderData.agent !== undefined ? (
-              <SortHeader field="version" {...sortProps}>
-                {t("machines.version")}
-              </SortHeader>
-            ) : undefined}
-            <SortHeader field="lastSeen" {...sortProps}>
-              {t("machines.lastSeen")}
-            </SortHeader>
-            <TableHeader className="w-12">
-              <span className="sr-only">{t("common.actions")}</span>
-            </TableHeader>
-          </tr>
-        </thead>
-        <TableBody>
-          {filteredAndSortedNodes.length === 0 ? (
-            <tr>
-              <TableCell
-                className="text-muted py-8 text-center"
-                colSpan={loaderData.agent !== undefined ? 5 : 4}
-              >
-                {t("machines.empty")}
-              </TableCell>
-            </tr>
-          ) : (
-            pagedNodes.map((node) => (
-              <MachineRow
-                existingTags={loaderData.existingTags}
-                policyTags={loaderData.policyTags}
-                isAgent={
-                  loaderData.agent !== undefined
-                    ? node.nodeKey === loaderData.agent.nodeKey
-                    : undefined
-                }
-                isDisabled={
-                  loaderData.writable
-                    ? false // If the user has write permissions, they can edit all machines
-                    : node.user?.id !== loaderData.headscaleUserId
-                }
-                canManageAll={loaderData.writable}
-                key={node.id}
-                magic={loaderData.magic}
-                node={node}
-                users={loaderData.users}
-                supportsNodeOwnerChange={loaderData.supportsNodeOwnerChange}
-                supportsDisablingKeyExpiry={loaderData.supportsDisablingKeyExpiry}
-              />
-            ))
-          )}
-        </TableBody>
-      </Table>
-      <div className="text-muted mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <label className="flex items-center gap-1.5">
-          {t("machines.pageSize")}
-          <select
-            aria-label={t("machines.pageSize")}
-            className="bg-surface border-line focus-ring rounded-md border px-2 py-1"
-            onChange={(event) => {
-              setRowsPerPage(Number(event.target.value));
-              setPage(0);
-            }}
-            value={rowsPerPage}
-          >
-            {[10, 20, 50, 100].map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-            <option value={0}>{t("acls.all")}</option>
-          </select>
-        </label>
-        <span className="ml-auto tabular-nums">
-          {t("machines.pageInfo", {
-            from: filteredAndSortedNodes.length === 0 ? 0 : currentPage * pageSize + 1,
-            to: Math.min((currentPage + 1) * pageSize, filteredAndSortedNodes.length),
-            total: filteredAndSortedNodes.length,
-          })}
-        </span>
-        <div className="flex items-center gap-1">
-          <button
-            className="focus-ring bg-surface border-line hover:border-accent rounded-md border px-2.5 py-1 disabled:opacity-40"
-            disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
-            type="button"
-          >
-            {t("machines.prev")}
-          </button>
-          <span className="px-1 tabular-nums">
-            {currentPage + 1} / {pageCount}
-          </span>
-          <button
-            className="focus-ring bg-surface border-line hover:border-accent rounded-md border px-2.5 py-1 disabled:opacity-40"
-            disabled={currentPage >= pageCount - 1}
-            onClick={() => setPage(currentPage + 1)}
-            type="button"
-          >
-            {t("machines.next")}
-          </button>
+              {t("machines.next")}
+            </button>
+          </div>
         </div>
       </div>
     </>

@@ -54,14 +54,8 @@ export default function Page({ loaderData: { access, writable, settings } }: Rou
   const isDisabled = writable ? !access : true;
 
   return (
-    <div className="flex max-w-(--breakpoint-lg) flex-col gap-4">
-      <div className="flex w-full flex-col sm:w-2/3">
-        <p className="text-md mb-4">
-          <Link className="font-medium" to="/settings">
-            {t("settings.title")}
-          </Link>
-          <span className="mx-2">/</span> {t("restrictions.title")}
-        </p>
+    <div className="ui-panel ui-restrictions">
+      <div className="w-full">
         {!access ? (
           <Notice title={t("restrictions.restricted")} variant="warning">
             {t("restrictions.noPermission")}

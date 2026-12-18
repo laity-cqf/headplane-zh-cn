@@ -152,7 +152,7 @@ export default function SubnetRoutesPage({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <PageHeader
         title={t("nav.subnetRoutes")}
         description={t("subnetRoutes.subtitle")}
@@ -168,7 +168,7 @@ export default function SubnetRoutesPage({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <div className="bg-surface border-line mb-3.5 rounded-xl border p-4 shadow-sm">
+      <div className="bg-surface border-line mb-3.5 rounded-[14px] border p-4 shadow-sm">
         <div className="flex items-center gap-2">
           <h2 className="font-semibold">{t("subnetRoutes.failover")}</h2>
           {routesLoaded && (
@@ -183,7 +183,7 @@ export default function SubnetRoutesPage({ loaderData }: Route.ComponentProps) {
       </div>
 
       {canReadPolicy && (
-        <section className="bg-surface border-line mb-3.5 overflow-x-auto rounded-xl border shadow-sm">
+        <section className="bg-surface border-line mb-3.5 overflow-x-auto rounded-[14px] border shadow-sm">
           <div className="border-line flex items-center gap-2 border-b px-4 py-3">
             <h2 className="font-semibold">{t("subnetRoutes.autoApprovers")}</h2>
             <span className="text-muted text-xs">{t("subnetRoutes.autoApproversDesc")}</span>
@@ -286,7 +286,7 @@ export default function SubnetRoutesPage({ loaderData }: Route.ComponentProps) {
         <div className="flex flex-col gap-3.5">
           {routes.map((group) => (
             <section
-              className="bg-surface border-line overflow-x-auto rounded-xl border shadow-sm"
+              className="bg-surface border-line overflow-x-auto rounded-[14px] border shadow-sm"
               key={group.prefix}
             >
               <div className="border-line flex items-center gap-2 border-b px-4 py-3">

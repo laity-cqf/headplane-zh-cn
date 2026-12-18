@@ -1,11 +1,6 @@
-import { Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
-import Button from "~/components/button";
-import Input from "~/components/input";
-import TableList from "~/components/table-list";
 import { useI18n } from "~/i18n/provider";
-import cn from "~/utils/cn";
 
 interface TokenListProps {
   label: string;
@@ -36,6 +31,7 @@ export default function TokenList({
   normalize,
 }: TokenListProps) {
   const { t } = useI18n();
+  const inputId = useId();
   const [draft, setDraft] = useState("");
 
   const prepare = useMemo(
@@ -67,79 +63,65 @@ export default function TokenList({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div>
-        <p className="text-sm font-medium text-mist-700 dark:text-mist-200">{label}</p>
-        {description ? (
-          <p className="text-xs text-mist-500 dark:text-mist-400">{description}</p>
-        ) : null}
-      </div>
-      <TableList>
-        {values.length === 0 ? (
-          <TableList.Item className="justify-center py-3 text-sm opacity-70">
-            {emptyText}
-          </TableList.Item>
-        ) : (
-          values.map((value) => (
-            <TableList.Item className="font-mono text-sm" id={value} key={value}>
-              {value}
-              <Button
-                aria-label={t("common.removeNamed", { name: value })}
-                className="rounded-md p-0.5"
-                disabled={isDisabled}
-                onClick={() => onChange(values.filter((entry) => entry !== value))}
-                type="button"
-              >
-                <X className="p-1" />
-              </Button>
-            </TableList.Item>
-          ))
-        )}
-      </TableList>
-      <div className="flex items-center gap-2">
-        <Input
+    <div className="ui-token-field">
+      <label htmlFor={inputId} className="text-[12.5px] font-semibold">
+        {label}
+      </label>
+      {description && <p className="text-muted text-[11.5px] leading-relaxed">{description}</p>}
+      <div className="ui-token-box">
+        {values.map((value) => (
+          <span className="ui-token" key={value}>
+            {value}
+            <button
+              type="button"
+              aria-label={t("common.removeNamed", { name: value })}
+              disabled={isDisabled}
+              onClick={() => onChange(values.filter((entry) => entry !== value))}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          id={inputId}
           aria-label={t("common.addTo", { name: label })}
-          className="w-full"
           disabled={isDisabled}
-          invalid={draft.length > 0 && draftIsInvalid}
-          label={t("common.addTo", { name: label })}
-          labelHidden
-          onChange={setDraft}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
               if (!draftIsInvalid) add(draft);
             }
           }}
-          placeholder={placeholder}
-          value={draft}
         />
-        <Button
+        <button
+          className="ui-token-add"
+          type="button"
           aria-label={t("common.addTo", { name: label })}
-          className={cn("rounded-md p-1", draftIsInvalid && "cursor-not-allowed opacity-50")}
           disabled={isDisabled || draftIsInvalid}
           onClick={() => add(draft)}
-          type="button"
         >
-          <Plus className="p-1" size={30} />
-        </Button>
+          ＋
+        </button>
       </div>
-      {available.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+      {values.length === 0 && <span className="sr-only">{emptyText}</span>}
+      {available.length > 0 && (
+        <div className="ui-suggestions">
           {available.map((suggestion) => (
-            <Button
-              className="px-2 py-1 font-mono text-xs"
-              disabled={isDisabled}
-              key={suggestion}
-              onClick={() => add(suggestion)}
+            <button
+              className="focus-ring"
               type="button"
-              variant="ghost"
+              key={suggestion}
+              disabled={isDisabled}
+              onClick={() => add(suggestion)}
             >
               {suggestion}
-            </Button>
+            </button>
           ))}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

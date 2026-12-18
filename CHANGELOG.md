@@ -9,6 +9,9 @@
 
 ## Changes
 
+- The community frontend is independently maintained from the upstream UI. Upstream releases continue to provide server/API and functional changes; required capabilities are ported into community pages while the rebuilt page structure, navigation, styling and Simplified Chinese interface remain project-owned.
+- Management pages now use the finalized prototype's tables, tabs, cards, device details, DNS and settings layouts, registration drawer, sign-in and account linking, member setup guide and SSH workspace. Settings opens the first permitted settings page while Auth keys retains its existing URL. Machine lists show status and available SSH actions, Browser SSH uses the signed-in shell, and device registration is on Auth keys. Mobile layouts and dark mode share the same visual components.
+
 - The completed management UI refactor adds grouped navigation, overview metrics, device pagination, separate subnet routes, policy tabs and Auth keys tabs. The interface now uses Simplified Chinese while retaining existing configuration and data compatibility.
 - Automatic approver edits enforce policy permissions, check for intervening changes and preserve other policy sections and comments. Overview respects the configured path and auth key visibility.
 
@@ -44,6 +47,10 @@
 - This fork's 0.8 release line can switch English and Simplified Chinese for sign-in, SSO notices, shared navigation and common controls. Other pages and the full documentation are still being adapted; publication remains disabled until adaptation and acceptance are complete.
 
 ## Fixes
+
+- DNS server and search-domain up/down controls now persist their order to Headscale configuration, enforce network-write permission and reject stale or invalid moves.
+
+- The overview now fills the space beside the sidebar and matches the prototype's card spacing, indigo logo and shortcuts. The health bar includes the connected Headscale version, primary buttons use indigo, and sign-in uses a centered card.
 
 - The agent skips peers without Tailscale addresses instead of crashing, and trusts the extra certificate authorities configured through `NODE_EXTRA_CA_CERTS` and `headscale.tls_cert_path` while retaining system roots.
 - Session cookies are now `HttpOnly`. Machine owners can rename, expire and remove only their own untagged machines; changing tags, routes, key expiry or ownership requires machine-management permission. Self-service auth keys cannot include ACL tags.

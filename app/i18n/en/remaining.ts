@@ -77,8 +77,7 @@ export default {
   "dns.duplicateRecord": "This record already exists.",
   "dns.duplicateRecordDescription":
     "A record with the domain name {name} and IP address {ip} already exists.",
-  "settings.description":
-    "The settings page is still under construction. As I'm able to add more features, I'll be adding them here. If you require any features, feel free to open an issue on the GitHub repository.",
+  "settings.description": "Manage device access, sign-in restrictions and the Headplane Agent.",
   "settings.title": "Settings",
   "authKeys.title": "Pre-Auth Keys",
   "authKeys.description":

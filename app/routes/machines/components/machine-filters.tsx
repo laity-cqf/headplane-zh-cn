@@ -29,9 +29,7 @@ function FilterDropdown({
     <Menu>
       <MenuTrigger
         className={cn(
-          "px-3 py-1.5 rounded-full text-sm font-medium",
-          "border transition-colors",
-          "flex items-center gap-1.5",
+          "ui-filter",
           isActive
             ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
             : "border-mist-200 dark:border-mist-700 text-mist-700 dark:text-mist-300 hover:border-mist-300 dark:hover:border-mist-600",

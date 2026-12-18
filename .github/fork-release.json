@@ -8,13 +8,13 @@
     "commit": "8b9b679e793c40404fe9d3604bb792fab2a2e69c"
   },
   "communityRelease": {
-    "version": "0.8.8",
+    "version": "0.8.9",
     "upstreamCommit": "8b9b679e793c40404fe9d3604bb792fab2a2e69c",
     "notes": {
-      "en": "### Rebuilt management interface\n\n- The management pages use the finalized Slate and Indigo design, grouped desktop navigation and mobile navigation, overview cards, device pagination, separate subnet route management, Access Control tabs, Auth keys tabs and grouped settings.\n- The sign-in page and dashboard now use Simplified Chinese. Existing configuration and data volumes remain supported. Machines defaults to 20 rows and can show 10, 20, 50, 100 or all results.\n- Policy readers can view automatic approvers on Subnet routes. Policy writers can edit individual entries while preserving other policy sections and comments. Intervening policy changes are reported before saving.\n- Overview follows the deployment path, reports real Headscale health and counts expiring pre-auth keys within the caller's permissions.\n\n### Upgrade\n\n- Set the image to ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8. Keep the existing configuration and data mounts. This community release retains upstream Headplane 0.8.3 and the stable compatibility matrix.",
-      "zh-CN": "### 管理界面重构\n\n- 使用已定稿的 Slate 与 Indigo 设计，包含分组桌面侧栏、移动导航、总览卡片、设备分页、子网路由独立页面、访问控制标签、认证密钥双标签及分组设置。\n- 登录页和管理界面固定使用简体中文，继续兼容现有配置和数据卷。设备列表默认每页 20 条，可选择 10、20、50、100 条或全部。\n- 有策略读取权限的账号可在子网路由页查看自动批准者。有策略写入权限的账号可编辑单条配置，保留其他策略段和注释，保存前发现策略已变化时会提示。\n- 总览链接遵循部署路径，健康状态来自实际 Headscale 检查，即将过期的预认证密钥按当前账号权限统计。\n\n### 升级\n\n- 将镜像更新为 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8，保留现有配置和数据挂载。本社区版本仍基于上游 Headplane 0.8.3，保留稳定线的兼容矩阵。"
+      "en": "### Independently rebuilt community frontend\n\n- Rebuilt the management frontend from the community's finalized prototype. The page structure, navigation, tables, dialogs, DNS/settings/ACL screens, sign-in and Browser SSH workspace are maintained by this project and no longer use upstream UI pages.\n- Future upstream releases remain the source for server/API, configuration, security, compatibility and functional changes. Required frontend capabilities are reviewed and ported into the community UI; upstream page structure and styling are not adopted.\n- The interface uses Simplified Chinese and retains existing configuration, data and permission behavior.\n\n### Upgrade\n\n- Set the image to `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`. Keep the existing configuration and data mounts. This community release retains upstream Headplane 0.8.3 and the stable Headscale compatibility matrix.",
+      "zh-CN": "### 独立重构的社区前端\n\n- 管理界面按社区定稿原型完成整体重构。页面结构、导航、表格、对话框、DNS／设置／ACL 页面、登录和浏览器 SSH 工作区均由本项目维护，不再采用上游 UI 页面。\n- 后续上游版本仍作为服务端/API、配置、安全、兼容性和功能更新的来源。需要的前端能力会经过核对后接入社区界面；不再采用上游页面结构和样式。\n- 界面固定使用简体中文，保留现有配置、数据和权限行为。\n\n### 升级\n\n- 将镜像更新为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`，保留现有配置和数据挂载。本社区版本仍基于上游 Headplane 0.8.3，使用 stable 的 Headscale 兼容矩阵。"
     }
   },
-  "publicationReady": true,
+  "publicationReady": false,
   "interfaceLocale": "zh-CN"
 }

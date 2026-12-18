@@ -91,7 +91,7 @@ export function RegisterMachineDialog({
   });
   return (
     <Dialog isOpen={open} onOpenChange={onOpenChange}>
-      <DialogPanel action="/machines" isDisabled={!form.canSubmit}>
+      <DialogPanel placement="drawer" action="/machines" isDisabled={!form.canSubmit}>
         <Title>{t("machines.registerKey")}</Title>
         <Text>{t("machines.registerDescription")}</Text>
         <CodeBlock className="mb-4">{`tailscale up --login-server=${server}`}</CodeBlock>

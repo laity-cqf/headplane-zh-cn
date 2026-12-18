@@ -1,6 +1,6 @@
 # 0.8 发布线的 DNS {#dns-on-the-08-release-line}
 
-使用语言按钮切换英文与简体中文。DNS 页包括 Tailnet 基础域名、DNS 服务器、分域 DNS、自定义记录、搜索域及 Magic DNS。配置键和实际值不翻译。
+Web 界面使用简体中文。DNS 页包括 Tailnet 基础域名、DNS 服务器、分域 DNS、自定义记录、搜索域及 Magic DNS。配置键和实际值不翻译。
 
 ## 前提条件 {#requirements}
 
@@ -12,7 +12,7 @@
 
 ## 搜索域与 Magic DNS {#search-domains-and-magic-dns}
 
-启用 Magic DNS 后，Tailnet 域名位于首位。旧发布线的搜索域拖动仅改变本地预览顺序，不会保存排序到 Headscale；添加和移除仍提交原有操作。本次汉化不增加新的排序 API。
+启用 Magic DNS 后，Tailnet 域名位于首位。使用上移、下移按钮调整全局或各分域组内的 DNS 服务器优先级，以及搜索域的顺序。修改保存到挂载的 Headscale YAML，并调用已有集成钩子。只读账号不能排序；条目已变更或无法继续移动时会提示刷新重试。
 
 ## 应用更改 {#applying-changes}
 

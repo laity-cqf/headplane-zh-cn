@@ -46,6 +46,7 @@ function Dialog(props: DialogProps) {
 
 export interface DialogPanelProps {
   children: React.ReactNode;
+  placement?: "center" | "drawer";
   variant?: "normal" | "destructive" | "unactionable";
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
   method?: HTMLFormMethod;
@@ -61,10 +62,11 @@ function Panel(props: DialogPanelProps) {
   return (
     <AlertDialog.Popup
       className={cn(
-        "flex w-full max-w-lg flex-col rounded-xl p-4",
-        "max-h-[90dvh]",
+        "ui-modal flex w-full max-w-[680px] flex-col",
+        props.placement === "drawer" ? "max-h-dvh" : "max-h-[90dvh]",
         "outline-hidden",
-        "bg-white dark:bg-mist-900",
+        "bg-surface",
+        props.placement === "drawer" && "ui-drawer w-[min(540px,100vw)] max-w-none",
         "border border-mist-200 dark:border-mist-800",
         "shadow-overlay",
       )}
@@ -116,14 +118,14 @@ function DialogOverlay({ children }: { children: React.ReactNode }) {
     <AlertDialog.Portal>
       <AlertDialog.Backdrop
         className={cn(
-          "fixed inset-0 z-20 h-screen w-screen",
-          "bg-mist-900/30 dark:bg-mist-950/60",
+          "fixed inset-0 z-50 h-screen w-screen",
+          "bg-backdrop",
           "transition-opacity duration-100",
         )}
       />
       <div
         className={cn(
-          "fixed inset-0 z-20 h-screen w-screen",
+          "fixed inset-0 z-[51] h-screen w-screen",
           "flex items-center justify-center p-4",
         )}
       >

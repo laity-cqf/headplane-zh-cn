@@ -1,22 +1,20 @@
 import type { ActionFunctionArgs } from "react-router";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useActionData } from "react-router";
 
-import Code from "~/components/code";
 import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
 import PageHeader from "~/components/page-header";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import { Message, useI18n } from "~/i18n/provider";
+import { useI18n } from "~/i18n/provider";
 import { authContext, headscaleConfigContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
 
 import type { Route } from "./+types/overview";
+import General from "./components/general";
 import ManageDomains from "./components/manage-domains";
 import ManageNS from "./components/manage-ns";
 import ManageRecords from "./components/manage-records";
-import RenameTailnet from "./components/rename-tailnet";
-import ToggleMagic from "./components/toggle-magic";
 import { dnsAction } from "./dns-actions";
 
 // We do not want to expose every config value
@@ -54,6 +52,7 @@ export async function action(data: ActionFunctionArgs) {
 export default function Page() {
   const { t } = useI18n();
   const data = useLoaderData<typeof loader>();
+  const result = useActionData<{ success?: boolean; error?: string }>();
 
   const allNs: Record<string, string[]> = {};
   for (const key of Object.keys(data.splitDns)) {
@@ -61,32 +60,32 @@ export default function Page() {
   }
 
   allNs.global = data.nameservers;
+  const orderedNs = { global: data.nameservers, ...data.splitDns };
   const isDisabled = data.access === false || data.writable === false;
 
   return (
-    <div className="flex max-w-(--breakpoint-lg) flex-col gap-10">
-      <PageHeader title={t("nav.dns")} />
+    <div className="dns-page">
+      <PageHeader title={t("nav.dns")} description={t("dns.pageDescription")} />
+      {result?.success === false && result.error && <Notice variant="error">{result.error}</Notice>}
       {data.writable ? undefined : <Notice>{t("dns.readOnly")}</Notice>}
       {data.access ? undefined : <Notice>{t("dns.noPermission")}</Notice>}
-      <RenameTailnet isDisabled={isDisabled} name={data.baseDomain} />
-      <ManageNS isDisabled={isDisabled} nameservers={allNs} overrideLocalDns={data.overrideDns} />
+      <General
+        isDisabled={isDisabled}
+        name={data.baseDomain}
+        magic={data.magicDns}
+        override={data.overrideDns}
+      />
+      <ManageNS
+        isDisabled={isDisabled}
+        nameservers={orderedNs}
+        overrideLocalDns={data.overrideDns}
+      />
       <ManageRecords isDisabled={isDisabled} records={data.extraRecords} />
       <ManageDomains
         isDisabled={isDisabled}
         magic={data.magicDns ? data.baseDomain : undefined}
         searchDomains={data.searchDomains}
       />
-
-      <div className="flex w-full flex-col sm:w-2/3">
-        <h1 className="mb-4 text-2xl font-medium">{t("dns.magic")}</h1>
-        <p className="mb-4">
-          <Message
-            id="dns.magicDescription"
-            values={{ address: <Code>{t("dns.deviceDomain", { domain: data.baseDomain })}</Code> }}
-          />
-        </p>
-        <ToggleMagic isDisabled={isDisabled} isEnabled={data.magicDns} />
-      </div>
     </div>
   );
 }

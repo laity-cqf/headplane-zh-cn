@@ -1,6 +1,6 @@
 import cn from "~/utils/cn";
 
-const HEADER_HEIGHT = 53;
+const HEADER_HEIGHT = 56;
 const INSET = 3;
 const MIN_THUMB = 32;
 const IDLE_MS = 1000;

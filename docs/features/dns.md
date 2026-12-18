@@ -1,6 +1,6 @@
 # DNS on the 0.8 release line
 
-Use the language control to switch between English and Simplified Chinese. The DNS page includes the tailnet base domain, nameservers, split DNS, DNS records, search domains and Magic DNS. Existing values and configuration keys are not translated.
+The web interface uses Simplified Chinese. The DNS page includes the tailnet base domain, nameservers, split DNS, DNS records, search domains and Magic DNS. Existing values and configuration keys are not translated.
 
 ## Requirements
 
@@ -12,7 +12,7 @@ Renaming the tailnet can interrupt existing device access. A nameserver accepts 
 
 ## Search domains and Magic DNS
 
-The tailnet domain appears first when Magic DNS is enabled. This old release's search-domain drag preview changes the local order only; it does not persist a reordered list to Headscale. Adding or removing a domain still submits the original action. The language adaptation does not add a new reorder API.
+The tailnet domain appears first when Magic DNS is enabled. Use the up/down controls to change nameserver priority within its global or split-DNS group, or to reorder search domains. Changes persist to the mounted Headscale YAML and use the existing integration hook. Read-only accounts cannot reorder entries. Stale entries and boundary moves are rejected; refresh and try again.
 
 ## Applying changes
 

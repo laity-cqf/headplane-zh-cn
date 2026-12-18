@@ -7,6 +7,7 @@ import FilterDropdown from "~/components/filter-dropdown";
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
 import PageHeader from "~/components/page-header";
+import StatCard from "~/components/stat-card";
 import { Table, TableBody, TableHeader } from "~/components/table";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/tabs";
 import { getLocale } from "~/i18n/locale.server";
@@ -147,7 +148,6 @@ export default function Page({
   return (
     <>
       <PageHeader
-        isSubpage
         actions={
           access ? (
             <AddAuthKey
@@ -171,7 +171,7 @@ export default function Page({
             }}
           />
         }
-        title={t("authKeys.title")}
+        title={t("nav.authKeys")}
       />
       <Tabs defaultValue="register" label={t("authKeys.title")}>
         <TabsList className="mb-4">
@@ -179,8 +179,8 @@ export default function Page({
           <TabsTab value="generate">{t("authKeys.generateTab")}</TabsTab>
         </TabsList>
         <TabsPanel value="register">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="bg-surface border-line rounded-xl border p-4 shadow-sm">
+          <div className="overview-grid overview-grid-two">
+            <div className="ui-panel p-[17px]">
               <h3 className="font-semibold">{t("authKeys.registerViaKey")}</h3>
               <p className="text-muted mt-1.5 text-xs leading-relaxed">
                 {t("authKeys.registerHint")}
@@ -212,7 +212,7 @@ export default function Page({
                 {t("authKeys.registerNote")}
               </p>
             </div>
-            <div className="bg-surface border-line rounded-xl border p-4 shadow-sm">
+            <div className="ui-panel p-[17px]">
               <h3 className="font-semibold">{t("authKeys.generateShort")}</h3>
               <p className="text-muted mt-1.5 text-xs leading-relaxed">
                 {t("authKeys.generateHint")}
@@ -234,6 +234,21 @@ export default function Page({
           </div>
         </TabsPanel>
         <TabsPanel value="generate">
+          <div className="overview-grid overview-grid-four mb-3.5">
+            <StatCard label={t("authKeys.total")} value={allKeys.length} />
+            <StatCard
+              label={t("authKeys.active")}
+              value={allKeys.filter((k) => Date.parse(k.expiration) > Date.now()).length}
+            />
+            <StatCard
+              label={t("authKeys.expired")}
+              value={allKeys.filter((k) => Date.parse(k.expiration) <= Date.now()).length}
+            />
+            <StatCard
+              label={t("authKeys.reusable")}
+              value={allKeys.filter((k) => k.reusable).length}
+            />
+          </div>
           {!access && <Callout className="mb-6">{t("authKeys.noPermission")}</Callout>}
           {missing.length > 0 && (
             <Callout className="mb-6" title={t("authKeys.partialTitle")} variant="error">

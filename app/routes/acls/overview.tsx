@@ -112,7 +112,7 @@ export default function Page({
     }
 
     return (
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-3.5">
         {parsed.hasComments ? (
           <Callout className="my-4 max-w-2xl" title={t("acls.commentsTitle")} variant="warning">
             {t("acls.comments")}
@@ -124,7 +124,7 @@ export default function Page({
   }
 
   return (
-    <div>
+    <div className="ui-acl-page">
       <PageHeader
         description={
           <Message
@@ -143,18 +143,17 @@ export default function Page({
             }}
           />
         }
-        title={t("acls.title")}
+        title={t("nav.policy")}
       />
       {parsed.ok ? (
-        <div className="mb-4 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="overview-grid overview-grid-four mb-3.5">
           <StatCard label={t("acls.statAccess")} value={parsed.policy.acls.length} />
           <StatCard label={t("acls.statGrants")} value={parsed.policy.grants.length} />
           <StatCard label={t("acls.statSsh")} value={parsed.policy.ssh.length} />
           <StatCard
-            label={t("acls.statAutoApprovers")}
+            label={t("acls.statIdentities")}
             value={
-              Object.keys(parsed.policy.autoApprovers.routes).length +
-              (parsed.policy.autoApprovers.exitNode.length > 0 ? 1 : 0)
+              Object.keys(parsed.policy.tagOwners).length + Object.keys(parsed.policy.groups).length
             }
           />
         </div>
@@ -185,6 +184,37 @@ export default function Page({
           {fetcher.data.errorDetail ?? fetcher.data.error}
         </Callout>
       )}
+      <div className="ui-save-toolbar">
+        <span className="mr-auto text-xs" role="status">
+          {codePolicy !== policy ? t("acls.unsaved") : t("acls.saved")}
+        </span>{" "}
+        <Button
+          className="mr-2"
+          disabled={
+            disabled ||
+            conflict ||
+            fetcher.state !== "idle" ||
+            codePolicy.trim().length === 0 ||
+            !parsed.ok ||
+            codePolicy === policy
+          }
+          onClick={() => {
+            fetcher.submit({ action_id: "save", policy: codePolicy, revision }, { method: "POST" });
+          }}
+          variant="primary"
+        >
+          {t("acls.save")}
+        </Button>
+        <Button
+          disabled={disabled || fetcher.state !== "idle" || codePolicy === policy}
+          onClick={() => {
+            // Reset the editor to the original policy
+            setCodePolicy(policy);
+          }}
+        >
+          {t("acls.discard")}
+        </Button>
+      </div>
       <Tabs className="mb-4" label={t("acls.editor")} defaultValue="acl">
         <TabsList>
           <TabsTab value="acl">
@@ -323,7 +353,7 @@ export default function Page({
           </Suspense>
         </TabsPanel>
         <TabsPanel value="preview">
-          <div className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-3.5">
             <p>{t(canCheckPolicy ? "policy29.checkDescription" : "policy29.version")}</p>
             <Button
               disabled={
@@ -350,32 +380,6 @@ export default function Page({
           </div>
         </TabsPanel>
       </Tabs>
-      <Button
-        className="mr-2"
-        disabled={
-          disabled ||
-          conflict ||
-          fetcher.state !== "idle" ||
-          codePolicy.trim().length === 0 ||
-          !parsed.ok ||
-          codePolicy === policy
-        }
-        onClick={() => {
-          fetcher.submit({ action_id: "save", policy: codePolicy, revision }, { method: "POST" });
-        }}
-        variant="primary"
-      >
-        {t("acls.save")}
-      </Button>
-      <Button
-        disabled={disabled || fetcher.state !== "idle" || codePolicy === policy}
-        onClick={() => {
-          // Reset the editor to the original policy
-          setCodePolicy(policy);
-        }}
-      >
-        {t("acls.discard")}
-      </Button>
     </div>
   );
 }

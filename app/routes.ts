@@ -17,10 +17,10 @@ export default [
   route("/logout", "routes/auth/logout.ts"),
   route("/oidc/callback", "routes/auth/oidc-callback.ts"),
   route("/oidc/start", "routes/auth/oidc-start.ts"),
-  route("/ssh/:id", "routes/ssh/page.tsx"),
 
   // All the main logged-in routes
   layout("layout/app.tsx", [
+    route("/ssh/:id", "routes/ssh/page.tsx"),
     index("routes/home.tsx"),
     ...prefix("/machines", [
       index("routes/machines/overview.tsx"),
@@ -35,8 +35,8 @@ export default [
 
     ...prefix("/settings", [
       index("routes/settings/overview.tsx"),
+      route("/auth-keys", "routes/settings/auth-keys/overview.tsx"),
       layout("routes/settings/layout.tsx", [
-        route("/auth-keys", "routes/settings/auth-keys/overview.tsx"),
         route("/headscale", "routes/settings/control.tsx"),
         route("/auth-requests", "routes/settings/auth-requests.tsx"),
         route("/restrictions", "routes/settings/restrictions/overview.tsx"),
