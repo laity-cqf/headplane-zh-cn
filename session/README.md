@@ -6,11 +6,11 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前状态
 
-- 2026-12-18 社区前端整体重构已按原型完成，稳定线 v0.8.9-zh 正在发布验收。候选 `b9fcb08a` 的 Build/Translations/Docs 已通过；Build 重跑真实集成 288 项通过、16 项跳过。现将就绪标志设为 true 并推送最终元数据提交，仍需最终 SHA 的三项 push CI 通过后才能打标签。上游 Headplane 基础仍为 0.8.3；上游前端不再作为社区运行 UI，后续只移植功能行为。详见 HISTORY.md 顶部。
+- 2026-12-18 社区前端整体重构已按 `ui-mockups/` 原型发布为 v0.8.9-zh。发行源码 `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`，上游 Headplane 0.8.3；上游前端不再作为社区运行 UI，后续只移植服务端/API、配置、安全、兼容性及功能更新。最终 SHA 的 Build、Translations、Docs 和 Release 全部成功；amd64、arm64 匿名拉取及真实 Headscale 运行验收通过。Release 已锁定，镜像摘要为 `sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。未部署生产，详情见 HISTORY.md 顶部。
 
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
-- 最新已核对正式版：[v0.8.8-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8`，支持 amd64、arm64，Release 已锁定。
-- 发行源码：`903da514205fd0c5c53360c0590301349047c314`，上游 Headplane 0.8.3。镜像摘要 `sha256:f78f5e274b06fc8aa5fb1ef888b134e7eacacfca5326c2d316ac29fef19c79e1`。
+- 最新已核对正式版：[v0.8.9-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.9-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`，支持 amd64、arm64，Release 已锁定。
+- 发行源码：`ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`，上游 Headplane 0.8.3。镜像摘要 `sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.6` 将桌面管理框架扩展到可用宽度，优化 ACL 概览、吸顶保存工具栏、响应式标签栏及宽屏双列编辑区；保留既有策略功能、权限和登录安全修复。
 - 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`；社区发行提交 `e8521215`。
@@ -19,7 +19,7 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前工作 / Active work
 
-- 2026-12-18：已完成正式版 0.8.8，发布和匿名运行验收均通过。维护记录见 HISTORY.md 顶部。
+- 2026-12-18：已完成正式版 0.8.9-zh，发布和双架构匿名运行验收均通过。维护记录见 HISTORY.md 顶部。
 
 2026-12-17：社区 v0.8.7-zh 已公开发布，完整 CI 与真实 Headscale 双架构匿名运行验收通过。详见 [维护记录](./HISTORY.md)。
 

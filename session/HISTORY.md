@@ -4,6 +4,15 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-18：正式发布独立重构的社区前端 v0.8.9-zh
+
+- **前端长期方向**：本次是基于 `ui-mockups/` 的完整社区前端重构，不是上游界面的汉化。后续版本继续使用社区维护的页面结构、导航与样式；上游继续提供服务端/API、配置、安全、兼容性及功能更新，需要的功能行为经核对后移植到社区 UI。该规则已写入两分支 `AGENTS.md`、中英文维护手册、上游同步 PR/Issue 检查项及双语发行说明。
+- **发行信息**：社区版本 `v0.8.9-zh`，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`；发行源码 `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`；真实上游 Headplane `0.8.3` / `8b9b679e793c40404fe9d3604bb792fab2a2e69c`。多架构镜像摘要：`sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。
+- **CI 与运行验收**：最终源码 SHA 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209077)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209216)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209063) 和 [Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50322810908) 均成功。双架构镜像以真实 Headscale 验证健康状态和中英文访问，匿名拉取验收通过。4 个 Release 附件及校验和核验通过；`v0.8.9`、`0.8`、`latest` 均指向上述摘要。Release 已发布并锁定。
+- **标签与本地环境**：发行标签 `v0.8.9-zh` 指向最终源码提交。由于本机 Git HTTPS 推送标签连接重置，按同一标注信息通过 GitHub Git Database API 创建标签；远端 tag object 确认指向上述提交。此机未安装 Docker，镜像摘要与别名通过 GHCR 公开 manifest 接口核验，匿名拉取和运行验收由成功的 Release 工作流完成。
+- **生产状态与后续**：未部署生产。测试环境可拉取 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`；部署时保留原配置和数据挂载。此记录提交不改变已锁定的发行标签、镜像或附件。
+- **English**: Published immutable community release `v0.8.9-zh` from `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`, based on upstream Headplane 0.8.3. The independent prototype-based frontend is maintained by this project; upstream UI pages are no longer adopted, while required server/API, security, compatibility and functional changes are ported. Exact-source CI and release checks passed, including anonymous amd64/arm64 pulls and real Headscale runtime checks. Image digest and moving aliases were verified. No production deployment.
+
 ## 2026-12-18：准备正式发布独立重构的社区前端 v0.8.9-zh
 
 - **前端长期方向**：这次是基于 `ui-mockups/` 的整体前端重构，不是上游界面的汉化。后续稳定版本不再采用上游页面、导航或样式；上游继续作为服务端/API、配置、安全、兼容性和功能变化的来源，所需功能经核对后接入社区 UI。已将规则写入两分支 `AGENTS.md`、中英文维护手册、上游同步 PR/Issue 检查项及 CHANGELOG。
