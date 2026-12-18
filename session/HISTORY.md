@@ -9,8 +9,9 @@ Newest entries first. Record actual changes, validation, source references, rele
 - **前端长期方向**：这次是基于 `ui-mockups/` 的整体前端重构，不是上游界面的汉化。后续稳定版本不再采用上游页面、导航或样式；上游继续作为服务端/API、配置、安全、兼容性和功能变化的来源，所需功能经核对后接入社区 UI。已将规则写入两分支 `AGENTS.md`、中英文维护手册、上游同步 PR/Issue 检查项及 CHANGELOG。
 - **发行范围**：stable 以未占用的社区版本 `0.8.9`（Git tag `v0.8.9-zh`、镜像 tag `v0.8.9`）发布；真实上游仍为 Headplane `0.8.3` / `8b9b679e793c40404fe9d3604bb792fab2a2e69c`，package.json 保持 `0.8.3`。双语发行说明已写入 `.github/fork-release.json`，明确不需配置或数据迁移。`publicationReady=false`，等待稳定线精确提交的验收 CI。
 - **本地检查**：stable typecheck、lint、应用构建、322 项单测、18 项发布/同步脚本测试、`i18n:release`、文档构建、19 个变更文件格式检查均通过。此前逐页矩阵为每分支 64 张视口/主题截图和 39 项交互检查，均无页面脚本错误及横向溢出。
-- **下一步**：提交并推送 stable 候选，等待 exact-SHA Build（含双架构与真实 Headscale 矩阵）、Translations 和 Docs push 全部通过；再设置 `publicationReady=true` 并重新验证最终 SHA，按发行脚本创建唯一新标签。发布后核实双架构匿名拉取、不可变 Release、附件、摘要和别名。未操作生产。
-- **English**: Preparing community release v0.8.9-zh from the completed prototype-based frontend rebuild. Upstream remains Headplane 0.8.3; future upstream UI changes will be reviewed for behavior and ported into the independently maintained community pages. Local stable checks pass. Publication readiness remains false pending exact-commit CI and runtime acceptance.
+- **验收进度**：候选 stable `b9fcb08af13e2dcb37a39b76ccea0de0817ef709` 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607654)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607698)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607920) 成功。Build 首次运行仅有 Headscale 0.28.0 Agent 重启用例超时；同一 SHA 的第 2 次运行通过，集成 288 项通过、16 项适用范围跳过，两个架构的真实 Headscale 矩阵通过。
+- **下一步**：根据上述验收将 `publicationReady=true`，提交并推送最终发行元数据；等待最终 SHA 的 Build、Translations、Docs push 全部通过，再按发行脚本创建唯一新标签。发布后核实双架构匿名拉取、不可变 Release、附件、摘要和别名。未操作生产。
+- **English**: Preparing community release v0.8.9-zh from the completed prototype-based frontend rebuild. Candidate `b9fcb08af13e2dcb37a39b76ccea0de0817ef709` passed Build (attempt 2), Translations and Docs; the rerun completed all 288 integration tests with 16 applicable skips and passed the real Headscale runtime matrix on both architectures. The initial run had one Headscale 0.28.0 Agent timeout. Final readiness metadata and exact-commit CI remain pending.
 
 ## 2026-12-18：完成管理界面逐页原型对齐
 

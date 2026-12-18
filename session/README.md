@@ -6,7 +6,7 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前状态
 
-- 2026-12-18 社区前端整体重构已按原型完成，稳定线 v0.8.9-zh 正在发布验收。上游 Headplane 基础仍是 0.8.3；上游前端不再作为社区运行 UI，后续只把上游功能行为移植到社区页面。稳定线候选源码已通过本地 typecheck/lint/build/322 单测/18 项发布脚本测试及翻译和文档检查，`publicationReady=false`，下一步先提交推送候选并等待精确 stable SHA 的 CI。详见 HISTORY.md 顶部。
+- 2026-12-18 社区前端整体重构已按原型完成，稳定线 v0.8.9-zh 正在发布验收。候选 `b9fcb08a` 的 Build/Translations/Docs 已通过；Build 重跑真实集成 288 项通过、16 项跳过。现将就绪标志设为 true 并推送最终元数据提交，仍需最终 SHA 的三项 push CI 通过后才能打标签。上游 Headplane 基础仍为 0.8.3；上游前端不再作为社区运行 UI，后续只移植功能行为。详见 HISTORY.md 顶部。
 
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
 - 最新已核对正式版：[v0.8.8-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8`，支持 amd64、arm64，Release 已锁定。

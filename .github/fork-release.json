@@ -15,6 +15,6 @@
       "zh-CN": "### 独立重构的社区前端\n\n- 管理界面按社区定稿原型完成整体重构。页面结构、导航、表格、对话框、DNS／设置／ACL 页面、登录和浏览器 SSH 工作区均由本项目维护，不再采用上游 UI 页面。\n- 后续上游版本仍作为服务端/API、配置、安全、兼容性和功能更新的来源。需要的前端能力会经过核对后接入社区界面；不再采用上游页面结构和样式。\n- 界面固定使用简体中文，保留现有配置、数据和权限行为。\n\n### 升级\n\n- 将镜像更新为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`，保留现有配置和数据挂载。本社区版本仍基于上游 Headplane 0.8.3，使用 stable 的 Headscale 兼容矩阵。"
     }
   },
-  "publicationReady": false,
+  "publicationReady": true,
   "interfaceLocale": "zh-CN"
 }
