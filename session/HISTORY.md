@@ -8,6 +8,7 @@ Newest entries first. Record actual changes, validation, source references, rele
 
 - 用户明确授权将当前重构提交并推送到 stable，按既有流程正式发布 0.8.8。保留原型和 main 工作区，stable 继续使用上游 Headplane 0.8.3、既有工具链和完整 Headscale 矩阵。
 - 适配当前分组侧栏、总览、设备分页、子网路由、ACL 标签、认证密钥和设置布局。Web 固定简体中文，保留语言资源和双语文档，元数据记录 interfaceLocale。修复策略读取边界，自动批准者采用定向保存、注释保护与版本检查，进程内策略写入串行，ACL 草稿冲突时保留内容。
+- 首次云端构建发现自动批准者编辑所用的 jsonc-parser 缺少直接依赖声明，已补入 package.json 和锁文件。最终发布以修正后的提交为准。
 - 本机类型检查、320 项单测、18 项发行脚本测试、应用和文档构建、完整翻译检查及中文登录浏览器检查通过。正式发布需以最终 stable 提交的 Build、Translations、Docs 与 Release 完成结果为准。未操作生产。
 - **English**　Preparing the authorized 0.8.8 release with the finalized UI and Chinese web interface on the native stable backend. Exact-source CI and immutable publication remain pending.
 
