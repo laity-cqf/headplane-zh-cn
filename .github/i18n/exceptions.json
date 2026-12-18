@@ -333,6 +333,31 @@
       "file": "app/routes/acls/dialogs/grant.tsx",
       "text": "placeholder=\"tcp:443\"",
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
+    },
+    {
+      "file": "app/routes/machines/components/machine-row.tsx",
+      "text": "\"MagicDNS\"",
+      "reason": "MagicDNS 是客户端功能名和地址类型。"
+    },
+    {
+      "file": "app/routes/settings/auth-keys/overview.tsx",
+      "text": "tailscale up --login-server=",
+      "reason": "Tailscale 命令参数，保留可复制的原文。"
+    },
+    {
+      "file": "app/routes/auth/login/page.tsx",
+      "text": "placeholder=\"hskey-api-…\"",
+      "reason": "Headscale API 密钥前缀示例，保持实际格式。"
+    },
+    {
+      "file": "app/routes/auth/login/shell.tsx",
+      "text": "headplane",
+      "reason": "产品或代码托管服务名称。"
+    },
+    {
+      "file": "app/routes/auth/login/shell.tsx",
+      "text": "GitHub",
+      "reason": "产品或代码托管服务名称。"
     }
   ]
 }

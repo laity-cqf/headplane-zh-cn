@@ -176,6 +176,8 @@ gh issue list --repo laity-cqf/headplane-zh-cn --label upstream-sync --state ope
 
 ## 8. 汉化和文档复核
 
+从社区 0.8.8 开始，登录页和管理界面固定使用简体中文，保留已有语言资源及双语文档。版本元数据用 interfaceLocale=zh-CN 记录，容器验收检查中英浏览器首选项均显示中文。历史版本及正式发行的源码、双架构、不可变标签和 CI 要求继续保留。
+
 ```powershell
 pnpm i18n:check
 pnpm i18n:review --message 'message.key'

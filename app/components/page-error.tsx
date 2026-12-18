@@ -10,10 +10,10 @@ import { ErrorBanner } from "./error-banner";
 
 interface PageErrorProps {
   error: unknown;
-  page: string;
+  page?: string;
 }
 
-export default function PageError({ error, page }: PageErrorProps) {
+export default function PageError({ error, page = "" }: PageErrorProps) {
   const { t } = useI18n();
   const { revalidate, state } = useRevalidator();
   const pageKeys = {

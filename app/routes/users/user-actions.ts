@@ -2,7 +2,12 @@ import { data } from "react-router";
 
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import { authContext, headscaleLiveStoreContext, requestApiContext } from "~/server/context";
+import {
+  authContext,
+  headscaleContext,
+  headscaleLiveStoreContext,
+  requestApiContext,
+} from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
 import { usersResource } from "~/server/headscale/live-store";
 import { isUserPrincipal } from "~/server/web/auth";
@@ -175,31 +180,33 @@ export async function userAction({ request, context }: Route.ActionArgs) {
         return data({ error: t("users.error.invalidGroups", { groups: invalid.join(", ") }) }, 400);
       }
 
-      const { policy } = await api.policy.get();
-      const parsed = parsePolicy(policy);
-      if (!parsed.ok) {
-        return data({ error: t("users.error.policyParse", { error: parsed.error }) }, 400);
-      }
-
-      try {
-        await api.policy.set(serializePolicy(setUserGroups(parsed.policy, userName, groups)));
-      } catch (error) {
-        // Headscale refuses the write in `file` mode. The UI hides the action
-        // then, but a stale page can still reach this point.
-        const message = isDataWithApiError(error) ? error.data.rawData : String(error);
-        if (message.includes("update is disabled")) {
-          return data(
-            {
-              error: t("users.error.policyReadOnly"),
-            },
-            403,
-          );
+      return context.get(headscaleContext).withPolicyWrite(async () => {
+        const { policy } = await api.policy.get();
+        const parsed = parsePolicy(policy);
+        if (!parsed.ok) {
+          return data({ error: t("users.error.policyParse", { error: parsed.error }) }, 400);
         }
 
-        return data({ error: t("users.error.policyUpdate", { error: message }) }, 500);
-      }
+        try {
+          await api.policy.set(serializePolicy(setUserGroups(parsed.policy, userName, groups)));
+        } catch (error) {
+          // Headscale refuses the write in `file` mode. The UI hides the action
+          // then, but a stale page can still reach this point.
+          const message = isDataWithApiError(error) ? error.data.rawData : String(error);
+          if (message.includes("update is disabled")) {
+            return data(
+              {
+                error: t("users.error.policyReadOnly"),
+              },
+              403,
+            );
+          }
 
-      return { message: t("users.success.groupsUpdated") };
+          return data({ error: t("users.error.policyUpdate", { error: message }) }, 500);
+        }
+
+        return { message: t("users.success.groupsUpdated") };
+      });
     }
     default:
       throw data(t("users.error.invalidAction"), {

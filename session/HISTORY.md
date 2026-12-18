@@ -4,6 +4,20 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-18：准备社区正式版 0.8.8
+
+- 用户明确授权将当前重构提交并推送到 stable，按既有流程正式发布 0.8.8。保留原型和 main 工作区，stable 继续使用上游 Headplane 0.8.3、既有工具链和完整 Headscale 矩阵。
+- 适配当前分组侧栏、总览、设备分页、子网路由、ACL 标签、认证密钥和设置布局。Web 固定简体中文，保留语言资源和双语文档，元数据记录 interfaceLocale。修复策略读取边界，自动批准者采用定向保存、注释保护与版本检查，进程内策略写入串行，ACL 草稿冲突时保留内容。
+- 本机类型检查、320 项单测、18 项发行脚本测试、应用和文档构建、完整翻译检查及中文登录浏览器检查通过。正式发布需以最终 stable 提交的 Build、Translations、Docs 与 Release 完成结果为准。未操作生产。
+- **English**　Preparing the authorized 0.8.8 release with the finalized UI and Chinese web interface on the native stable backend. Exact-source CI and immutable publication remain pending.
+
+## 2026-12-17：Web UI 重构 v0.8.7-zh 正式发行
+
+- **变更 / Changes**：在 stable 上适配桌面分组侧栏、移动导航抽屉、总览、独立子网路由页、设备分页、认证密钥注册入口及访问控制标签。保留原设备注册入口，自动批准者与其他策略编辑器共用草稿，自助认证密钥列表按所有者过滤。
+- **验证 / Verification**：stable 通过 315 项单测、18 项发布脚本测试、类型及双语检查和应用／文档构建。最终提交的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50026912403)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50026912483)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50026912365) 均通过。Build 的首次 Headscale 0.28.0 Agent 重启同步超时，同一提交重跑通过。真实运行覆盖七个 Headscale 版本及 amd64、arm64。[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50031036188) 的双架构匿名拉取和运行也通过。
+- **发行 / Release**：[v0.8.7-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.7-zh) 已公开并锁定。源码为 c50c123746b74fd69bcb64b07182b45101053dee，上游 Headplane 为 0.8.3。镜像 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7，摘要 sha256:66f15d420a7f9b5efb7ee8e957e5695991e7d913eaa78e49e9d2315fb1a8bf5a。已验证四个公开附件、校验和及 latest、0.8 镜像别名。未部署生产。
+- **English**：Released immutable v0.8.7-zh from stable. Exact-source CI and both architecture pull and runtime checks passed. The first Headscale 0.28.0 agent restart test timed out and passed on rerun. Published docs and checksums were verified.
+
 ## 2026-12-17：管理界面重构与 0.8.7 候选
 
 - 从 main 适配侧栏、总览、子网路由、分页和分标签的策略编辑器。设备页保留注册入口，策略编辑使用统一草稿。

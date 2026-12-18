@@ -5,9 +5,12 @@ import type { ComponentProps } from "react";
 
 import cn from "~/utils/cn";
 
+import Tooltip from "./tooltip";
+
 export interface InputProps extends Omit<ComponentProps<typeof BaseInput>, "onChange"> {
   label: string;
   labelHidden?: boolean;
+  labelTooltip?: React.ReactNode;
   required?: boolean;
   className?: string;
   invalid?: boolean;
@@ -20,6 +23,7 @@ export default function Input(props: InputProps) {
   const {
     label,
     labelHidden,
+    labelTooltip,
     className,
     invalid,
     errorMessage,
@@ -38,7 +42,13 @@ export default function Input(props: InputProps) {
           labelHidden && "sr-only",
         )}
       >
-        {label}
+        {labelTooltip ? (
+          <Tooltip content={labelTooltip}>
+            <span>{label}</span>
+          </Tooltip>
+        ) : (
+          label
+        )}
         {required && <Asterisk className="ml-0.5 inline w-3.5 pb-1 text-red-500" />}
       </Field.Label>
       <BaseInput

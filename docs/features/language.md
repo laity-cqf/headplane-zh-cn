@@ -2,29 +2,17 @@
 
 [简体中文](/zh-CN/features/language)
 
-This page describes the community-maintained `laity-cqf/headplane-zh-cn` fork's **0.8 release line**, based on [tale/headplane](https://github.com/tale/headplane) 0.8.3. It is not an official Chinese release of Headplane, Headscale, or Tailscale. The upstream MIT license and original copyright notices are retained. Community 0.8.6 expands the desktop UI to use the available width and refreshes the ACL workspace while keeping this line's VitePress documentation, configuration, permissions and compatibility requirements. It does not include the newer interface or features from `main`.
+This page describes the community-maintained `laity-cqf/headplane-zh-cn` fork's **0.8 release line**, based on [tale/headplane](https://github.com/tale/headplane) 0.8.3. It is not an official Chinese release of Headplane, Headscale, or Tailscale. The upstream MIT license and original copyright notices are retained. Community 0.8.8 includes the completed management UI refactor while retaining the stable server, VitePress documentation, configuration and compatibility requirements.
 
 ## Current scope
 
-Language preferences, API-key sign-in and its errors, SSO configuration and sign-in notices, sign-out, shared navigation, theme labels, connection banners, copy controls, dialog buttons and shared error explanations support English and Simplified Chinese.
+Community 0.8.8 includes grouped desktop and mobile navigation, Overview, device statistics and pagination, independent Subnet routes, Access Control tabs, Auth keys tabs and grouped Settings. Existing permissions, authentication and Headscale version checks apply.
 
-[Machines](/features/machines-bilingual) also supports bilingual lists, details, filters, management dialogs, validation and action results, badges and dates. Device values, commands, permissions and Headscale capability checks retain the original behavior.
-
-[Users, roles and account linking](/features/users-bilingual) also supports bilingual account lists, creation and management dialogs, policy groups, ownership transfer, the home-page account picker and member downloads. Local form errors follow the selected language while keeping drafts; original identifiers, permissions and API diagnostics are preserved.
-
-[Access Control and policy editors](/features/acls) now also support bilingual rules, SSH rules, hosts, tags and groups, notices, parse explanations and editor controls. Drafts and original policy values are preserved when switching languages.
-
-[DNS](/features/dns), [Settings](/features/settings) and [Browser SSH](/features/ssh) now also support both languages. Every VitePress page has a Chinese counterpart, including installation, configuration, SSO, NixOS options, architecture and the complete historical changelog. Navigation, local search and language switching work at the root and under /0.8/. Translation and prior container acceptance are complete. Community `v0.8.7-zh` is being prepared; after publication, use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7` (amd64/arm64).
-
-Community 0.8.6 expands the full-width desktop shell and ACL editor workspace, retaining existing policy behavior and permissions. It includes the upstream 0.8.3 base and the security fixes and Headscale 0.29 controls from 0.8.5 and 0.8.4.
+The interface and form messages use Simplified Chinese. Documentation remains available in English and Simplified Chinese at the root and under /0.8/. Commands, product names, identifiers and original diagnostics keep their spelling.
 
 ## Choose the interface language
 
-Use the language button in the sign-in, signed-out or dashboard header. A first visit follows `Accept-Language`; supported choices are English and Simplified Chinese. Other Chinese language variants use Simplified Chinese, and unsupported languages fall back to English.
-
-The `headplane_locale` browser cookie saves the selection for one year. Clearing it restores browser-language detection. The preference applies before and after sign-in. It does not change the account, authentication cookie, role, Headscale configuration, other browsers or the return URL. The language endpoint accepts only a single supported locale over POST and does not accept redirect destinations.
-
-Commands, API fields, configuration keys, product names, user-provided values and original server diagnostics retain their spelling. Chinese error explanations keep the original diagnostic data visible. Application documentation buttons retain upstream reference links. Complete bilingual documentation is available as repository source, local previews and community Release snapshots; no hosted documentation site is required.
+Version 0.8.8 uses Simplified Chinese for sign-in and management pages. Browser language and a previously saved headplane_locale cookie do not change the interface. No cookie cleanup or configuration migration is required. Earlier published releases retain their original language options.
 
 ## Check and review changes
 

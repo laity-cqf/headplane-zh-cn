@@ -17,6 +17,19 @@ import { NavLink, useLocation } from "react-router";
 import { useI18n } from "~/i18n/provider";
 import cn from "~/utils/cn";
 
+type NavLabel =
+  | "nav.overview"
+  | "nav.network"
+  | "nav.access"
+  | "nav.system"
+  | "nav.machines"
+  | "nav.users"
+  | "nav.subnetRoutes"
+  | "nav.dns"
+  | "nav.policy"
+  | "nav.authKeys"
+  | "nav.settings";
+
 export interface SidebarAccess {
   ui: boolean;
   machines: boolean;
@@ -32,70 +45,60 @@ interface Props {
   configAvailable: boolean;
 }
 
-type NavLabel =
-  | "nav.overview"
-  | "nav.network"
-  | "nav.access"
-  | "nav.system"
-  | "nav.machines"
-  | "nav.users"
-  | "nav.subnetRoutes"
-  | "nav.dns"
-  | "nav.policy"
-  | "nav.authKeys"
-  | "nav.settings";
-
 interface NavItem {
   to: string;
-  label: NavLabel;
+  labelKey: NavLabel;
   icon: typeof LayoutDashboard;
+  end?: boolean;
 }
 
 interface NavGroup {
-  label?: NavLabel;
+  labelKey?: NavLabel;
   items: NavItem[];
 }
 
 function navigationGroups(access: SidebarAccess, configAvailable: boolean): NavGroup[] {
   const groups: NavGroup[] = [];
+
   if (access.ui) {
     groups.push({
-      items: [{ to: "/overview", label: "nav.overview", icon: LayoutDashboard }],
+      labelKey: "nav.overview",
+      items: [{ to: "/overview", labelKey: "nav.overview", icon: LayoutDashboard }],
     });
   }
 
   const network: NavItem[] = [];
   if (access.machines) {
-    network.push({ to: "/machines", label: "nav.machines", icon: MonitorSmartphone });
+    network.push({ to: "/machines", labelKey: "nav.machines", icon: MonitorSmartphone });
   }
   if (access.users) {
-    network.push({ to: "/users", label: "nav.users", icon: Users });
+    network.push({ to: "/users", labelKey: "nav.users", icon: Users });
   }
   if (access.machines) {
-    network.push({ to: "/subnet-routes", label: "nav.subnetRoutes", icon: Route });
+    network.push({ to: "/subnet-routes", labelKey: "nav.subnetRoutes", icon: Route });
   }
   if (access.dns && configAvailable) {
-    network.push({ to: "/dns", label: "nav.dns", icon: Globe });
+    network.push({ to: "/dns", labelKey: "nav.dns", icon: Globe });
   }
   if (network.length > 0) {
-    groups.push({ label: "nav.network", items: network });
+    groups.push({ labelKey: "nav.network", items: network });
   }
 
   const security: NavItem[] = [];
   if (access.policy) {
-    security.push({ to: "/acls", label: "nav.policy", icon: ShieldCheck });
+    security.push({ to: "/acls", labelKey: "nav.policy", icon: ShieldCheck });
   }
   if (access.authKeys) {
-    security.push({ to: "/settings/auth-keys", label: "nav.authKeys", icon: KeyRound });
+    security.push({ to: "/settings/auth-keys", labelKey: "nav.authKeys", icon: KeyRound });
   }
   if (security.length > 0) {
-    groups.push({ label: "nav.access", items: security });
+    groups.push({ labelKey: "nav.access", items: security });
   }
 
-  if (access.settings) {
+  if (access.settings && configAvailable) {
     groups.push({
-      label: "nav.system",
-      items: [{ to: "/settings", label: "nav.settings", icon: Settings }],
+      labelKey: "nav.system",
+      items: [{ to: "/settings", labelKey: "nav.settings", icon: Settings, end: true }],
     });
   }
 
@@ -106,37 +109,37 @@ function NavList({ access, configAvailable, onNavigate }: Props & { onNavigate?:
   const { t } = useI18n();
   const groups = navigationGroups(access, configAvailable);
   return (
-    <nav aria-label={t("nav.navigation")} className="flex flex-col gap-2">
+    <nav aria-label={t("nav.navigation")} className="flex flex-col gap-1">
       {groups.map((group) => (
-        <div key={group.items[0].to}>
-          {group.label && (
-            <p className="text-muted px-2.5 pt-2 pb-1 text-xs font-semibold">{t(group.label)}</p>
+        <div key={group.labelKey ?? group.items[0].to} className="flex flex-col gap-0.5">
+          {group.labelKey && (
+            <p className="text-faint px-2.5 pt-3 pb-1 text-[10.5px] font-semibold tracking-wider uppercase first:pt-1">
+              {t(group.labelKey)}
+            </p>
           )}
-          <div className="flex flex-col gap-0.5">
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  className={({ isActive }) =>
-                    cn(
-                      "focus-ring flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
-                      isActive
-                        ? "bg-surface text-accent shadow-card font-semibold"
-                        : "text-muted hover:bg-hover hover:text-fg",
-                    )
-                  }
-                  end={item.to === "/settings"}
-                  key={item.to}
-                  onClick={onNavigate}
-                  prefetch="intent"
-                  to={item.to}
-                >
-                  <Icon aria-hidden className="size-4 shrink-0 opacity-80" />
-                  <span className="truncate">{t(item.label)}</span>
-                </NavLink>
-              );
-            })}
-          </div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                className={({ isActive }) =>
+                  cn(
+                    "focus-ring relative flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] transition-colors",
+                    isActive
+                      ? "bg-surface text-accent font-semibold shadow-sm before:bg-accent before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full"
+                      : "text-muted hover:bg-hover hover:text-fg",
+                  )
+                }
+                end={item.end}
+                key={item.to}
+                onClick={onNavigate}
+                prefetch="intent"
+                to={item.to}
+              >
+                <Icon aria-hidden className="size-4 shrink-0 opacity-85" />
+                <span className="truncate">{t(item.labelKey)}</span>
+              </NavLink>
+            );
+          })}
         </div>
       ))}
     </nav>
@@ -146,7 +149,7 @@ function NavList({ access, configAvailable, onNavigate }: Props & { onNavigate?:
 export function Sidebar({ access, configAvailable }: Props) {
   if (!access.ui) return null;
   return (
-    <aside className="bg-subtle border-line sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-52 shrink-0 self-start overflow-y-auto border-r px-2.5 py-3 lg:block">
+    <aside className="bg-subtle border-line sticky top-13 hidden h-[calc(100dvh-3.25rem)] w-48 shrink-0 self-start overflow-y-auto border-r px-2.5 py-3 lg:block">
       <NavList access={access} configAvailable={configAvailable} />
     </aside>
   );

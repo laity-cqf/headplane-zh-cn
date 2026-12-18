@@ -135,22 +135,32 @@ for (const version of versions) {
     }
     assert.ok(ready, "Headplane and real Headscale health must pass");
     docker("exec", name, "/bin/hp_healthcheck");
-    // Each upstream line keeps its own sign-in UI and wording.
-    const titles = mainHarness
+    const fixedChinese =
+      JSON.parse(readFileSync(".github/fork-release.json", "utf8")).interfaceLocale === "zh-CN";
+    // Check the declared interface language under both browser preferences.
+    const titles = fixedChinese
       ? [
-          ["en", "Sign in to Headplane"],
+          ["en", "登录 Headplane"],
           ["zh-CN", "登录 Headplane"],
         ]
-      : [
-          ["en", "Welcome to Headplane"],
-          ["zh-CN", "欢迎使用 Headplane"],
-        ];
+      : mainHarness
+        ? [
+            ["en", "Sign in to Headplane"],
+            ["zh-CN", "登录 Headplane"],
+          ]
+        : [
+            ["en", "Welcome to Headplane"],
+            ["zh-CN", "欢迎使用 Headplane"],
+          ];
     for (const [locale, title] of titles) {
       const response = await fetch(`${base}/login`, { headers: { "Accept-Language": locale } });
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.ok(html.includes(title), `Missing ${locale} login title`);
-      assert.ok(html.includes(`lang="${locale}"`), `Incorrect ${locale} HTML language`);
+      assert.ok(
+        html.includes(`lang="${fixedChinese ? "zh-CN" : locale}"`),
+        `Incorrect HTML language for ${locale}`,
+      );
     }
     if (!mainHarness) {
       for (const page of ["/overview", "/subnet-routes"]) {
@@ -181,7 +191,11 @@ for (const version of versions) {
     assert.equal(machines.status, 200, "Authenticated Machines page must load");
     if (!mainHarness) {
       for (const [locale, overview, routes] of [
-        ["en", "A quick look at your tailnet", "Subnet routes"],
+        [
+          "en",
+          fixedChinese ? "tailnet 运行状态一览" : "A quick look at your tailnet",
+          fixedChinese ? "子网路由" : "Subnet routes",
+        ],
         ["zh-CN", "tailnet 运行状态一览", "子网路由"],
       ]) {
         for (const [page, title] of [
@@ -196,7 +210,7 @@ for (const version of versions) {
           const html = await response.text();
           assert.ok(html.includes(title), `Missing ${locale} content on ${page}`);
           assert.ok(
-            html.includes(`lang="${locale}"`),
+            html.includes(`lang="${fixedChinese ? "zh-CN" : locale}"`),
             `Incorrect ${locale} HTML language on ${page}`,
           );
         }

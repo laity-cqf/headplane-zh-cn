@@ -7,15 +7,19 @@ Start here and read the newest history entries. Read the relevant manual section
 ## 当前状态
 
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
-- 最新已核对正式版：[`v0.8.6-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.6-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6`，支持 amd64／arm64；Release 与附件已锁定为不可变。
-- 发行源码：`e852121522696b050eabd580cdd830d21be0e75b`；上游 Headplane `0.8.3`（`8b9b679e793c40404fe9d3604bb792fab2a2e69c`）；镜像摘要 `sha256:18a85616299d2025bde93febf8bb80b913eb4ec385485c2b5267aa52de30b018`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
+- 最新已核对正式版：[v0.8.7-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.7-zh)，镜像 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7，支持 amd64、arm64。Release 已锁定。
+- 发行源码：c50c123746b74fd69bcb64b07182b45101053dee。上游 Headplane 0.8.3。镜像摘要 sha256:66f15d420a7f9b5efb7ee8e957e5695991e7d913eaa78e49e9d2315fb1a8bf5a。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.6` 将桌面管理框架扩展到可用宽度，优化 ACL 概览、吸顶保存工具栏、响应式标签栏及宽屏双列编辑区；保留既有策略功能、权限和登录安全修复。
 - 本地 `stable` 已合并上游 Headplane `v0.8.3`（提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`），合并提交 `40123579`；社区发行提交 `e8521215`。
 - 发布验收：[Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530291)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769529960)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49769530221)、[Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/49772038837) 全部通过，含完整 Headscale 矩阵和双架构匿名运行验收。未操作生产。
-- 核对日期：2026-12-16。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
+- 核对日期：2026-12-17。开始新工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
 
 ## 当前工作 / Active work
+
+- 2026-12-18：用户已授权提交当前重构并按 0.8.7 流程发布 0.8.8。已将 main 定稿界面适配到 stable 原生服务端及工具链，界面固定简体中文。正式标签与镜像尚待本次提交的 CI 和发布流程确认。
+
+2026-12-17：社区 v0.8.7-zh 已公开发布，完整 CI 与真实 Headscale 双架构匿名运行验收通过。详见 [维护记录](./HISTORY.md)。
 
 2026-12-16：已按用户授权完成 UI 改动的 stable 合并和 `v0.8.6-zh` 正式发行。最终源码 `e8521215` 的三项 push CI 和 Release 全部通过，包含 14 个集成文件、Go/Nix、七个 Headscale 版本和双架构真实运行／匿名拉取验收。四个公开附件、校验和、镜像平台／摘要及 `latest`／`0.8` 别名已核对。后续升级使用完整镜像 `v0.8.6`；未部署生产。
 

@@ -180,6 +180,8 @@ Each branch's Headscale 0.29 feature guide contains usage details; see the docum
 
 ## 8. Translation and documentation review
 
+From community 0.8.8, sign-in and management pages use Simplified Chinese. Retain language resources and bilingual docs. Release metadata records interfaceLocale=zh-CN and runtime checks verify Chinese UI under English and Chinese browser preferences. Preserve historical artifacts, matching source, dual architectures, immutable tags and release CI.
+
 ```powershell
 pnpm i18n:check
 pnpm i18n:review --message 'message.key'

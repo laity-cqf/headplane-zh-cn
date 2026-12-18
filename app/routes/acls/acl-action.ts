@@ -4,11 +4,13 @@ import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { authContext, headscaleContext, requestApiContext } from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
+import { ActionError } from "~/server/web/actions";
 import { Capabilities } from "~/server/web/roles";
 import { parsePolicy } from "~/utils/acl-policy";
 import { hasPolicyExtensions } from "~/utils/policy-extensions";
 
 import type { Route } from "./+types/overview";
+import { readPolicyForUpdate } from "./policy-write.server";
 
 // We only check capabilities here and assume it is writable
 // If it isn't, it'll gracefully error anyways, since this means some
@@ -81,7 +83,15 @@ export async function aclAction({ request, context }: Route.ActionArgs) {
         updatedAt: undefined,
       });
     }
-    const { policy, updatedAt } = await api.policy.set(policyData);
+    const { policy, updatedAt } = await context.get(headscaleContext).withPolicyWrite(async () => {
+      const revision = formData.get("revision");
+      if (formData.has("revision")) {
+        if (formData.getAll("revision").length !== 1 || typeof revision !== "string")
+          throw new ActionError(t("acls.policyChanged"), 409);
+        await readPolicyForUpdate(api, revision, await getLocale(request));
+      }
+      return api.policy.set(policyData);
+    });
     return data({
       success: true as const,
       operation: "save" as const,
@@ -91,6 +101,17 @@ export async function aclAction({ request, context }: Route.ActionArgs) {
       updatedAt,
     });
   } catch (error) {
+    if (error instanceof ActionError)
+      return data(
+        {
+          success: false as const,
+          error: error.message,
+          errorDetail: error.message,
+          policy: undefined,
+          updatedAt: undefined,
+        },
+        error.status,
+      );
     if (isDataWithApiError(error)) {
       const rawData = error.data.rawData;
       // https://github.com/juanfont/headscale/blob/c4600346f9c29b514dc9725ac103efb9d0381f23/hscontrol/types/policy.go#L11

@@ -1,7 +1,8 @@
+import { CloudOff } from "lucide-react";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 
+import Callout from "~/components/callout";
 import { ErrorBanner } from "~/components/error-banner";
-import StatusBanner from "~/components/status-banner";
 import { useI18n } from "~/i18n/provider";
 import {
   appConfigContext,
@@ -20,6 +21,7 @@ import log from "~/utils/log";
 import type { Route } from "./+types/app";
 import Footer from "./footer";
 import Header from "./header";
+import Scrollbar from "./scrollbar";
 import { Sidebar } from "./sidebar";
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
@@ -124,37 +126,40 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <div className="bg-canvas text-fg flex min-h-screen flex-col">
+    <>
       <Header
-        user={loaderData.user}
         access={loaderData.access}
         configAvailable={loaderData.configAvailable}
+        user={loaderData.user}
       />
-      <div className="flex flex-1">
+      <div className="flex min-h-[calc(100dvh-3.25rem)]">
         <Sidebar access={loaderData.access} configAvailable={loaderData.configAvailable} />
-        <main className="min-w-0 flex-1 overscroll-contain px-4 py-5 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 overscroll-contain px-4 pt-5 pb-24 md:px-8 md:pt-6">
           {!loaderData.isHealthy && (
-            <StatusBanner
-              className="mb-5"
-              dismissable={false}
-              title={t("live.unreachable")}
-              variant="critical"
+            <Callout
+              className="mb-4"
+              icon={<CloudOff />}
+              title={t("error.connectionTitle")}
+              variant="error"
             >
-              {t("live.unreachableHint")}
-            </StatusBanner>
+              {t("error.staleData")}
+            </Callout>
           )}
           <Outlet />
         </main>
       </div>
       <Footer isDebug={loaderData.isDebug} baseUrl={loaderData.baseUrl} />
-    </div>
+      <Scrollbar />
+    </>
   );
 }
 
+// Child routes without their own boundary land here. Keep the header when
+// the layout's data loaded, so a broken page doesn't take the app down.
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
-    <div className="mx-auto my-24 w-fit overscroll-contain">
-      <ErrorBanner className="max-w-2xl" error={error} />
+    <div className="mx-auto my-24 w-fit">
+      <ErrorBanner error={error} />
     </div>
   );
 }

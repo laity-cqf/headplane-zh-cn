@@ -15,6 +15,7 @@ import log from "~/utils/log";
 import { groupSubnetRoutes, type SubnetRouteGroup } from "~/utils/subnet-routes";
 
 import type { Route } from "./+types/overview";
+import { policyRevision } from "./policy-write.server";
 
 // The logic for deciding policy factors is very complicated because
 // there are so many factors that need to be accounted for:
@@ -42,6 +43,7 @@ export async function aclLoader({ request, context }: Route.LoaderArgs) {
     access: auth.can(principal, Capabilities.write_policy),
     writable: false,
     policy: "",
+    revision: policyRevision(""),
     canReadRoutes: auth.can(principal, Capabilities.read_machines),
     canEditGrants: context.get(headscaleContext).capabilities.policySupportsGrants,
     canCheckPolicy: context.get(headscaleContext).capabilities.policyCanBeChecked,
@@ -88,6 +90,7 @@ export async function aclLoader({ request, context }: Route.LoaderArgs) {
     const { policy, updatedAt } = await api.policy.get();
     flags.writable = updatedAt !== null;
     flags.policy = policy;
+    flags.revision = policyRevision(policy);
     return flags;
   } catch (error) {
     if (isDataWithApiError(error)) {

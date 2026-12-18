@@ -13,9 +13,7 @@ Open **Overview** from the sidebar or mobile navigation drawer to see Headscale 
 
 ## Choose a language
 
-Use the language button in the dashboard header. The machine list, details, filters, menus, registration and management dialogs, validation messages, local action results, status badges and dates follow English or Simplified Chinese. Language changes keep the current URL, search query and filter values.
-
-Device names, owners, ACL tags, IP addresses, domain names, keys, versions and reported operating-system names retain their original values. Commands and protocol names such as SSH, IPv4 and IPv6 remain unchanged. Missing machine information is shown as “Unknown” or “未知”.
+Version 0.8.8 uses Simplified Chinese throughout the web interface. Machines defaults to 20 rows and supports 10, 20, 50, 100 or all results. Register devices from Auth keys.
 
 ## Find and inspect a machine
 

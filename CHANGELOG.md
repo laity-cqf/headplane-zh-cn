@@ -9,6 +9,9 @@
 
 ## Changes
 
+- The completed management UI refactor adds grouped navigation, overview metrics, device pagination, separate subnet routes, policy tabs and Auth keys tabs. The interface now uses Simplified Chinese while retaining existing configuration and data compatibility.
+- Automatic approver edits enforce policy permissions, check for intervening changes and preserve other policy sections and comments. Overview respects the configured path and auth key visibility.
+
 - The management interface adds a desktop sidebar and mobile drawer, a tailnet overview and a dedicated Subnet routes page. Machines supports pagination, Auth keys includes device registration, and Access Control groups policy editors into separate tabs with a shared draft.
 
 - The management UI now uses the full desktop width. Access Control presents its existing editors in a responsive two-column card workspace on wide screens, with a sticky tab and save toolbar and clearer policy counts, while keeping ACL behavior and permissions intact. Narrow screens retain a single-column layout.

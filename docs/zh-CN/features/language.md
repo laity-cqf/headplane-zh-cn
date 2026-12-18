@@ -4,29 +4,17 @@
 
 [English](/features/language)
 
-本页说明社区维护仓库 `laity-cqf/headplane-zh-cn` 的 **0.8 发布线**，基于上游 [tale/headplane](https://github.com/tale/headplane) 0.8.3，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。保留上游 MIT 许可证原文及原作者版权声明。社区版 0.8.6 扩展桌面界面宽度并更新 ACL 工作区，同时保留本发布线的 VitePress 文档工具链、配置、权限及兼容要求，不引入 `main` 的新版界面或新功能。
+本页说明社区维护仓库 `laity-cqf/headplane-zh-cn` 的 **0.8 发布线**，基于上游 [tale/headplane](https://github.com/tale/headplane) 0.8.3，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。保留上游 MIT 许可证原文及原作者版权声明。社区版 0.8.8 包含本次完整管理界面重构，保留稳定线的服务端、VitePress 文档工具链、配置及兼容要求。
 
 ## 当前范围 {#current-scope}
 
-语言偏好、API 密钥登录及错误、SSO 配置与登录提示、退出、公共导航、主题标签、连接横幅、复制控件、弹窗按钮和公共错误说明已支持英文与简体中文。
+社区版 0.8.8 包含分组桌面及移动导航、总览、设备统计和分页、独立子网路由页、访问控制标签、认证密钥双标签及分组设置。保留现有权限、认证及 Headscale 版本检查。
 
-[设备模块](/zh-CN/features/machines-bilingual)也已支持双语列表、详情、筛选、管理弹窗、校验及操作结果、徽标和日期。设备原始值、命令、权限及 Headscale 能力检查保留原有行为。
-
-[用户、角色与账号关联](/zh-CN/features/users-bilingual)也已支持双语账号列表、创建及管理弹窗、策略用户组、所有权转移、首页关联选择器及成员下载页。本地表单错误跟随语言切换并保留草稿，原有标识符、权限及 API 诊断保持不变。
-
-[访问控制与策略编辑器](/zh-CN/features/acls)也已接入：访问规则、SSH 规则、主机别名、标签、用户组、提示、解析说明及编辑器控件。切换语言保留草稿和策略原始值。
-
-[DNS](/zh-CN/features/dns)、[设置](/zh-CN/features/settings)和[浏览器 SSH](/zh-CN/features/ssh)现已支持双语。全部 VitePress 页面均有中文版本，包括安装、配置、SSO、NixOS 选项、架构及完整历史更新日志；导航、本地搜索和语言切换支持根路径及 /0.8/ 归档。翻译及既有兼容性容器验收已完成，社区维护版 `v0.8.7-zh` 正在准备发行，计划镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.7`（amd64/arm64）。
-
-社区版 0.8.6 扩展全宽桌面框架并重新整理 ACL 编辑区，保留现有策略行为和权限，同时包含 0.8.5 的上游安全修复及 0.8.4 的 Headscale 0.29 管理功能。
+界面和表单提示使用简体中文。中英文文档继续保留，根目录和 /0.8/ 下均可浏览。命令、产品名、标识符和远端诊断保留原文。
 
 ## 选择界面语言 {#choose-the-interface-language}
 
-使用登录页、退出页或管理界面顶部的语言按钮。首次访问按 `Accept-Language` 选择英文或简体中文；其他中文语言变体统一使用简体中文，不支持的语言回退到英文。
-
-`headplane_locale` 浏览器 Cookie 保存偏好一年，清除后恢复跟随浏览器语言。偏好在登录前后均有效，不更改账号、认证 Cookie、角色、Headscale 配置、其他浏览器或返回地址。语言端点只接受 POST 提交的单个受支持语言值，不接受跳转目标。
-
-命令、API 字段、配置键、产品名、用户输入及原始服务端诊断保留原文；中文错误说明继续展示原始诊断数据。应用内文档按钮保留上游参考链接。完整双语文档可通过仓库源码、本地预览及社区 Release 快照阅读，无需部署文档站。
+0.8.8 的登录页和管理界面固定使用简体中文。浏览器语言和旧的 headplane_locale Cookie 不改变显示，无需清除 Cookie 或迁移配置。此前已发布的版本保留原有语言选项。
 
 ## 检查与复核改动 {#check-and-review-changes}
 

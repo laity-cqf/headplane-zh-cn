@@ -3,7 +3,7 @@ import { useRevalidator } from "react-router";
 
 const LiveDataContext = createContext({
   paused: false,
-  setPaused: (_: boolean) => {},
+  setPaused: (() => {}) as (paused: boolean) => void,
 });
 
 interface LiveDataProps {

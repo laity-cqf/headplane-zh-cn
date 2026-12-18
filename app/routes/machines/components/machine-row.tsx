@@ -1,10 +1,10 @@
-import { ChevronDown, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useMemo } from "react";
 
-import Chip from "~/components/chip";
 import Link from "~/components/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/menu";
 import StatusCircle from "~/components/status-circle";
+import { TableCell } from "~/components/table";
 import { ExitNodeTag } from "~/components/tags/ExitNode";
 import { ExpiryTag } from "~/components/tags/Expiry";
 import { HeadplaneAgentTag } from "~/components/tags/HeadplaneAgent";
@@ -12,11 +12,10 @@ import { SubnetTag } from "~/components/tags/Subnet";
 import { TailscaleSSHTag } from "~/components/tags/TailscaleSSH";
 import { useI18n } from "~/i18n/provider";
 import type { User } from "~/types";
-import cn from "~/utils/cn";
 import { copyToClipboard } from "~/utils/copy";
 import * as hinfo from "~/utils/host-info";
 import { isNoExpiry, type PopulatedNode } from "~/utils/node-info";
-import { formatTimeDelta } from "~/utils/time";
+import { formatDateTime, formatTimeDelta } from "~/utils/time";
 import toast from "~/utils/toast";
 import { getUserDisplayName } from "~/utils/user";
 
@@ -26,9 +25,9 @@ interface Props {
   node: PopulatedNode;
   users: User[];
   isAgent?: boolean;
+  canManageAll?: boolean;
   magic?: string;
   isDisabled?: boolean;
-  canManageAll?: boolean;
   existingTags?: string[];
   policyTags?: string[];
   supportsNodeOwnerChange: boolean;
@@ -39,116 +38,123 @@ export default function MachineRow({
   node,
   users,
   isAgent,
+  canManageAll,
   magic,
   isDisabled,
-  canManageAll,
   existingTags,
   policyTags,
   supportsNodeOwnerChange,
   supportsDisablingKeyExpiry,
 }: Props) {
-  const { t, locale } = useI18n();
+  const { locale, t } = useI18n();
   const uiTags = useMemo(() => uiTagsForNode(node, isAgent), [node, isAgent]);
 
-  const ipOptions = useMemo(() => {
+  const addresses = useMemo(() => {
+    const list = node.ipAddresses.map((ip) => ({
+      label: ip.includes(":") ? "IPv6" : "IPv4",
+      value: ip,
+    }));
+
+    list.sort((a, b) => a.label.localeCompare(b.label));
     if (magic) {
-      return [...node.ipAddresses, `${node.givenName}.${magic}`];
+      list.push({ label: "MagicDNS", value: `${node.givenName}.${magic}` });
     }
 
-    return node.ipAddresses;
-  }, [magic, node.ipAddresses]);
+    return list;
+  }, [magic, node.givenName, node.ipAddresses]);
+
+  const isConnected = node.online && !node.expired;
+  const [ipv4, ipv6] = [
+    addresses.find((a) => a.label === "IPv4"),
+    addresses.find((a) => a.label === "IPv6"),
+  ];
 
   return (
-    <tr className="group hover:bg-mist-100 dark:hover:bg-mist-800" key={node.id}>
-      <td className="py-2 pl-2 focus-within:ring-3">
-        <Link className={cn("group/link h-full focus:outline-hidden")} to={`/machines/${node.id}`}>
-          <p
-            className={cn(
-              "font-semibold leading-snug",
-              "group-hover/link:text-blue-600",
-              "dark:group-hover/link:text-blue-400",
-            )}
-          >
+    <tr className="group">
+      <TableCell>
+        <Link className="group/link focus-ring rounded-sm" to={`/machines/${node.id}`}>
+          <span className="group-hover/link:text-accent flex items-center gap-2 font-medium">
+            <StatusCircle isExpired={node.expired} isOnline={isConnected} />
             {node.givenName}
-          </p>
-          <p className="text-sm opacity-50">
-            {node.user ? getUserDisplayName(node.user) : t("machines.tagOwned")}
-          </p>
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {mapTagsToComponents(node, uiTags)}
-            {node.tags?.map((tag) => (
-              <Chip key={tag} text={tag} />
-            ))}
-          </div>
+          </span>
         </Link>
-      </td>
-      <td className="py-2">
-        <div className="flex items-center gap-x-1">
-          {node.ipAddresses[0]}
-          <Menu>
-            <MenuTrigger
-              aria-label={t("machines.copyAddress", { name: node.givenName })}
-              className="rounded-full bg-transparent p-1 hover:bg-mist-100 dark:hover:bg-mist-800"
-            >
-              <ChevronDown className="h-4 w-4" />
-            </MenuTrigger>
-            <MenuContent align="end">
-              {ipOptions.map((ip) => (
-                <MenuItem
-                  key={ip}
-                  onClick={async () => {
-                    const isCopied = await copyToClipboard(ip);
-                    toast(isCopied ? t("machines.copiedAddress") : t("common.copyAddressFailed"));
-                  }}
-                >
-                  <div
-                    className={cn("flex items-center justify-between", "text-sm w-full gap-x-6")}
-                  >
-                    {ip}
-                    <Copy className="h-3 w-3" />
-                  </div>
-                </MenuItem>
-              ))}
-            </MenuContent>
-          </Menu>
+        <div className="text-muted mt-0.5 ml-[15px] flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          {node.user && !node.tags?.length ? (
+            <span>{getUserDisplayName(node.user)}</span>
+          ) : undefined}
+          {node.tags?.map((tag) => (
+            <span className="font-mono" key={tag}>
+              {tag}
+            </span>
+          ))}
+          {mapTagsToComponents(node, uiTags)}
         </div>
-      </td>
+      </TableCell>
+      <TableCell>
+        <Menu>
+          <MenuTrigger className="hover:bg-hover -mx-1 -my-0.5 cursor-pointer flex-col items-start rounded-sm px-1 py-0.5 font-mono text-xs leading-5">
+            {ipv4 ? (
+              <span className="flex items-center gap-1.5">
+                {ipv4.value}
+                <Copy className="text-muted size-3 opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
+              </span>
+            ) : undefined}
+            {ipv6 ? <span className="text-muted">{ipv6.value}</span> : undefined}
+          </MenuTrigger>
+          <MenuContent>
+            {addresses.map(({ label, value }) => (
+              <MenuItem
+                key={value}
+                onClick={async () => {
+                  const isCopied = await copyToClipboard(value);
+                  toast(
+                    isCopied ? t("common.copied", { name: value }) : t("common.copyAddressFailed"),
+                  );
+                }}
+              >
+                <div className="flex w-full items-center justify-between gap-x-6">
+                  <div>
+                    <p className="text-muted text-xs">{label}</p>
+                    <p className="font-mono text-sm">{value}</p>
+                  </div>
+                  <Copy className="text-muted size-3.5" />
+                </div>
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
+      </TableCell>
       {/* We pass undefined when agents are not enabled */}
       {isAgent !== undefined ? (
-        <td className="py-2">
+        <TableCell className="text-xs leading-5">
           {node.hostInfo !== undefined ? (
             <>
-              <p className="leading-snug">{hinfo.getTSVersion(node.hostInfo, locale)}</p>
-              <p className="max-w-48 truncate text-sm opacity-50">
+              <p className="flex items-center gap-x-1 font-mono">
+                {hinfo.getTSVersion(node.hostInfo, locale)}
+              </p>
+              <p className="text-muted max-w-48 truncate">
                 {hinfo.getOSInfo(node.hostInfo, locale)}
               </p>
             </>
           ) : (
-            <p className="text-sm opacity-50">{t("common.unknown")}</p>
+            <p className="text-muted">{t("common.unknown")}</p>
           )}
-        </td>
+        </TableCell>
       ) : undefined}
-      <td className="py-2">
-        <div className="flex items-start gap-x-1">
-          <StatusCircle className="mt-0.5 h-4 w-4" isOnline={node.online && !node.expired} />
-          <div>
-            <p
-              className={cn("text-sm", "text-mist-600 dark:text-mist-300")}
-              suppressHydrationWarning
-            >
-              {node.online && !node.expired
-                ? t("common.connected")
-                : new Date(node.lastSeen).toLocaleString(locale)}
-            </p>
-            {!(node.online && !node.expired) && (
-              <p className="text-xs opacity-50" suppressHydrationWarning>
-                {formatTimeDelta(new Date(node.lastSeen), locale)}
-              </p>
-            )}
-          </div>
-        </div>
-      </td>
-      <td className="py-2 pr-0.5">
+      <TableCell className="whitespace-nowrap">
+        {isConnected ? (
+          <span className="text-ok">{t("common.connected")}</span>
+        ) : (
+          <span
+            className="text-muted"
+            suppressHydrationWarning
+            title={formatDateTime(new Date(node.lastSeen), locale)}
+          >
+            {formatTimeDelta(new Date(node.lastSeen), locale)}
+          </span>
+        )}
+      </TableCell>
+      <TableCell className="align-middle">
         <MenuOptions
           existingTags={existingTags}
           policyTags={policyTags}
@@ -160,10 +166,12 @@ export default function MachineRow({
           supportsNodeOwnerChange={supportsNodeOwnerChange}
           supportsDisablingKeyExpiry={supportsDisablingKeyExpiry}
         />
-      </td>
+      </TableCell>
     </tr>
   );
 }
+
+const EXPIRING_SOON_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function uiTagsForNode(node: PopulatedNode, isAgent?: boolean) {
   const uiTags: string[] = [];
@@ -173,6 +181,13 @@ export function uiTagsForNode(node: PopulatedNode, isAgent?: boolean) {
 
   if (!node.expired && isNoExpiry(node.expiry)) {
     uiTags.push("no-expiry");
+  }
+
+  if (!node.expired && !isNoExpiry(node.expiry)) {
+    const remaining = new Date(node.expiry!).getTime() - Date.now();
+    if (remaining < EXPIRING_SOON_MS) {
+      uiTags.push("expiring");
+    }
   }
 
   if (node.customRouting.exitRoutes.length > 0) {
@@ -210,10 +225,20 @@ export function mapTagsToComponents(node: PopulatedNode, uiTags: string[]) {
 
       case "subnet-approved":
       case "subnet-waiting": {
-        return <SubnetTag isEnabled={tag === "subnet-approved"} key={tag} />;
+        return (
+          <SubnetTag
+            count={
+              node.customRouting.subnetApprovedRoutes.length +
+              node.customRouting.subnetWaitingRoutes.length
+            }
+            isEnabled={tag === "subnet-approved"}
+            key={tag}
+          />
+        );
       }
 
       case "expired":
+      case "expiring":
       case "no-expiry": {
         return <ExpiryTag expiry={node.expiry ?? undefined} key={tag} variant={tag} />;
       }

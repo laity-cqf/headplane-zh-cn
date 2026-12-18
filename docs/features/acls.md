@@ -5,6 +5,8 @@ description: Edit the Headscale ACL policy, tags and groups from the Headplane U
 
 # Access Control
 
+In 0.8.8, edit automatic approvers on Subnet routes. Only policy readers can see those entries and policy writers can save them. The server checks the loaded policy revision and preserves other sections and comments. If a concurrent edit is reported, copy the draft, refresh and apply the intended changes again.
+
 [简体中文](/zh-CN/features/acls)
 
 This guide describes the **0.8 release line** of the unofficial `laity-cqf/headplane-zh-cn` fork, based on `tale/headplane` 0.8.2. The upstream MIT license and copyright notices are retained. This is not an official Chinese release of Headplane, Headscale or Tailscale.

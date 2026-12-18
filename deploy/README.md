@@ -2,7 +2,7 @@
 
 [简体中文](./README.zh-CN.md)
 
-This is the unofficial bilingual fork of [tale/headplane](https://github.com/tale/headplane). Upstream licensing and attribution remain intact. Confirm [v0.8.7-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.7-zh) has been published before pulling the image.
+This is the unofficial bilingual fork of [tale/headplane](https://github.com/tale/headplane). Upstream licensing and attribution remain intact. Confirm [v0.8.8-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh) has been published before pulling the image.
 
 Run Docker and Docker Compose with an existing Headscale instance. This release is based on upstream Headplane 0.8.3; CI tests Headscale 0.27.0, 0.27.1, 0.28.0, 0.29.0, 0.29.1, 0.29.7 and 0.29.8.
 
@@ -11,11 +11,11 @@ Run Docker and Docker Compose with an existing Headscale instance. This release 
 3. Set `headscale.url` in `config.yaml` to Headscale's service name and container port on that network. Set `server.base_url` to the browser-facing origin without `/admin`.
 4. Run `openssl rand -hex 16` and replace `server.cookie_secret` with the resulting 32-character value. For HTTPS through a reverse proxy, set `server.cookie_secure: true`; the HTTP example uses `false`.
 5. Run `docker compose pull` and `docker compose up -d`. Open `http://HOST:3000/admin`, replacing `HOST` with the deployment host.
-6. Create an API key with `docker exec headscale headscale apikeys create --expiration 90d`, then sign in with that key. Switch English / 简体中文 in the header.
+6. Create an API key with `docker exec headscale headscale apikeys create --expiration 90d`, then sign in with that key. The dashboard uses Simplified Chinese.
 7. Check `docker compose ps` and `docker compose logs --tail=100 headplane`. The image's healthcheck verifies Headplane and its real Headscale connection.
 
 The named volume preserves Headplane data across restarts. The minimal configuration enables device, user and policy management through Headscale's API. Editing Headscale configuration, DNS settings or OIDC restrictions requires the optional integration and shared files described in [Docker installation](../docs/install/docker.md). Browser SSH and Agent setup are also opt-in.
 
 See [Headscale 0.29 web management](../docs/features/headscale-029.md) for the new controls and their version, permission and restart requirements.
 
-The full image tag `v0.8.7` remains fixed. `latest` and `0.8` follow later published versions. Future releases publish only the final image, supporting amd64 and arm64. No Cloudflare account or documentation hosting is required.
+The full image tag `v0.8.8` remains fixed. `latest` and `0.8` follow later published versions. Future releases publish only the final image, supporting amd64 and arm64. No Cloudflare account or documentation hosting is required.

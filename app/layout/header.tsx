@@ -1,21 +1,17 @@
-import { Check, CircleQuestionMark, CircleUser, Monitor, Moon, Sun } from "lucide-react";
+import { Check, CircleQuestionMark, Monitor, Moon, Sun } from "lucide-react";
 import { unstable_useRoute as useRoute, useLocation, useSubmit } from "react-router";
 
-import LanguageSwitch from "~/components/language-switch";
+import Avatar from "~/components/avatar";
 import Link from "~/components/link";
+import LogoMark from "~/components/logo-mark";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "~/components/menu";
+import type { MessageKey } from "~/i18n/messages";
 import { useI18n } from "~/i18n/provider";
-import logoBg from "~/logo/dark-bg.svg";
-import logoDark from "~/logo/dark.svg";
-import logoLight from "~/logo/light.svg";
-import cn from "~/utils/cn";
 import type { ColorScheme } from "~/utils/color-scheme";
 
-import { MobileSidebar, type SidebarAccess } from "./sidebar";
+import { MobileSidebar } from "./sidebar";
 
 export interface HeaderProps {
-  access: SidebarAccess;
-  configAvailable: boolean;
   user: {
     subject: string;
     name: string;
@@ -23,6 +19,16 @@ export interface HeaderProps {
     username?: string;
     picture?: string;
   };
+  access: {
+    ui: boolean;
+    machines: boolean;
+    dns: boolean;
+    users: boolean;
+    policy: boolean;
+    settings: boolean;
+    authKeys: boolean;
+  };
+  configAvailable: boolean;
 }
 
 const colorSchemes = [
@@ -31,7 +37,7 @@ const colorSchemes = [
   { value: "dark", label: "theme.dark", icon: Moon },
 ] as const satisfies ReadonlyArray<{
   value: ColorScheme;
-  label: "theme.system" | "theme.light" | "theme.dark";
+  label: MessageKey;
   icon: typeof Monitor;
 }>;
 
@@ -47,24 +53,17 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
   const returnTo = location.pathname + location.search;
 
   return (
-    <header className={cn("bg-surface text-fg border-line sticky top-0 z-30 border-b")}>
-      <div className="flex h-13 w-full items-center gap-3 px-4 sm:px-6">
+    <header className="bg-surface text-fg border-line sticky top-0 z-30 border-b">
+      <div className="flex h-13 items-center gap-x-4 px-4 md:px-6">
         <MobileSidebar access={access} configAvailable={configAvailable} />
-        <div className="flex min-w-0 items-center gap-3">
-          <picture className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mist-900 dark:bg-mist-100">
-            <source srcSet={logoLight} media="(prefers-color-scheme: dark)" />
-            <source srcSet={logoDark} media="(prefers-color-scheme: light)" />
-            <img className="size-6" src={logoBg} alt={t("nav.logo")} />
-          </picture>
-          <span className="truncate text-sm font-semibold tracking-tight text-mist-950 dark:text-mist-50">
-            headplane
-          </span>
+        <div className="flex items-center gap-x-2">
+          <LogoMark className="size-[18px] shrink-0" />
+          <span className="text-sm font-semibold tracking-tight">headplane</span>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <LanguageSwitch compact />
+        <div className="ml-auto flex shrink-0 items-center gap-x-2">
           <Menu>
-            <MenuTrigger aria-label={t("nav.help")} className="size-8 rounded-full p-1">
-              <CircleQuestionMark className="w-5" />
+            <MenuTrigger className="text-muted hover:bg-hover hover:text-fg size-8 rounded-md">
+              <CircleQuestionMark aria-label={t("nav.help")} className="size-4" />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem>
@@ -85,24 +84,20 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
             </MenuContent>
           </Menu>
           <Menu>
-            <MenuTrigger aria-label={user.name} className="size-8 overflow-hidden rounded-full">
-              {user.picture ? (
-                <img alt={user.name} className="size-8" src={user.picture} />
-              ) : (
-                <CircleUser className="size-8" />
-              )}
+            <MenuTrigger className="rounded-full">
+              <Avatar name={user.name} src={user.picture} />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem disabled>
-                <div className="text-mist-900 dark:text-mist-50">
+                <div className="text-fg">
                   {user.subject === "api_key" ? (
                     <>
-                      <p className="font-bold">{t("nav.apiKey")}</p>
+                      <p className="font-semibold">{t("nav.apiKey")}</p>
                       <p>{user.name}</p>
                     </>
                   ) : (
                     <>
-                      <p className="font-bold">{user.name}</p>
+                      <p className="font-semibold">{user.name}</p>
                       {user.email && <p>{user.email}</p>}
                     </>
                   )}

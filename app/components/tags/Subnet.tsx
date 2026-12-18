@@ -1,27 +1,20 @@
-import { Info } from "lucide-react";
-
 import { useI18n } from "~/i18n/provider";
-import cn from "~/utils/cn";
 
 import Chip from "../chip";
 import Tooltip from "../tooltip";
 
 export interface SubnetTagProps {
   isEnabled?: boolean;
+  count: number;
 }
 
-export function SubnetTag({ isEnabled }: SubnetTagProps) {
+export function SubnetTag({ isEnabled, count }: SubnetTagProps) {
   const { t } = useI18n();
   return (
-    <Tooltip
-      content={
-        isEnabled ? <>{t("machines.subnetApprovedHint")}</> : <>{t("machines.subnetWaitingHint")}</>
-      }
-    >
+    <Tooltip content={t(isEnabled ? "machines.subnetApprovedHint" : "machines.subnetWaitingHint")}>
       <Chip
-        text={t("machines.subnets")}
-        className={cn("bg-blue-300 text-blue-900 dark:bg-blue-900 dark:text-blue-300")}
-        rightIcon={isEnabled ? undefined : <Info className="h-full w-fit" />}
+        text={t(count === 1 ? "machines.subnetCount.one" : "machines.subnetCount.other", { count })}
+        variant={isEnabled ? "neutral" : "warn"}
       />
     </Tooltip>
   );

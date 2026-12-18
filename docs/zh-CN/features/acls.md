@@ -5,6 +5,8 @@ description: 在 Headplane 0.8 界面中编辑 Headscale ACL 策略、访问规�
 
 # 访问控制
 
+0.8.8 在子网路由页管理自动批准者。有策略读取权限的账号可查看，有策略写入权限的账号可保存。服务端核对载入时的策略版本，并保护其他策略段和注释。遇到并发修改提示时，先保留草稿，刷新后重新应用所需更改。
+
 [English](/features/acls)
 
 本指南适用于基于 `tale/headplane` 0.8.2 的社区维护仓库 `laity-cqf/headplane-zh-cn` 的 **0.8 发布线**。保留上游 MIT 许可证原文及原作者版权声明，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。

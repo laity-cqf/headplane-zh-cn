@@ -1,12 +1,10 @@
-import { AlertCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Form, Link as RouterLink, redirect, useSearchParams } from "react-router";
+import { Form, Link as RouterLink, redirect, useNavigation, useSearchParams } from "react-router";
 
 import Button from "~/components/button";
-import Card from "~/components/card";
+import Callout from "~/components/callout";
 import Code from "~/components/code";
 import Input from "~/components/input";
-import LanguageSwitch from "~/components/language-switch";
 import Link from "~/components/link";
 import { Message, useI18n } from "~/i18n/provider";
 import { appConfigContext, authContext, oidcContext } from "~/server/context";
@@ -19,6 +17,7 @@ import { loginAction } from "./action";
 import { OidcConfigErrorNotice, OidcDiscoveryFailedNotice } from "./config-error";
 import Logout from "./logout";
 import { OidcErrorNotice } from "./oidc-error";
+import Shell from "./shell";
 
 export async function loader({ request, context, url }: Route.LoaderArgs) {
   const auth = context.get(authContext);
@@ -93,16 +92,20 @@ export default function Page({ loaderData, actionData }: Route.ComponentProps) {
 
   const [showCookieWarning, setShowCookieWarning] = useState(false);
   const [params] = useSearchParams();
-  const { pause } = useLiveData();
+  const { pause, resume } = useLiveData();
+  const navigation = useNavigation();
+
+  // There's no session to stream live data with until sign-in finishes.
+  useEffect(() => {
+    pause();
+    return resume;
+  }, [pause, resume]);
 
   useEffect(() => {
-    // This page does NOT need stale while revalidate logic
-    pause();
-
     if (isCookieSecureEnabled && window.location.protocol !== "https:") {
       setShowCookieWarning(true);
     }
-  });
+  }, [isCookieSecureEnabled]);
 
   useEffect(() => {
     // State is a one time thing, we need to remove it after it has
@@ -127,76 +130,71 @@ export default function Page({ loaderData, actionData }: Route.ComponentProps) {
     return <Logout />;
   }
 
+  const notice = urlState?.startsWith("error_") ? (
+    <OidcErrorNotice code={urlState} />
+  ) : oidcErrorCodes.includes("discovery_failed") ? (
+    <OidcDiscoveryFailedNotice />
+  ) : oidcErrorCodes.length > 0 ? (
+    <OidcConfigErrorNotice errors={oidcErrorCodes} />
+  ) : showCookieWarning ? (
+    <Callout className="mb-6" title={t("login.httpTitle")} variant="error">
+      {t("login.httpDescription")}{" "}
+      <Link external styled to="https://headplane.net/troubleshooting#signing-in-does-nothing">
+        {t("common.docs")}
+      </Link>
+    </Callout>
+  ) : undefined;
+
   return (
-    <div className="flex h-screen w-screen items-center justify-center">
-      <div className="w-full max-w-md px-4 sm:px-0">
-        {urlState?.startsWith("error_") ? (
-          <OidcErrorNotice code={urlState} />
-        ) : oidcErrorCodes.includes("discovery_failed") ? (
-          <OidcDiscoveryFailedNotice />
-        ) : oidcErrorCodes.length > 0 ? (
-          <OidcConfigErrorNotice errors={oidcErrorCodes} />
-        ) : showCookieWarning ? (
-          <Card className="mb-4 max-w-md border border-red-500">
-            <div className="flex items-center justify-between gap-4">
-              <Card.Title className="text-red-500">{t("login.configurationIssue")}</Card.Title>
-              <AlertCircle className="mb-2 h-6 w-6 text-red-500" />
-            </div>
-            {showCookieWarning ? (
-              <Card.Text className="text-sm">
-                {t("login.cookieWarning")}{" "}
-                <Link
-                  external
-                  styled
-                  to="https://headplane.net/configuration/common-issues#issue-logging-in-does-not-do-anything"
-                >
-                  {t("common.learnMorePeriod")}
-                </Link>
-              </Card.Text>
-            ) : undefined}
-          </Card>
-        ) : undefined}
-        <Card className="max-w-md">
-          <div className="flex items-start justify-between gap-2">
-            <Card.Title>{t("login.welcome")}</Card.Title>
-            <LanguageSwitch compact />
+    <Shell title={t("login.title")}>
+      {notice}
+      {isOidcConnectorEnabled && (
+        <>
+          <Button
+            className="w-full"
+            nativeButton={false}
+            render={<RouterLink prefetch="none" reloadDocument to="/oidc/start" />}
+            variant="primary"
+          >
+            {t("login.sso")}
+          </Button>
+          <div className="text-muted my-6 flex items-center gap-3 text-xs">
+            <span className="bg-line h-px flex-1" />
+            {t("login.or")}
+            <span className="bg-line h-px flex-1" />
           </div>
-          {isApiKeyLoginEnabled ? (
-            <Form method="POST">
-              <Card.Text>
-                <Message
-                  id="login.instructions"
-                  values={{ command: <Code>headscale apikeys create</Code> }}
-                />
-              </Card.Text>
-              <Input
-                className="mt-8 mb-2"
-                required
-                label={t("login.keyLabel")}
-                labelHidden
-                name="api_key"
-                placeholder={t("login.keyLabel")}
-                type="password"
+        </>
+      )}
+      {isApiKeyLoginEnabled && (
+        <Form className="flex flex-col gap-3" method="POST">
+          <Input
+            autoComplete="current-password"
+            errorMessage={actionData?.success === false ? t(actionData.messageKey) : undefined}
+            invalid={actionData?.success === false}
+            label={t("common.apiKey")}
+            labelTooltip={
+              <Message
+                id="login.keyHint"
+                values={{
+                  command: <Code className="whitespace-nowrap">headscale apikeys create</Code>,
+                }}
               />
-              {actionData?.success === false ? (
-                <Card.Text className="mb-2 text-sm text-red-600 dark:text-red-300">
-                  {t(actionData.messageKey)}
-                </Card.Text>
-              ) : undefined}
-              <Button className="w-full" type="submit" variant="heavy">
-                {t("login.signIn")}
-              </Button>
-            </Form>
-          ) : null}
-          {isOidcConnectorEnabled ? (
-            <RouterLink to="/oidc/start" prefetch="none" reloadDocument>
-              <Button className="mt-2 w-full" disabled={oidcErrorCodes.length > 0} variant="light">
-                {t("login.singleSignOn")}
-              </Button>
-            </RouterLink>
-          ) : undefined}
-        </Card>
-      </div>
-    </div>
+            }
+            name="api_key"
+            placeholder="hskey-api-…"
+            required
+            type="password"
+          />
+          <Button
+            className="w-full"
+            pending={navigation.state === "submitting"}
+            type="submit"
+            variant={isOidcConnectorEnabled ? "secondary" : "primary"}
+          >
+            {t("login.apiKey")}
+          </Button>
+        </Form>
+      )}
+    </Shell>
   );
 }
