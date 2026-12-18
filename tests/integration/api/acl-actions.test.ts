@@ -120,7 +120,7 @@ describe.for(HS_VERSIONS)(
           >[0];
           const submitted = await conflicting.request.formData();
           submitted.set("revision", loaded.revision);
-          const changed = raw + "\n// another session";
+          const changed = raw + "\n// another session\n";
           await api.policy.set(changed);
           const denied = await aclAction({
             ...conflicting,
