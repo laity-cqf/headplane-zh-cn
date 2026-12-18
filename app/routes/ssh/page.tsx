@@ -5,7 +5,6 @@ import { data, isRouteErrorResponse, type ShouldRevalidateFunction } from "react
 import Button from "~/components/button";
 import Card from "~/components/card";
 import Code from "~/components/code";
-import LanguageSwitch from "~/components/language-switch";
 import StatusBanner from "~/components/status-banner";
 import { getLocale } from "~/i18n/locale.server";
 import { Message, useI18n } from "~/i18n/provider";
@@ -152,17 +151,8 @@ export const links: Route.LinksFunction = () => [
 export default function Page(props: Route.ComponentProps) {
   return (
     <>
-      <SSHLanguageSwitch />
       <SSHPage {...props} />
     </>
-  );
-}
-
-function SSHLanguageSwitch() {
-  return (
-    <div className="fixed right-4 bottom-4 z-[70] rounded-lg bg-white/95 shadow-sm dark:bg-mist-900/95">
-      <LanguageSwitch />
-    </div>
   );
 }
 
@@ -311,7 +301,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <>
-      <SSHLanguageSwitch />
       <div className="flex h-screen w-screen items-center justify-center">
         <SSHErrorBoundary {...routeError} />
       </div>
