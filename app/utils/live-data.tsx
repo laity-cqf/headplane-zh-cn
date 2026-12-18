@@ -9,9 +9,9 @@ import {
 } from "react";
 import { useHref, useRevalidator } from "react-router";
 
-const LiveDataContext = createContext({
+const LiveDataContext = createContext<{ paused: boolean; setPaused: (paused: boolean) => void }>({
   paused: false,
-  setPaused: (_: boolean) => {},
+  setPaused: () => {},
 });
 
 interface LiveDataProps {

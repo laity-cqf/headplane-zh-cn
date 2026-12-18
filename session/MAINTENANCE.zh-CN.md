@@ -37,20 +37,20 @@
 
 ## 2. 项目身份和版本快照
 
-| 项目           | 已核对的状态                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 维护仓库       | <https://github.com/laity-cqf/headplane-zh-cn>，是上游的真正 fork                                                                                             |
-| 上游仓库       | <https://github.com/tale/headplane>                                                                                                                           |
-| 身份           | 非官方 English／简体中文社区维护版；保留 `LICENSE`、版权和 README 来源声明                                                                                    |
-| 最新社区发行   | [v0.8.4-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.4-zh)，已发布且 `immutable=true`                                                   |
-| 正式镜像       | `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`                                                                                                                    |
-| 平台           | `linux/amd64`、`linux/arm64`；仅发布 `final` 普通镜像                                                                                                         |
-| 镜像摘要       | `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`                                                                                     |
-| 该发行源码提交 | `28b94da361b005b1d8bca7d42ac0f3c1f4192a07`，来自 `stable`                                                                                                     |
-| 该发行上游基础 | Headplane `v0.8.2`，提交 `05e3ee33f6d3b347013654c69186791347be8bd9`                                                                                           |
-| 发行验收       | [Release 45014011501](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/45014011501) 全部成功，含双架构匿名拉取、真实 Headscale、中英登录及登录后访问 |
-| 可变别名       | 发布时 `latest`、`0.8` 均指向上述摘要；后续可以随新正式发行前移                                                                                               |
-| 历史发行       | `v0.8.2-zh`、`v0.8.3-zh` 及其原始镜像和附件保留                                                                                                               |
+| 项目           | 已核对的状态                                                                                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 维护仓库       | <https://github.com/laity-cqf/headplane-zh-cn>，是上游的真正 fork                                                                                                 |
+| 上游仓库       | <https://github.com/tale/headplane>                                                                                                                               |
+| 身份           | 非官方 English／简体中文社区维护版；保留 `LICENSE`、版权和 README 来源声明                                                                                        |
+| 最新社区发行   | [v0.8.8-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh)，已发布且 `immutable=true`                                                       |
+| 正式镜像       | `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8`                                                                                                                        |
+| 平台           | `linux/amd64`、`linux/arm64`；仅发布 `final` 普通镜像                                                                                                             |
+| 镜像摘要       | `sha256:f78f5e274b06fc8aa5fb1ef888b134e7eacacfca5326c2d316ac29fef19c79e1`                                                                                         |
+| 该发行源码提交 | `903da514205fd0c5c53360c0590301349047c314`，来自 `stable`                                                                                                         |
+| 该发行上游基础 | Headplane `v0.8.3`，提交 `8b9b679e793c40404fe9d3604bb792fab2a2e69c`                                                                                               |
+| 发行验收       | [Release 50243726427](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50243726427) 全部成功，含双架构匿名拉取、真实 Headscale、中文界面登录及登录后访问 |
+| 可变别名       | 发布时 `latest`、`0.8` 均指向上述摘要；后续可以随新正式发行前移                                                                                                   |
+| 历史发行       | `v0.8.2-zh`、`v0.8.3-zh` 及其原始镜像和附件保留                                                                                                                   |
 
 必须区分三个版本：**社区 Headplane 镜像版本**、**真正的上游 Headplane 版本**、**连接的 Headscale 服务端版本**。社区 `0.8.4` 不代表上游已经发布 Headplane `0.8.4`，也不会把 Headscale 自动升级为任何版本。Tailscale 客户端和 Dex 还有各自独立版本。
 
@@ -63,9 +63,10 @@ GitHub 用户名曾由 `CM-Chenqf` 改为 `laity-cqf`；新仓库和镜像使用
 Headplane 管理界面通过 Headscale API／挂载配置管理网络；Headscale 是控制服务，Tailscale 是客户端，Dex 是可选 OIDC 身份提供方，DERP 是数据中继。维护面板并不等于修改这些组件的源码或同时升级它们。OIDC 联调使用独立测试 Dex，不能借用生产凭据。
 
 - 只保留 `main` 和 `stable` 两条长期分支。临时功能／同步 PR 分支可以存在，合并后删除；不再创建 `release/0.8` 之类长期版本分支。
-- `main` 跟随上游开发，始终 `channel=development`、`publicationReady=false`，不能正式发布。`stable` 合并最新非预发布上游标签，保留已完成的翻译与社区功能。
-- 保留上游历史，使用普通 merge 处理同步 PR；不以强推或整仓覆盖替代合并。不能把开发线的 UI、依赖或测试框架整体搬到稳定线。
-- 英文和简体中文均完整，功能与对应文档一同维护；技术字段、原始日志和远端终端输出保留原文。
+- `main` 跟随上游开发中的服务端/API 和兼容性变化，始终 `channel=development`、`publicationReady=false`，不能正式发布。`stable` 合并最新非预发布上游历史作为正式兼容基础。
+- 社区前端现由本项目独立维护，以 `ui-mockups/` 定稿和自己的页面组件为准，不再把上游前端作为汉化／运行 UI。上游仍是功能、API、配置、依赖和兼容性变更的来源；上游前端新增或变化时，核实其服务端行为、权限和 API，把需要的功能重新接入社区页面。同步时保留上游 Git 历史，但不得以解决冲突为由恢复上游页面、导航、样式或英文界面。
+- 保留上游历史，使用普通 merge 处理同步 PR；不以强推或整仓覆盖替代合并。各分支保留自身工具链和测试矩阵；对上游 UI 与社区页面组件的冲突逐项判断，保留社区展示层并移植功能逻辑。
+- 稳定版保留双语界面，开发版界面按第 8 节使用简体中文，功能与对应文档一同维护；技术字段、原始日志和远端终端输出保留原文。
 - Docker 完整标签为 `vX.Y.Z`，无 `-zh`；Git／GitHub Release 为 `vX.Y.Z-zh`，无修订后缀。`latest`、次版本别名允许移动，完整版本不可覆盖。
 - 默认沿用上游版本。明确要求提前交付的社区维护版通过 `communityRelease` 记录：必须是相同上游次版本中更高且未使用的补丁号；`package.json` 仍保持该分支真实上游版本。
 - 恰好保留五个工作流：Build、Translations、Docs、Upstream sync、Release。
@@ -174,7 +175,11 @@ gh issue list --repo laity-cqf/headplane-zh-cn --label upstream-sync --state ope
 6. 同步中英文消息、文档和 `CHANGELOG`；升级需要操作者动作时增加 `Upgrading` 条目。
 7. 格式化、复核选定翻译、运行单元和对应集成测试，再合并。发布任务另走第 11 节，合并不代表已经发布。
 
+UI 原型验收以本机 ui-mockups 的定稿为依据，保留原型源文件；区分演示说明、样例数据和真实业务。界面改动需按页面记录同视口桌面/手机、浅深色及关键权限/异常状态的对照结果。固定展示数据只能证明视觉布局，真实登录和业务仍需真实 Headscale 验收；类型、构建和 CI 通过不能代替视觉核对，未检查的页面不得标记完成。
+
 ## 8. 汉化和文档复核
+
+当前 `main` 的 Web 界面固定使用简体中文，登录页和管理页均不提供语言切换。保留语言资源、已有文档和对应检查。社区 0.8.8 的 stable 界面同样固定简体中文，由版本元数据 interfaceLocale 记录。
 
 ```powershell
 pnpm i18n:check
@@ -213,7 +218,7 @@ gh pr list --repo laity-cqf/headplane-zh-cn --state open
 2. 以普通 merge 保留上游历史；冲突中保留双语消息、文档、五个工作流、非官方说明和不可变发行约束。
 3. stable 更新 `.github/fork-release.json` 的真实上游版本与 40 位 commit，先将 `publicationReady` 设为 false。升级基础时清除或明确重建 `communityRelease`，不能继续绑定旧 commit。
 4. 检查完整镜像和社区标签是否已被用过。若新上游号与已发布社区维护号重合，按规则明确选择新的未使用社区补丁号；不能覆盖旧版。
-5. 保留新上游原生 Node／pnpm／Go／UI／测试框架及兼容矩阵，补齐翻译、功能适配、文档和迁移步骤。
+5. 保留分支要求的 Node／pnpm／Go 工具链及兼容矩阵。社区 UI 由本项目维护；检查上游页面变化关联的 loader/action、API、权限和能力，然后把需要的行为接入社区页面，不复制上游页面结构、导航、样式或英文界面。补齐中英文消息、双语文档和迁移步骤。
 6. 依赖／锁文件变化时核对 Nix PNPM hash。检查所有 CI；验收成功后再记录发布就绪并走正式发行流程。
 
 main 仍保持 development 通道。其元数据中的上游正式基础不一定等于当前开发分支顶点；开发同步进度需查 merge 历史、同步 PR 和实际上游 commit。

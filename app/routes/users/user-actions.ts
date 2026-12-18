@@ -4,7 +4,12 @@ import * as v from "valibot";
 import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import { authContext, headscaleLiveStoreContext, requestApiContext } from "~/server/context";
+import {
+  authContext,
+  headscaleContext,
+  headscaleLiveStoreContext,
+  requestApiContext,
+} from "~/server/context";
 import type { HeadscaleClient } from "~/server/headscale/api";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
 import { usersResource } from "~/server/headscale/live-store";
@@ -43,6 +48,7 @@ function createUserAction(locale: Locale) {
         principal,
         api,
         auth: context.get(authContext),
+        headscale: context.get(headscaleContext),
         refresh: () => liveStore.refresh(usersResource, api),
       };
     },
@@ -159,7 +165,7 @@ function createUserAction(locale: Locale) {
           user_name: id,
           groups: list(v.string(t("users.validation.text")), t("users.validation.text")),
         },
-        async handler(input, { api }) {
+        async handler(input, { api, headscale }) {
           const groups = input.groups.map((group) => group.trim()).filter((group) => group !== "");
           const invalidGroups = groups.filter((group) => !isValidGroupName(group));
           if (invalidGroups.length > 0) {
@@ -168,27 +174,29 @@ function createUserAction(locale: Locale) {
             });
           }
 
-          const { policy } = await api.policy.get();
-          const parsed = parsePolicy(policy);
-          if (!parsed.ok) {
-            throw new ActionError(t("users.error.policyParse", { error: parsed.error }));
-          }
-
-          try {
-            await api.policy.set(
-              serializePolicy(setUserGroups(parsed.policy, input.user_name, groups)),
-            );
-          } catch (error) {
-            // Headscale refuses policy writes in `file` mode. The UI hides group
-            // editing then, but a stale page can still get here.
-            if (isDataWithApiError(error) && error.data.rawData.includes("update is disabled")) {
-              throw new ActionError(t("users.error.policyReadOnly"), 403);
+          return headscale.withPolicyWrite(async () => {
+            const { policy } = await api.policy.get();
+            const parsed = parsePolicy(policy);
+            if (!parsed.ok) {
+              throw new ActionError(t("users.error.policyParse", { error: parsed.error }));
             }
 
-            throw error;
-          }
+            try {
+              await api.policy.set(
+                serializePolicy(setUserGroups(parsed.policy, input.user_name, groups)),
+              );
+            } catch (error) {
+              // Headscale refuses policy writes in `file` mode. The UI hides group
+              // editing then, but a stale page can still get here.
+              if (isDataWithApiError(error) && error.data.rawData.includes("update is disabled")) {
+                throw new ActionError(t("users.error.policyReadOnly"), 403);
+              }
 
-          return ok(t("users.success.groupsUpdated"));
+              throw error;
+            }
+
+            return ok(t("users.success.groupsUpdated"));
+          });
         },
       },
     },

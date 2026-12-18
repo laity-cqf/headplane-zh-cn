@@ -149,7 +149,7 @@ export default function Page({ loaderData, actionData }: Route.ComponentProps) {
           >
             {t("login.sso")}
           </Button>
-          <div className="text-muted my-6 flex items-center gap-3 text-xs">
+          <div className="text-muted my-4 flex items-center gap-3 text-xs">
             <span className="bg-line h-px flex-1" />
             {t("login.or")}
             <span className="bg-line h-px flex-1" />
@@ -162,19 +162,14 @@ export default function Page({ loaderData, actionData }: Route.ComponentProps) {
           errorMessage={actionData?.success === false ? t(actionData.messageKey) : undefined}
           invalid={actionData?.success === false}
           label={t("common.apiKey")}
-          labelTooltip={
-            <Message
-              id="login.keyHint"
-              values={{
-                command: <Code className="whitespace-nowrap">headscale apikeys create</Code>,
-              }}
-            />
-          }
           name="api_key"
           placeholder="hskey-api-…"
           required
           type="password"
         />
+        <p className="ui-auth-hint">
+          <Message id="login.keyHint" values={{ command: <Code>headscale apikeys create</Code> }} />
+        </p>
         <Button
           className="w-full"
           pending={navigation.state === "submitting"}

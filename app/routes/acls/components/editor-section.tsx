@@ -12,17 +12,18 @@ interface SectionProps {
   description: ReactNode;
   isDisabled: boolean;
   onAdd: () => void;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-export function Section({ title, description, isDisabled, onAdd, children }: SectionProps) {
+export function Section({ title, description, isDisabled, onAdd, footer, children }: SectionProps) {
   const { t } = useI18n();
   return (
-    <section>
-      <div className="mb-3 flex items-end justify-between gap-4">
+    <section className="ui-panel">
+      <div className="ui-panel-head">
         <div>
-          <h2 className="text-lg font-medium">{title}</h2>
-          <p className="text-muted max-w-prose text-sm">{description}</p>
+          <h2 className="text-[13px] font-semibold">{title}</h2>
+          <p className="text-muted max-w-prose text-[11.5px]">{description}</p>
         </div>
         <Button className="shrink-0" disabled={isDisabled} onClick={onAdd} type="button">
           <Plus className="size-4" />
@@ -30,6 +31,7 @@ export function Section({ title, description, isDisabled, onAdd, children }: Sec
         </Button>
       </div>
       <List>{children}</List>
+      {footer}
     </section>
   );
 }

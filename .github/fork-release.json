@@ -7,5 +7,6 @@
     "version": "0.8.2",
     "commit": "05e3ee33f6d3b347013654c69186791347be8bd9"
   },
-  "publicationReady": false
+  "publicationReady": false,
+  "interfaceLocale": "zh-CN"
 }

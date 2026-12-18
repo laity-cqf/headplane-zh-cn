@@ -10,7 +10,7 @@
 
 本仓库 `laity-cqf/headplane-zh-cn` 是基于上游 [tale/headplane](https://github.com/tale/headplane) 的社区中英双语维护分支，**不是 Headplane、Headscale 或 Tailscale 的官方中文版**。保留上游 [MIT 许可证](./LICENSE)原文及原作者版权声明。
 
-`main` 已包含中英文界面及文档源码；社区维护版 `v0.8.4-zh` 基于上游 0.8.2，增加 Headscale 0.29 节点能力、应用授权、策略测试、SSH 重新认证、认证审批及生命周期／主备探测／客户端设置的可视化操作，保留 JSON/HuJSON 的 ACL、Grants 兼容及子网网关列表；发行完成后使用正式镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`（amd64/arm64），Grants 需要 Headscale 0.29 或更高版本，双语文档保留在仓库及 Release 快照中，不部署托管文档站。`stable` 已完成语言基础、登录、公共界面、设备、用户、角色、账号关联和成员下载页，以及访问控制的五类可视化编辑器、文件编辑、差异预览及诊断，并配有对应双语指南；现已补齐 DNS、设置（预授权密钥、认证限制和 Agent）、浏览器 SSH，以及完整 VitePress 双语文档、导航、搜索和历史更新日志。语言切换保留表单草稿与 SSH 会话；翻译及容器验收已通过，stable 的实际发行结果以 GitHub Releases 为准。部署前核实[维护指南](./session/MAINTENANCE.zh-CN.md)中的实际发布状态。
+`main` 的登录页和管理界面使用简体中文，保留中英文文档源码；社区维护版 `v0.8.4-zh` 基于上游 0.8.2，增加 Headscale 0.29 节点能力、应用授权、策略测试、SSH 重新认证、认证审批及生命周期／主备探测／客户端设置的可视化操作，保留 JSON/HuJSON 的 ACL、Grants 兼容及子网网关列表；发行完成后使用正式镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`（amd64/arm64），Grants 需要 Headscale 0.29 或更高版本，双语文档保留在仓库及 Release 快照中，不部署托管文档站。`stable` 已完成语言基础、登录、公共界面、设备、用户、角色、账号关联和成员下载页，以及访问控制的五类可视化编辑器、文件编辑、差异预览及诊断，并配有对应双语指南；现已补齐 DNS、设置（预授权密钥、认证限制和 Agent）、浏览器 SSH，以及完整 VitePress 双语文档、导航、搜索和历史更新日志。语言切换保留表单草稿与 SSH 会话；翻译及容器验收已通过，stable 的实际发行结果以 GitHub Releases 为准。部署前核实[维护指南](./session/MAINTENANCE.zh-CN.md)中的实际发布状态。
 
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-dark.png">
@@ -37,7 +37,7 @@ pnpm install --frozen-lockfile
 pnpm docs:dev
 ```
 
-本地工具版本以 `package.json` 的 `engines` 为准。文档页顶部的 **中文** / **EN** 切换页面语言；应用顶部的 **简体中文** / **English** 切换管理界面语言。两者分别由 URL 和浏览器 Cookie 管理。
+本地工具版本以 `package.json` 的 `engines` 为准。文档页顶部的 **中文** / **EN** 切换文档语言。开发版管理界面固定使用简体中文。
 
 ## 版本
 

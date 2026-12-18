@@ -33,31 +33,6 @@
     },
     {
       "file": "app/layout/header.tsx",
-      "text": "\"nav.dns\"",
-      "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.machines\"",
-      "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.policy\"",
-      "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.settings\"",
-      "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
-      "text": "\"nav.users\"",
-      "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
-    },
-    {
-      "file": "app/layout/header.tsx",
       "text": "\"theme.dark\"",
       "reason": "翻译资源键；导航或主题选项在渲染时通过 t(label) 翻译。"
     },
@@ -257,16 +232,6 @@
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
     },
     {
-      "file": "app/routes/home.tsx",
-      "text": "`tailscale up --login-server=${server}`",
-      "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
-    },
-    {
-      "file": "app/routes/home.tsx",
-      "text": "curl -fsSL https://tailscale.com/install.sh | sh",
-      "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
-    },
-    {
       "file": "app/routes/machines/components/machine-filters.tsx",
       "text": "\"expiry.expired\"",
       "reason": "翻译资源键；渲染筛选项时通过 t(option.label) 翻译。"
@@ -302,12 +267,12 @@
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
     },
     {
-      "file": "app/routes/machines/dialogs/new.tsx",
-      "text": "`tailscale up --login-server=${data.server}`",
+      "file": "app/routes/settings/auth-keys/dialogs/register-device.tsx",
+      "text": "`tailscale up --login-server=${server}`",
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
     },
     {
-      "file": "app/routes/machines/dialogs/new.tsx",
+      "file": "app/routes/settings/auth-keys/dialogs/register-device.tsx",
       "text": "placeholder=\"hskey-authreq-XXXXXXXXXXXXXXXXXXXXXXXX\"",
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
     },
@@ -495,6 +460,31 @@
       "file": "docs/app/routes/home.tsx",
       "text": "Headplane",
       "reason": "产品、服务或分支名称，保留原文。"
+    },
+    {
+      "file": "app/routes/settings/auth-keys/overview.tsx",
+      "text": "tailscale up --login-server=",
+      "reason": "Tailscale 客户端命令和参数须保留原文，便于直接复制。"
+    },
+    {
+      "file": "app/components/member-guide.tsx",
+      "text": "Linux",
+      "reason": "原页面移入共享组件的产品/平台名称或可执行安装、登录命令，保留技术原文。"
+    },
+    {
+      "file": "app/components/member-guide.tsx",
+      "text": "curl -fsSL https://tailscale.com/install.sh | sh",
+      "reason": "原页面移入共享组件的产品/平台名称或可执行安装、登录命令，保留技术原文。"
+    },
+    {
+      "file": "app/components/member-guide.tsx",
+      "text": "`tailscale up --login-server=${server}`",
+      "reason": "原页面移入共享组件的产品/平台名称或可执行安装、登录命令，保留技术原文。"
+    },
+    {
+      "file": "app/components/member-guide.tsx",
+      "text": "headplane",
+      "reason": "原页面移入共享组件的产品/平台名称或可执行安装、登录命令，保留技术原文。"
     }
   ]
 }

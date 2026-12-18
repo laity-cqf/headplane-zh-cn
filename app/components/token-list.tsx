@@ -1,9 +1,5 @@
-import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
-import Button from "~/components/button";
-import Input from "~/components/input";
-import { RemoveButton, Row, RowList } from "~/components/section";
 import { useI18n } from "~/i18n/provider";
 
 interface TokenListProps {
@@ -35,6 +31,7 @@ export default function TokenList({
   normalize,
 }: TokenListProps) {
   const { t } = useI18n();
+  const inputId = useId();
   const [draft, setDraft] = useState("");
 
   const prepare = useMemo(
@@ -66,71 +63,65 @@ export default function TokenList({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div>
-        <p className="text-fg text-sm font-medium">{label}</p>
-        {description ? <p className="text-muted text-xs">{description}</p> : null}
-      </div>
-      {values.length === 0 ? (
-        <p className="text-muted py-2.5 text-sm">{emptyText}</p>
-      ) : (
-        <RowList>
-          {values.map((value) => (
-            <Row
-              action={
-                <RemoveButton
-                  aria-label={t("common.removeNamed", { name: value })}
-                  disabled={isDisabled}
-                  onClick={() => onChange(values.filter((entry) => entry !== value))}
-                  type="button"
-                />
-              }
-              key={value}
+    <div className="ui-token-field">
+      <label htmlFor={inputId} className="text-[12.5px] font-semibold">
+        {label}
+      </label>
+      {description && <p className="text-muted text-[11.5px] leading-relaxed">{description}</p>}
+      <div className="ui-token-box">
+        {values.map((value) => (
+          <span className="ui-token" key={value}>
+            {value}
+            <button
+              type="button"
+              aria-label={t("common.removeNamed", { name: value })}
+              disabled={isDisabled}
+              onClick={() => onChange(values.filter((entry) => entry !== value))}
             >
-              <span className="font-mono text-xs break-all">{value}</span>
-            </Row>
-          ))}
-        </RowList>
-      )}
-      <div className="flex items-center gap-2">
-        <Input
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          id={inputId}
           aria-label={t("common.addTo", { name: label })}
-          className="w-full"
           disabled={isDisabled}
-          invalid={draft.length > 0 && draftIsInvalid}
-          label={label}
-          labelHidden
-          onChange={setDraft}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
               if (!draftIsInvalid) add(draft);
             }
           }}
-          placeholder={placeholder}
-          value={draft}
         />
-        <Button disabled={isDisabled || draftIsInvalid} onClick={() => add(draft)} type="button">
-          <Plus className="size-4" />
-          {t("common.add")}
-        </Button>
+        <button
+          className="ui-token-add"
+          type="button"
+          aria-label={t("common.addTo", { name: label })}
+          disabled={isDisabled || draftIsInvalid}
+          onClick={() => add(draft)}
+        >
+          ＋
+        </button>
       </div>
-      {available.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+      {values.length === 0 && <span className="sr-only">{emptyText}</span>}
+      {available.length > 0 && (
+        <div className="ui-suggestions">
           {available.map((suggestion) => (
-            <Button
-              className="font-mono text-xs"
-              disabled={isDisabled}
-              key={suggestion}
-              onClick={() => add(suggestion)}
-              size="sm"
+            <button
+              className="focus-ring"
               type="button"
+              key={suggestion}
+              disabled={isDisabled}
+              onClick={() => add(suggestion)}
             >
               {suggestion}
-            </Button>
+            </button>
           ))}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

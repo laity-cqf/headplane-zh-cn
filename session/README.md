@@ -6,13 +6,16 @@ Start here and read the newest history entries. Read the relevant manual section
 
 ## 当前状态
 
+- 2026-12-18 社区前端整体重构已按 `ui-mockups/` 原型发布为 v0.8.9-zh。发行源码 `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`，上游 Headplane 0.8.3；上游前端不再作为社区运行 UI，后续只移植服务端/API、配置、安全、兼容性及功能更新。最终 SHA 的 Build、Translations、Docs 和 Release 全部成功；amd64、arm64 匿名拉取及真实 Headscale 运行验收通过。Release 已锁定，镜像摘要为 `sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。未部署生产，详情见 HISTORY.md 顶部。
+
 - 仓库：<https://github.com/laity-cqf/headplane-zh-cn>，非官方中英双语 fork；上游为 `tale/headplane`，保留许可证及来源声明。
-- 最新已核对正式版：[`v0.8.4-zh`](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.4-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`，支持 amd64／arm64。
-- 发行源码：`28b94da361b005b1d8bca7d42ac0f3c1f4192a07`；真实上游 Headplane 基础为 `0.8.2`。社区镜像号、上游 Headplane 号和 Headscale 服务端号是三件不同的事。
+- 最新已核对正式版：[v0.8.9-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.9-zh)，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`，支持 amd64、arm64，Release 已锁定。
+- 发行源码：`ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`，上游 Headplane 0.8.3。镜像摘要 `sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。
 - `main` 跟随开发，禁止发布；`stable` 交付正式版。`.cache/release-0.8` 是本机稳定分支的 worktree 目录，不是版本分支。
 - `0.8.4` 已包含 ACL／Grants、子网网关列表及 Headscale 0.29 的节点能力、应用授权、策略测试／校验、SSH check、认证审批和服务器设置。
 - 本次分支文档整理没有新建镜像，也不修改已锁定的发行附件；生产是否部署需另行核实。
-- 核对日期：2026-11-22。开始工作时重新检查分支、状态及最新发行，不能一直沿用这个快照。
+- 核对日期：2026-12-19。开始工作时重新检查分支、状态及最新发行。
+- 2026-12-19：main 分支上的社区前端实现及配套项目文档已提交推送；测试源文件和本机预览材料按要求留在本机。详见 [HISTORY.md](./HISTORY.md) 顶部。
 
 ## 文件怎么用
 

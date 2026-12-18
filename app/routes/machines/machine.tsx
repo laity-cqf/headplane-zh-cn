@@ -132,7 +132,7 @@ export default function Page({
   );
 
   return (
-    <div className="max-w-5xl">
+    <div className="machine-detail">
       <nav aria-label={t("machines.breadcrumb")} className="text-muted mb-3 text-sm">
         <Link className="hover:text-fg" to="/machines">
           {t("nav.machines")}
@@ -174,159 +174,170 @@ export default function Page({
         }
       />
       <Routes isOpen={showRouting} node={node} setIsOpen={setShowRouting} />
-      <Section
-        action={<Button onClick={() => setShowRouting(true)}>{t("machines.editRoutes")}</Button>}
-        description={
-          <>
-            {t("machines.routingDescription")}{" "}
-            <Link external styled to="https://tailscale.com/kb/1019/subnets">
-              {t("common.docs")}
-            </Link>
-          </>
-        }
-        title={t("machines.routing")}
-      >
-        <SettingList>
-          <Attribute
-            isMono={subnetApprovedRoutes.length > 0}
-            name={t("machines.subnetRoutes")}
-            tooltip={t("machines.subnetHint")}
-            value={
-              subnetApprovedRoutes.length > 0 ? subnetApprovedRoutes.join("\n") : t("common.none")
-            }
-          />
-          {subnetWaitingRoutes.length > 0 ? (
-            <Attribute
-              isMono
-              name={t("machines.waiting")}
-              tooltip={t("machines.waitingHint")}
-              value={subnetWaitingRoutes.join("\n")}
-            />
-          ) : undefined}
-          <Attribute
-            name={t("machines.exitNode")}
-            tooltip={t("machines.exitHint")}
-            value={exitStatus}
-          />
-        </SettingList>
-      </Section>
-      <Section description={t("machines.machineDescription")} title={t("machines.machine")}>
-        <SettingList>
-          <Attribute
-            name={t("machines.owner")}
-            value={node.user ? getUserDisplayName(node.user) : t("machines.tagOwned")}
-          />
-          <Attribute name={t("machines.machineName")} value={node.givenName} />
-          <Attribute
-            name={t("machines.hostname")}
-            tooltip={t("machines.hostnameHint")}
-            value={node.name}
-          />
-          {stats ? (
+      <div className="ui-detail-grid">
+        <Section
+          action={<Button onClick={() => setShowRouting(true)}>{t("machines.editRoutes")}</Button>}
+          description={
             <>
-              <Attribute name={t("machines.os")} value={getOSInfo(stats, locale)} />
+              {t("machines.routingDescription")}{" "}
+              <Link external styled to="https://tailscale.com/kb/1019/subnets">
+                {t("common.docs")}
+              </Link>
+            </>
+          }
+          title={t("machines.routing")}
+        >
+          <SettingList>
+            <Attribute
+              isMono={subnetApprovedRoutes.length > 0}
+              name={t("machines.subnetRoutes")}
+              tooltip={t("machines.subnetHint")}
+              value={
+                subnetApprovedRoutes.length > 0 ? subnetApprovedRoutes.join("\n") : t("common.none")
+              }
+            />
+            {subnetWaitingRoutes.length > 0 ? (
               <Attribute
                 isMono
-                name={t("machines.tailscaleVersion")}
-                value={getTSVersion(stats, locale)}
+                name={t("machines.waiting")}
+                tooltip={t("machines.waitingHint")}
+                value={subnetWaitingRoutes.join("\n")}
               />
-            </>
-          ) : undefined}
-          <Attribute
-            name={t("machines.created")}
-            value={formatDateTime(new Date(node.createdAt), locale)}
-          />
-          <Attribute
-            name={t("machines.lastSeen")}
-            value={
-              node.online ? t("common.connected") : formatDateTime(new Date(node.lastSeen), locale)
-            }
-          />
-          <Attribute
-            name={t("machines.keyExpiry")}
-            value={
-              !isNoExpiry(node.expiry)
-                ? formatDateTime(new Date(node.expiry!), locale)
-                : t("common.never")
-            }
-          />
-          <Attribute isMono name="ID" tooltip={t("machines.idHint")} value={node.id} />
-          <Attribute
-            isCopyable
-            isMono
-            name={t("machines.nodeKey")}
-            tooltip={t("machines.nodeKeyHint")}
-            value={node.nodeKey}
-          />
-        </SettingList>
-      </Section>
-      <Section description={t("machines.addressesDescription")} title={t("machines.addresses")}>
-        <SettingList>
-          <Attribute
-            isCopyable
-            isMono
-            name="Tailscale IPv4"
-            tooltip={t("machines.ipv4Hint")}
-            value={getIpv4Address(node.ipAddresses)}
-          />
-          <Attribute
-            isCopyable
-            isMono
-            name="Tailscale IPv6"
-            tooltip={t("machines.ipv6Hint")}
-            value={getIpv6Address(node.ipAddresses)}
-          />
-          <Attribute
-            isCopyable
-            isMono
-            name={t("machines.shortDomain")}
-            tooltip={t("machines.shortDomainHint")}
-            value={node.givenName}
-          />
-          {magic ? (
+            ) : undefined}
+            <Attribute
+              name={t("machines.exitNode")}
+              tooltip={t("machines.exitHint")}
+              value={exitStatus}
+            />
+          </SettingList>
+        </Section>
+        {stats ? (
+          <Section
+            description={t("machines.connectivityDescription")}
+            title={t("machines.connectivity")}
+          >
+            <SettingList>
+              {stats.Endpoints ? (
+                <Attribute
+                  isMono
+                  name={t("machines.endpoints")}
+                  value={stats.Endpoints.join("\n")}
+                />
+              ) : undefined}
+              <Attribute
+                name={t("machines.varies")}
+                tooltip={t("machines.natHint")}
+                value={t(stats.NetInfo?.MappingVariesByDestIP ? "common.yes" : "common.no")}
+              />
+              <Attribute
+                name={t("machines.hairpinning")}
+                tooltip={t("machines.hairpinningHint")}
+                value={t(stats.NetInfo?.HairPinning ? "common.yes" : "common.no")}
+              />
+              <Attribute
+                name="IPv6"
+                value={t(stats.NetInfo?.WorkingIPv6 ? "common.yes" : "common.no")}
+              />
+              <Attribute
+                name="UDP"
+                value={t(stats.NetInfo?.WorkingUDP ? "common.yes" : "common.no")}
+              />
+              <Attribute name="UPnP" value={t(stats.NetInfo?.UPnP ? "common.yes" : "common.no")} />
+              <Attribute name="PCP" value={t(stats.NetInfo?.PCP ? "common.yes" : "common.no")} />
+              <Attribute
+                name="NAT-PMP"
+                value={t(stats.NetInfo?.PMP ? "common.yes" : "common.no")}
+              />
+            </SettingList>
+          </Section>
+        ) : undefined}
+        <Section description={t("machines.machineDescription")} title={t("machines.machine")}>
+          <SettingList>
+            <Attribute
+              name={t("machines.owner")}
+              value={node.user ? getUserDisplayName(node.user) : t("machines.tagOwned")}
+            />
+            <Attribute name={t("machines.machineName")} value={node.givenName} />
+            <Attribute
+              name={t("machines.hostname")}
+              tooltip={t("machines.hostnameHint")}
+              value={node.name}
+            />
+            {stats ? (
+              <>
+                <Attribute name={t("machines.os")} value={getOSInfo(stats, locale)} />
+                <Attribute
+                  isMono
+                  name={t("machines.tailscaleVersion")}
+                  value={getTSVersion(stats, locale)}
+                />
+              </>
+            ) : undefined}
+            <Attribute
+              name={t("machines.created")}
+              value={formatDateTime(new Date(node.createdAt), locale)}
+            />
+            <Attribute
+              name={t("machines.lastSeen")}
+              value={
+                node.online
+                  ? t("common.connected")
+                  : formatDateTime(new Date(node.lastSeen), locale)
+              }
+            />
+            <Attribute
+              name={t("machines.keyExpiry")}
+              value={
+                !isNoExpiry(node.expiry)
+                  ? formatDateTime(new Date(node.expiry!), locale)
+                  : t("common.never")
+              }
+            />
+            <Attribute isMono name="ID" tooltip={t("machines.idHint")} value={node.id} />
             <Attribute
               isCopyable
               isMono
-              name={t("machines.fullDomain")}
-              tooltip={t("machines.fullDomainHint")}
-              value={`${node.givenName}.${magic}`}
+              name={t("machines.nodeKey")}
+              tooltip={t("machines.nodeKeyHint")}
+              value={node.nodeKey}
             />
-          ) : undefined}
-        </SettingList>
-      </Section>
-      {stats ? (
-        <Section
-          description={t("machines.connectivityDescription")}
-          title={t("machines.connectivity")}
-        >
-          <SettingList>
-            {stats.Endpoints ? (
-              <Attribute isMono name={t("machines.endpoints")} value={stats.Endpoints.join("\n")} />
-            ) : undefined}
-            <Attribute
-              name={t("machines.varies")}
-              tooltip={t("machines.natHint")}
-              value={t(stats.NetInfo?.MappingVariesByDestIP ? "common.yes" : "common.no")}
-            />
-            <Attribute
-              name={t("machines.hairpinning")}
-              tooltip={t("machines.hairpinningHint")}
-              value={t(stats.NetInfo?.HairPinning ? "common.yes" : "common.no")}
-            />
-            <Attribute
-              name="IPv6"
-              value={t(stats.NetInfo?.WorkingIPv6 ? "common.yes" : "common.no")}
-            />
-            <Attribute
-              name="UDP"
-              value={t(stats.NetInfo?.WorkingUDP ? "common.yes" : "common.no")}
-            />
-            <Attribute name="UPnP" value={t(stats.NetInfo?.UPnP ? "common.yes" : "common.no")} />
-            <Attribute name="PCP" value={t(stats.NetInfo?.PCP ? "common.yes" : "common.no")} />
-            <Attribute name="NAT-PMP" value={t(stats.NetInfo?.PMP ? "common.yes" : "common.no")} />
           </SettingList>
         </Section>
-      ) : undefined}
+        <Section description={t("machines.addressesDescription")} title={t("machines.addresses")}>
+          <SettingList>
+            <Attribute
+              isCopyable
+              isMono
+              name="Tailscale IPv4"
+              tooltip={t("machines.ipv4Hint")}
+              value={getIpv4Address(node.ipAddresses)}
+            />
+            <Attribute
+              isCopyable
+              isMono
+              name="Tailscale IPv6"
+              tooltip={t("machines.ipv6Hint")}
+              value={getIpv6Address(node.ipAddresses)}
+            />
+            <Attribute
+              isCopyable
+              isMono
+              name={t("machines.shortDomain")}
+              tooltip={t("machines.shortDomainHint")}
+              value={node.givenName}
+            />
+            {magic ? (
+              <Attribute
+                isCopyable
+                isMono
+                name={t("machines.fullDomain")}
+                tooltip={t("machines.fullDomainHint")}
+                value={`${node.givenName}.${magic}`}
+              />
+            ) : undefined}
+          </SettingList>
+        </Section>
+      </div>
     </div>
   );
 }

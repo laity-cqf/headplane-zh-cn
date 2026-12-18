@@ -19,7 +19,7 @@ export default function Switch(props: SwitchProps) {
       aria-label={props.label}
       checked={props.checked}
       className={cn(
-        "flex h-[18px] w-[30px] shrink-0 rounded-full p-0.5",
+        "flex h-[19px] w-[34px] shrink-0 rounded-full p-0.5",
         "bg-line-strong data-[checked]:bg-accent",
         "focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         props.className,
@@ -31,8 +31,8 @@ export default function Switch(props: SwitchProps) {
     >
       <BaseSwitch.Thumb
         className={cn(
-          "size-3.5 rounded-full bg-white shadow-xs",
-          "transition-transform duration-100 data-[checked]:translate-x-3 data-[checked]:bg-accent-fg",
+          "size-[15px] rounded-full bg-white shadow-xs",
+          "transition-transform duration-100 data-[checked]:translate-x-[15px] data-[checked]:bg-accent-fg",
         )}
       />
     </BaseSwitch.Root>

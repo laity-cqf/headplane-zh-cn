@@ -12,6 +12,13 @@
 
 ## Changes
 
+- The community frontend is independently maintained from the upstream UI. Upstream releases continue to provide server/API and functional changes; required capabilities are ported into community pages while the rebuilt page structure, navigation, styling and Simplified Chinese interface remain project-owned.
+- Management pages now use the finalized prototype's tables, tabs, cards, device details, DNS and settings layouts, registration drawer, sign-in and account linking, member setup guide and SSH workspace. Settings opens the first permitted settings page while Auth keys retains its existing URL. Machine lists show status and available SSH actions, Browser SSH uses the signed-in shell, and device registration is on Auth keys. Mobile layouts and dark mode share the same visual components.
+
+- The dashboard and sign-in page on `main` now use Simplified Chinese. Machines shows 20 rows by default and can show all results.
+- Overview respects the configured base path and reports Headscale health and expiring pre-auth keys within the signed-in account’s scope.
+- Subnet routes only shows auto approvers to policy readers. Edits check for intervening changes and preserve other rules and comments.
+
 - Maintenance now starts from session/ with a task index and ongoing history. Duplicate guides and stale progress reports have been consolidated, and private deployment files are excluded from Git and Docker builds.
 
 - A bilingual maintenance and session handoff manual now records the released source, branch differences, upgrade and translation steps, build acceptance, publication gates and recovery procedures.
@@ -65,6 +72,8 @@
 - The Access Control file editor now formats HuJSON, preserves comments while formatting, and shows syntax errors before an invalid policy can be saved.
 
 ## Fixes
+
+- The overview now fills the space beside the sidebar and matches the prototype's card spacing, indigo logo and shortcuts. The health bar includes the connected Headscale version, primary buttons use indigo, and sign-in uses a centered card.
 
 - Community repository links, image examples, upstream notifications and release automation now use the renamed GitHub account `laity-cqf`. Verification still checks the original owner and checksums recorded in immutable historical releases.
 

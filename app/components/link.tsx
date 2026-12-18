@@ -32,7 +32,7 @@ export default function Link(props: LinkProps): JSX.Element {
         )}
       >
         {props.children}
-        {props.styled && <ExternalLink className="w-3.5" />}
+        {props.styled && <ExternalLink className="size-3 shrink-0" />}
       </a>
     );
   }

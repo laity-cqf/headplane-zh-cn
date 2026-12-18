@@ -9,8 +9,7 @@ import {
   useHref,
 } from "react-router";
 
-import { defaultLocale } from "~/i18n/locale";
-import { getLocale } from "~/i18n/locale.server";
+import { getLocale, withWebLocale } from "~/i18n/locale.server";
 import { translate } from "~/i18n/messages";
 import { LocaleProvider } from "~/i18n/provider";
 import { LiveDataProvider } from "~/utils/live-data";
@@ -23,11 +22,13 @@ import "@fontsource-variable/inter/opsz.css";
 import "./tailwind.css";
 import { getColorScheme } from "./utils/color-scheme";
 
+export const middleware: Route.MiddlewareFunction[] = [(_, next) => withWebLocale(next)];
+
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
   { title: "Headplane" },
   {
     name: "description",
-    content: translate(loaderData?.locale ?? defaultLocale, "app.description"),
+    content: translate(loaderData?.locale ?? "zh-CN", "app.description"),
   },
 ];
 
@@ -45,10 +46,10 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
   // that control its state are usually open in portal containers which
   // are not a part of the normal React tree.
   return (
-    <LocaleProvider locale={loaderData?.locale ?? defaultLocale}>
+    <LocaleProvider locale={loaderData?.locale ?? "zh-CN"}>
       <LiveDataProvider>
         <html
-          lang={loaderData?.locale ?? defaultLocale}
+          lang={loaderData?.locale ?? "zh-CN"}
           className={
             loaderData?.colorScheme === "dark"
               ? "dark"

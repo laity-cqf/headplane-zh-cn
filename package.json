@@ -11,7 +11,7 @@
     "dev:docker": "docker compose up",
     "dev": "pnpm run --stream /^dev:/",
     "start": "node build/server/index.js",
-    "pretypecheck": "cn build -q --content 'app/**/*.{ts,tsx}' --css app/tailwind.css -o app/utils/cn-tables.ts",
+    "pretypecheck": "cn build -q --content \"app/**/*.{ts,tsx}\" --css app/tailwind.css -o app/utils/cn-tables.ts",
     "typecheck": "react-router typegen && tsc",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration:*",

@@ -133,10 +133,7 @@ export default function MachineMenu({
           </Button>
         ) : (
           <Button
-            className={cn(
-              "opacity-0 pointer-events-none group-hover:opacity-100",
-              "group-hover:pointer-events-auto",
-            )}
+            className={cn("border-line-strong bg-surface hover:bg-hover")}
             size="sm"
 
             onClick={() => {

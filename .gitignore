@@ -16,3 +16,5 @@ node_modules
 /app/utils/cn-tables.ts
 /vendor
 /ydzw
+/.workbuddy/
+/ui-mockups/

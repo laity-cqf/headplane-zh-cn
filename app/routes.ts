@@ -21,23 +21,25 @@ export default [
 
   // Accounts without dashboard access land here, outside the app layout
   index("routes/home.tsx"),
-  route("/ssh/:id", "routes/ssh/page.tsx"),
 
   // All the main logged-in routes
   layout("layout/app.tsx", [
+    route("/ssh/:id", "routes/ssh/page.tsx"),
     ...prefix("/machines", [
       index("routes/machines/overview.tsx"),
       route("/:id", "routes/machines/machine.tsx"),
     ]),
 
+    route("/overview", "routes/overview.tsx"),
     route("/users", "routes/users/overview.tsx"),
     route("/acls", "routes/acls/overview.tsx"),
+    route("/subnet-routes", "routes/subnet-routes.tsx"),
     route("/dns", "routes/dns/overview.tsx"),
 
     ...prefix("/settings", [
       index("routes/settings/overview.tsx"),
+      route("/auth-keys", "routes/settings/auth-keys/overview.tsx"),
       layout("routes/settings/layout.tsx", [
-        route("/auth-keys", "routes/settings/auth-keys/overview.tsx"),
         route("/headscale", "routes/settings/control.tsx"),
         route("/auth-requests", "routes/settings/auth-requests.tsx"),
         route("/restrictions", "routes/settings/restrictions/overview.tsx"),

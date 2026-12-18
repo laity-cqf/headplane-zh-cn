@@ -89,10 +89,11 @@ function filesForReview(paths) {
 
 function pullRequestBody(upstream, branch, sha, paths, source = branch) {
   return [
-    "同步上游功能后，需要检查本 PR 中的新增和变更文案，并补齐中文界面与中文文档。",
+    "上游的后端、API、配置、依赖和测试仍需跟进；社区前端基于 ui-mockups 独立维护。同步 UI 变更时，只移植功能行为到社区页面，保留社区结构、外壳、样式及简体中文界面。同步后检查新增/变更文案并补齐双语文档。",
     `上游：${upstream}，来源：\`${source}\`，目标：\`${branch}\`，提交：${sha}。`,
     `https://github.com/${upstream}/commit/${sha}`,
-    "- [ ] 保留现有中英文切换和 fork 发布配置，解决合并冲突。\n" +
+    "- [ ] 保留社区页面、导航、样式和简体中文界面；不得用上游 UI 覆盖。上游前端新增能力需核对服务端/API/权限后，移植行为并接入社区页面。\n" +
+      "- [ ] 保留 fork 发布配置和上游历史，正常合并并仔细解决冲突。\n" +
       "- [ ] 翻译新增英文，并复核已修改英文对应的中文。\n" +
       "- [ ] 同步中文文档、配置说明及需要更新的截图。\n" +
       "- [ ] 运行 `pnpm i18n:check`；逐项核对差异后，用 `pnpm i18n:review --message KEY` 或 `--file ENGLISH_PATH` 记录复核，再运行检查。\n" +
@@ -108,7 +109,7 @@ function pullRequestBody(upstream, branch, sha, paths, source = branch) {
 function issueBody(upstream, pending) {
   return [
     ISSUE_MARKER,
-    `上游 \`${upstream}\` 有待处理的更新。合并功能后仍需完成中文界面和文档复核。`,
+    `上游 \`${upstream}\` 有待处理的更新。社区前端独立维护；检查上游功能变化并按需移植到社区页面，保留现有页面、样式和简体中文。`,
     ...pending.map(
       (item) => `- [ ] \`${item.branch}\` @ \`${item.sha.slice(0, 12)}\`：${item.message}`,
     ),

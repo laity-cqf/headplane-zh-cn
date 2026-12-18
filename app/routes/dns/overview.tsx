@@ -68,7 +68,7 @@ export default function Page() {
         }
         title={t("dns.title")}
       />
-      <div className="max-w-5xl">
+      <div className="dns-page">
         {isDisabled && (
           <Callout className="mb-6">
             {data.writable ? t("dns.noPermission") : t("dns.readOnly")}

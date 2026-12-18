@@ -10,4 +10,5 @@
 .env
 Dockerfile
 /ydzw
+/.workbuddy/
 /session

@@ -4,19 +4,20 @@ import { Form } from "react-router";
 import Button from "~/components/button";
 import Input from "~/components/input";
 import Link from "~/components/link";
+import SSHFrame from "~/components/ssh-frame";
 import { Message, useI18n } from "~/i18n/provider";
-import Shell from "~/routes/auth/login/shell";
 
 import { SSH_DOCS_URL } from "./errors";
 
 interface UserPromptProps {
   hostname: string;
+  machineId: string;
 }
 
-export default function UserPrompt({ hostname }: UserPromptProps) {
+export default function UserPrompt({ hostname, machineId }: UserPromptProps) {
   const { t } = useI18n();
   return (
-    <Shell description={t("ssh.prompt.description")} title={t("ssh.prompt.title", { hostname })}>
+    <SSHFrame hostname={hostname} machineId={machineId} prompt>
       <ValidatedForm
         className="flex flex-col gap-3"
         render={<Form method="GET" />}
@@ -59,6 +60,6 @@ export default function UserPrompt({ hostname }: UserPromptProps) {
           }}
         />
       </p>
-    </Shell>
+    </SSHFrame>
   );
 }

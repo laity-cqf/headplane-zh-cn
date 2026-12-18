@@ -10,6 +10,7 @@ export interface DialogProps {
   onOpenChangeComplete?: (open: boolean) => void;
   trigger?: React.ReactElement;
   className?: string;
+  placement?: "center" | "drawer";
   children: React.ReactNode;
 }
 
@@ -19,7 +20,7 @@ const backdropClass = cn(
 );
 
 const popupClass = cn(
-  "flex max-h-[90dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-lg p-5",
+  "ui-modal flex w-full max-w-[680px] flex-col gap-4 overflow-y-auto",
   "bg-raised border-overlay shadow-overlay outline-hidden",
   "transition-[opacity,scale] duration-150",
   "data-ending-style:scale-[0.98] data-ending-style:opacity-0",
@@ -32,6 +33,7 @@ export function Dialog({
   onOpenChangeComplete,
   trigger,
   className,
+  placement,
   children,
 }: DialogProps) {
   return (
@@ -44,7 +46,15 @@ export function Dialog({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={backdropClass} />
         <BaseDialog.Viewport className="fixed inset-0 z-40 grid place-items-center p-4">
-          <BaseDialog.Popup className={cn(popupClass, className)}>{children}</BaseDialog.Popup>
+          <BaseDialog.Popup
+            className={cn(
+              popupClass,
+              placement === "drawer" && "ui-drawer w-[min(540px,100vw)] max-w-none max-h-dvh",
+              className,
+            )}
+          >
+            {children}
+          </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
     </BaseDialog.Root>

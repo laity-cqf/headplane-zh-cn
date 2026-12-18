@@ -17,22 +17,15 @@ interface Props {
 // also fits beside the settings nav.
 export default function Section({ title, description, action, children }: Props) {
   return (
-    <section
-      className={cn(
-        "@container border-line -mx-2 border-t px-2 py-8",
-        "first-of-type:border-t-0 first-of-type:pt-0",
-      )}
-    >
-      <div className="grid gap-x-12 gap-y-4 @2xl:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col items-start gap-3">
-          <div>
-            <h2 className="font-semibold">{title}</h2>
-            {description && <p className="text-muted mt-1 text-sm">{description}</p>}
-          </div>
-          {action}
+    <section className="ui-panel ui-section">
+      <header className="ui-panel-head">
+        <div>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
         </div>
-        <div className="min-w-0">{children}</div>
-      </div>
+        {action}
+      </header>
+      <div className="ui-section-content">{children}</div>
     </section>
   );
 }
@@ -53,8 +46,8 @@ export function RemoveButton({ className, children, ...props }: ButtonProps) {
 }
 
 // Lists bleed into the gutter like Section so their edges line up.
-const listClass = "divide-line -mx-2 divide-y text-sm";
-const rowClass = "flex min-h-11 items-center gap-4 px-2 py-1.5";
+const listClass = "ui-list";
+const rowClass = "ui-row";
 
 interface RowProps {
   action?: React.ReactNode;
@@ -90,19 +83,19 @@ export function SettingList({ children }: { children: React.ReactNode }) {
 
 export function SettingRow({ label, tooltip, action, isMultiline, children }: SettingRowProps) {
   return (
-    <div className={cn("group/setting", rowClass, isMultiline && "items-start py-2.5")}>
-      <dt className="text-muted flex w-32 shrink-0 items-center gap-1 sm:w-40">
-        {label}
-        {tooltip && (
-          <Tooltip content={tooltip}>
-            <Info className="size-3.5 opacity-40 transition-opacity hover:opacity-100" />
-          </Tooltip>
-        )}
-      </dt>
-      <dd className="flex min-w-0 flex-1 items-center justify-between gap-4">
-        <span className="min-w-0 flex-1 sm:truncate">{children}</span>
-        {action}
-      </dd>
+    <div className={cn("ui-row group/setting", isMultiline && "items-start")}>
+      <div className="ui-setting-main">
+        <dt>
+          {label}
+          {tooltip && (
+            <Tooltip content={tooltip}>
+              <Info className="size-3.5 opacity-40" />
+            </Tooltip>
+          )}
+        </dt>
+        <dd>{children}</dd>
+      </div>
+      {action}
     </div>
   );
 }

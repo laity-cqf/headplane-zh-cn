@@ -7,7 +7,7 @@ function Card(props: React.HTMLProps<HTMLDivElement>) {
     <div
       {...props}
       className={cn(
-        "w-full max-w-md rounded-lg p-5",
+        "ui-panel w-full p-[17px]",
         "bg-surface",
         "border border-line",
         props.className,

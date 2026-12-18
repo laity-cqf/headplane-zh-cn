@@ -7,10 +7,10 @@ import Button from "~/components/button";
 import Callout from "~/components/callout";
 import Code from "~/components/code";
 import Link from "~/components/link";
+import SSHFrame from "~/components/ssh-frame";
 import { getLocale } from "~/i18n/locale.server";
 import { Message, useI18n } from "~/i18n/provider";
 import { sshStatus, type SSHConnectionStatus } from "~/i18n/ssh";
-import Shell from "~/routes/auth/login/shell";
 import {
   agentsContext,
   appConfigContext,
@@ -58,12 +58,20 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   }
 
   if (!node.online) {
-    return { hostname, username, offline: true, node: undefined, compatibilityWarning };
+    return {
+      hostname,
+      machineId: node.id,
+      username,
+      offline: true,
+      node: undefined,
+      compatibilityWarning,
+    };
   }
 
   if (!username) {
     return {
       hostname,
+      machineId: node.id,
       username: undefined,
       offline: false,
       node: undefined,
@@ -92,6 +100,7 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   const controlURL = config.headscale.public_url ?? config.headscale.url;
   return {
     hostname,
+    machineId: node.id,
     username,
     offline: false,
     node: {
@@ -125,7 +134,7 @@ function generateHostname(username: string) {
 
 export default function Page({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
-  const { hostname, username, offline, node, compatibilityWarning } = loaderData;
+  const { hostname, machineId, username, offline, node, compatibilityWarning } = loaderData;
   const wasmUrl = useHref("/hp_ssh.wasm");
   preload(wasmUrl, { as: "fetch", type: "application/wasm", crossOrigin: "anonymous" });
 
@@ -133,14 +142,16 @@ export default function Page({ loaderData }: Route.ComponentProps) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <Shell
-          description={t("ssh.offline.description")}
-          title={t("ssh.offline.title", { hostname })}
-        >
-          <Button onClick={() => window.location.reload()} variant="primary">
-            {t("ssh.retry")}
-          </Button>
-        </Shell>
+        <SSHFrame hostname={hostname} machineId={machineId} prompt>
+          <div className="flex flex-col gap-3">
+            <Callout title={t("ssh.offline.title", { hostname })} variant="error">
+              {t("ssh.offline.description")}
+            </Callout>
+            <Button onClick={() => window.location.reload()} variant="primary">
+              {t("ssh.retry")}
+            </Button>
+          </div>
+        </SSHFrame>
       </>
     );
   }
@@ -149,7 +160,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <UserPrompt hostname={hostname} />
+        <UserPrompt hostname={hostname} machineId={machineId} />
       </>
     );
   }
@@ -157,7 +168,13 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-      <SSHConsole hostname={hostname} username={username} node={node} wasmUrl={wasmUrl} />
+      <SSHConsole
+        hostname={hostname}
+        machineId={machineId}
+        username={username}
+        node={node}
+        wasmUrl={wasmUrl}
+      />
     </>
   );
 }
@@ -171,7 +188,7 @@ function BrowserSSHCompatibilityBanner({
   if (!warning) return null;
 
   return (
-    <div className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-2xl">
+    <div className="relative z-10 mx-auto mb-4 max-w-2xl">
       <Callout
         className="bg-raised"
         isDismissable
@@ -189,11 +206,13 @@ function BrowserSSHCompatibilityBanner({
 
 function SSHConsole({
   hostname,
+  machineId,
   username,
   node,
   wasmUrl,
 }: {
   hostname: string;
+  machineId: string;
   username: string;
   wasmUrl: string;
   node: { ipAddress: string; controlURL: string; preAuthKey: string; ephemeralHostname: string };
@@ -257,45 +276,53 @@ function SSHConsole({
   }
 
   return (
-    <div
-      aria-label={t("ssh.terminal", { username, hostname })}
-      role="region"
-      className="fixed inset-0 flex flex-col bg-black"
+    <SSHFrame
+      hostname={hostname}
+      machineId={machineId}
+      username={username}
+      address={node.ipAddress}
+      status={sshStatus(status, hostname, locale)}
     >
-      {authUrl && (
-        <Callout className="m-4" title={t("ssh.signIn.title")} variant="warning">
-          <Message
-            id="ssh.signIn.description"
-            values={{
-              hostname,
-              signIn: (
-                <Link external styled to={authUrl}>
-                  {t("ssh.signIn.link")}
-                </Link>
-              ),
-            }}
-          />
-        </Callout>
-      )}
-      {!isTerminalShown && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <Loader2 className="text-faint size-8 animate-spin" />
-            <p className="text-muted text-sm">{sshStatus(status, hostname, locale)}</p>
+      <div
+        aria-label={t("ssh.terminal", { username, hostname })}
+        role="region"
+        className="relative flex min-h-0 flex-1 flex-col bg-black"
+      >
+        {authUrl && (
+          <Callout className="m-4" title={t("ssh.signIn.title")} variant="warning">
+            <Message
+              id="ssh.signIn.description"
+              values={{
+                hostname,
+                signIn: (
+                  <Link external styled to={authUrl}>
+                    {t("ssh.signIn.link")}
+                  </Link>
+                ),
+              }}
+            />
+          </Callout>
+        )}
+        {!isTerminalShown && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="text-faint size-8 animate-spin" />
+              <p className="text-muted text-sm">{sshStatus(status, hostname, locale)}</p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {ipn && (
-        <Ghostty
-          ipn={ipn}
-          username={username}
-          ipAddress={node.ipAddress}
-          onConnected={showTerminal}
-          onOutput={onOutput}
-        />
-      )}
-    </div>
+        {ipn && (
+          <Ghostty
+            ipn={ipn}
+            username={username}
+            ipAddress={node.ipAddress}
+            onConnected={showTerminal}
+            onOutput={onOutput}
+          />
+        )}
+      </div>
+    </SSHFrame>
   );
 }
 

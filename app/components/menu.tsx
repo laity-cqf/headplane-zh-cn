@@ -53,7 +53,7 @@ export const MenuContent = ({
     <BaseMenu.Positioner align={align} className="z-50" side={side} sideOffset={sideOffset}>
       <BaseMenu.Popup
         className={cn(
-          "max-h-(--available-height) min-w-50 overflow-y-auto rounded-lg py-1 outline-hidden",
+          "max-h-(--available-height) min-w-[184px] overflow-y-auto rounded-[11px] p-[5px] outline-hidden",
           "bg-raised border-overlay shadow-overlay",
           className,
         )}
@@ -75,7 +75,7 @@ export const MenuItem = ({
 }): JSX.Element => (
   <BaseMenu.Item
     className={cn(
-      "py-2 px-3 mx-1 rounded-md",
+      "py-[7px] px-2.5 rounded-[7px] text-xs",
       "select-none cursor-pointer",
       "text-fg",
       "data-highlighted:bg-hover",

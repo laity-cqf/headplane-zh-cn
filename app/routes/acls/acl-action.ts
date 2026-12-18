@@ -12,6 +12,8 @@ import { parsePolicy } from "~/utils/acl-policy";
 import { invalid, ok } from "~/utils/form";
 import { hasPolicyExtensions } from "~/utils/policy-extensions";
 
+import { readPolicyForUpdate } from "./policy-write.server";
+
 // Headscale prefixes policy parse errors with one of these, for HuJSON syntax
 // and for the policy structure respectively.
 const parseErrorPrefixes = ["parsing HuJSON:", "parsing policy from bytes:"];
@@ -25,18 +27,19 @@ function createAclAction(locale: Locale) {
     async setup({ request, context }) {
       const principal = await context.get(authContext).require(request);
       const { api } = await context.get(requestApiContext)(request);
-      const { capabilities } = context.get(headscaleContext);
-      return { principal, api, capabilities };
+      const headscale = context.get(headscaleContext);
+      return { principal, api, headscale, capabilities: headscale.capabilities };
     },
     intents: {
       save: {
         fields: {
+          revision: v.optional(v.pipe(v.string(), v.minLength(1))),
           policy: v.pipe(
             v.string(t("acls.validation.policy")),
             v.check((value) => value.trim().length > 0, t("acls.error.empty")),
           ),
         },
-        async handler(input, { api, capabilities }) {
+        async handler(input, { api, capabilities, headscale }) {
           const parsed = parsePolicy(input.policy, locale);
           if (!parsed.ok) {
             return invalid({ form: t("acls.error.syntax", { error: parsed.error }) });
@@ -52,7 +55,11 @@ function createAclAction(locale: Locale) {
           }
 
           try {
-            await api.policy.set(input.policy);
+            await headscale.withPolicyWrite(async () => {
+              // Older clients can still submit the original save form.
+              if (input.revision) await readPolicyForUpdate(api, input.revision, locale);
+              await api.policy.set(input.policy);
+            });
           } catch (error) {
             if (!isDataWithApiError(error)) {
               throw error;

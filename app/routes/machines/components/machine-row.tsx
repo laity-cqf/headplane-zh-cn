@@ -1,6 +1,7 @@
 import { ArrowUp, Copy } from "lucide-react";
 import { useMemo } from "react";
 
+import Chip from "~/components/chip";
 import Link from "~/components/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "~/components/menu";
 import StatusCircle from "~/components/status-circle";
@@ -88,7 +89,15 @@ export default function MachineRow({
               {tag}
             </span>
           ))}
-          {mapTagsToComponents(node, uiTags)}
+          {mapTagsToComponents(
+            node,
+            uiTags.filter(
+              (tag) =>
+                !["exit-approved", "exit-waiting", "subnet-approved", "subnet-waiting"].includes(
+                  tag,
+                ),
+            ),
+          )}
         </div>
       </TableCell>
       <TableCell>
@@ -165,6 +174,27 @@ export default function MachineRow({
             {formatTimeDelta(new Date(node.lastSeen), locale)}
           </span>
         )}
+      </TableCell>
+      <TableCell className="whitespace-nowrap">
+        <div className="flex flex-wrap items-center gap-1">
+          <Chip
+            className={isConnected ? "bg-ok-subtle text-ok border-transparent" : undefined}
+            text={t(
+              node.expired
+                ? "expiry.expired"
+                : isConnected
+                  ? "machines.online"
+                  : "machines.offline",
+            )}
+            variant={node.expired ? "bad" : isConnected ? "neutral" : "warn"}
+          />
+          {mapTagsToComponents(
+            node,
+            uiTags.filter((tag) =>
+              ["exit-approved", "exit-waiting", "subnet-approved", "subnet-waiting"].includes(tag),
+            ),
+          )}
+        </div>
       </TableCell>
       <TableCell className="align-middle">
         <MenuOptions

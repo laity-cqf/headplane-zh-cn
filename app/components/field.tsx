@@ -7,7 +7,7 @@ import { useI18n } from "~/i18n/provider";
 import cn from "~/utils/cn";
 
 export const controlClass = cn(
-  "h-8 w-full rounded-md border border-line-strong bg-surface text-sm text-fg",
+  "ui-input",
   "placeholder:text-muted outline-hidden transition-[border-color,box-shadow] duration-100",
   "focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/25",
   "group-data-invalid:border-bad group-data-invalid:focus-within:border-bad",

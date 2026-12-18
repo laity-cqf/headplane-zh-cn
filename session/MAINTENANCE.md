@@ -46,13 +46,13 @@ Explicit current instructions can change an earlier design; update the rules and
 | Community repository           | <https://github.com/laity-cqf/headplane-zh-cn>, a real upstream fork                                                                                                                                                |
 | Upstream                       | <https://github.com/tale/headplane>                                                                                                                                                                                 |
 | Identity                       | Unofficial English/Simplified Chinese fork; preserve `LICENSE`, copyright and README attribution                                                                                                                    |
-| Latest community release       | [v0.8.4-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.4-zh), published with `immutable=true`                                                                                                   |
-| Final image                    | `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`                                                                                                                                                                          |
+| Latest community release       | [v0.8.8-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh), published with `immutable=true`                                                                                                   |
+| Final image                    | `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8`                                                                                                                                                                          |
 | Platforms                      | `linux/amd64`, `linux/arm64`; publish only the `final` image                                                                                                                                                        |
-| Image digest                   | `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`                                                                                                                                           |
-| Released source                | `28b94da361b005b1d8bca7d42ac0f3c1f4192a07`, from `stable`                                                                                                                                                           |
-| Upstream base for that release | Headplane `v0.8.2`, commit `05e3ee33f6d3b347013654c69186791347be8bd9`                                                                                                                                               |
-| Acceptance evidence            | [Release 45014011501](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/45014011501) passed, including both architectures, anonymous pulls, real Headscale, both sign-in languages and authenticated access |
+| Image digest                   | `sha256:f78f5e274b06fc8aa5fb1ef888b134e7eacacfca5326c2d316ac29fef19c79e1`                                                                                                                                           |
+| Released source                | `903da514205fd0c5c53360c0590301349047c314`, from `stable`                                                                                                                                                           |
+| Upstream base for that release | Headplane `v0.8.3`, commit `8b9b679e793c40404fe9d3604bb792fab2a2e69c`                                                                                                                                               |
+| Acceptance evidence            | [Release 50243726427](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50243726427) passed, including both architectures, anonymous pulls, real Headscale, both sign-in languages and authenticated access |
 | Moving aliases                 | `latest` and `0.8` matched this digest at publication; later releases may move them                                                                                                                                 |
 | Previous releases              | Preserve `v0.8.2-zh`, `v0.8.3-zh`, their original images and attachments                                                                                                                                            |
 
@@ -67,9 +67,10 @@ The peeled Git tag commit, `release-manifest.json`, and acceptance run's `headSh
 Headplane manages the network through Headscale APIs/mounted configuration. Headscale is the control service, Tailscale the client, Dex an optional OIDC identity provider, and DERP a data relay. Dashboard maintenance does not mean changing or upgrading all these components. Test OIDC against isolated Dex rather than production credentials.
 
 - Keep only `main` and `stable` as long-lived branches. Temporary feature/sync PR branches are allowed and deleted after merge. Do not introduce a permanent `release/0.8` branch.
-- `main` follows upstream development, always with `channel=development` and `publicationReady=false`. It cannot publish. `stable` merges the newest non-prerelease upstream tag while retaining translations and community features.
-- Preserve upstream history with ordinary merge commits for sync PRs. Do not force-push over translations or copy a whole development UI, dependency set or harness into stable.
-- Maintain complete English/Chinese UI and docs. Keep technical fields, original diagnostics and remote terminal output in their original language.
+- `main` follows upstream server/API and compatibility changes, always with `channel=development` and `publicationReady=false`. It cannot publish. `stable` merges the newest non-prerelease upstream history as its formal compatibility base.
+- The community frontend is now maintained independently from upstream, using the finalized `ui-mockups/` and community page components. It is no longer an upstream UI localization/runtime. Upstream remains the source for feature, API, configuration, dependency and compatibility changes. When upstream changes its frontend, inspect the related server behavior, permissions and APIs, then port required behavior into community pages. Preserve upstream Git history, but do not restore upstream pages, navigation, styling or English UI while resolving sync conflicts.
+- Preserve upstream history with ordinary merge commits for sync PRs. Keep each branch's required toolchain and test matrix. Review conflicts between upstream UI and community page components individually, retaining the community presentation layer and porting needed functionality.
+- Keep the stable UI bilingual and the development UI in Simplified Chinese as described in section 8. Maintain the corresponding docs. Keep technical fields, original diagnostics and remote terminal output in their original language.
 - Full Docker tags are `vX.Y.Z`, without `-zh`. Git/GitHub tags are `vX.Y.Z-zh`, without revision suffixes. Full tags are immutable; `latest` and minor aliases may move.
 - Normally follow upstream versions. An explicitly requested early community maintenance release uses `communityRelease`: a higher unused patch in the same upstream minor. Keep `package.json` at that branch's real upstream version.
 - Keep exactly five workflows: Build, Translations, Docs, Upstream sync and Release.
@@ -178,7 +179,11 @@ Each branch's Headscale 0.29 feature guide contains usage details; see the docum
 6. Ship English/Chinese messages, docs and CHANGELOG together. Put operator upgrade steps in `Upgrading`.
 7. Format, review selected translations, run unit/relevant integration tests and merge. Publication is separate under section 11; merged does not mean released.
 
+Use the finalized local ui-mockups as the UI reference and preserve its sources. Distinguish demonstration notes and sample values from real product behavior. Record per-page comparisons at matching desktop/mobile viewports, in light/dark themes and relevant permission/error states. Fixed presentation data verifies layout only; authenticated behavior still requires real Headscale acceptance. Passing types, builds or CI does not establish visual fidelity. Never mark unexamined pages complete.
+
 ## 8. Translation and documentation review
+
+The current `main` web UI uses Simplified Chinese throughout sign-in and the dashboard, without a language switch. Retain the language resources, documentation and checks. Stable community 0.8.8 also uses Simplified Chinese, recorded as interfaceLocale in release metadata.
 
 ```powershell
 pnpm i18n:check
@@ -215,7 +220,7 @@ After an update:
 2. Merge upstream history normally. Resolve conflicts while retaining bilingual resources, docs, five workflows, unofficial notices and immutable release rules.
 3. On stable, record the actual upstream version/40-character commit and reset `publicationReady=false`. Clear or deliberately rebuild `communityRelease` for the new base; do not leave it bound to the old commit.
 4. Check used image/Git tags. If the upstream version collides with an already published community maintenance version, explicitly select a higher unused community patch under the rules. Never overwrite it.
-5. Retain upstream's native Node/pnpm/Go/UI/harness and matrix; complete translation, adaptation, docs and migration instructions.
+5. Retain the branch's required Node/pnpm/Go toolchain and compatibility matrix. The community UI is maintained here: inspect upstream page changes for related loaders/actions, APIs, permissions and capabilities, then port required behavior into community pages. Do not copy upstream page structure, navigation, styling or English UI. Complete bilingual messages/docs and migration instructions.
 6. If dependencies/lockfiles change, check the Nix PNPM hash. Complete CI before recording readiness and following the release procedure.
 
 Main remains development. Its recorded upstream release base need not be the current upstream development tip; inspect merge history, sync PRs and actual upstream commits to determine progress.

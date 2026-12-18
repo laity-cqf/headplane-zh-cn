@@ -2,10 +2,11 @@ import {
   Eye,
   FileX,
   FlaskConical,
+  KeyRound,
   Pencil,
-  Route as RouteIcon,
   Shield,
   TagsIcon,
+  Terminal,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Suspense, lazy, useMemo, useState } from "react";
@@ -17,6 +18,7 @@ import Code from "~/components/code";
 import Link from "~/components/link";
 import PageError, { ErrorState } from "~/components/page-error";
 import PageHeader from "~/components/page-header";
+import StatCard from "~/components/stat-card";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/tabs";
 import { Message, useI18n } from "~/i18n/provider";
 import { isApiError } from "~/server/headscale/api/error-client";
@@ -36,7 +38,6 @@ import { aclLoader } from "./acl-loader";
 import ExtensionsEditor from "./components/extensions-editor";
 import Fallback from "./components/fallback";
 import RulesEditor from "./components/rules-editor";
-import SubnetRoutes from "./components/subnet-routes";
 import TagsGroupsEditor from "./components/tags-groups-editor";
 
 const LazyEditor = lazy(() =>
@@ -57,10 +58,8 @@ export default function Page({
     canEditGrants,
     canCheckPolicy,
     canEditSshEnvironment,
-    canReadRoutes,
-    subnetRoutes,
-    routesLoaded,
     policy,
+    revision,
     users,
     tagUsage,
   },
@@ -69,13 +68,14 @@ export default function Page({
   const [codePolicy, setCodePolicy] = useState(policy);
   const [checkedPolicy, setCheckedPolicy] = useState<string>();
   const [savedPolicy, setSavedPolicy] = useState(policy);
-  if (savedPolicy !== policy) {
+  if (savedPolicy !== policy && (codePolicy === savedPolicy || codePolicy === policy)) {
     setSavedPolicy(policy);
     setCodePolicy(policy);
   }
 
   const fetcher = useFetcher<ActionResult>();
   const checker = useFetcher<ActionResult>();
+  const conflict = savedPolicy !== policy;
   const disabled = !access || !writable; // Disable if no permission or not writable
 
   const parsed = useMemo(() => parsePolicy(codePolicy, locale), [codePolicy, locale]);
@@ -113,7 +113,7 @@ export default function Page({
     }
 
     return (
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-3.5">
         {parsed.hasComments ? (
           <Callout className="my-4 max-w-2xl" title={t("acls.commentsTitle")} variant="warning">
             {t("acls.comments")}
@@ -125,7 +125,7 @@ export default function Page({
   }
 
   return (
-    <div>
+    <div className="ui-acl-page">
       <PageHeader
         description={
           <Message
@@ -144,8 +144,21 @@ export default function Page({
             }}
           />
         }
-        title={t("acls.title")}
+        title={t("nav.policy")}
       />
+      {parsed.ok ? (
+        <div className="overview-grid overview-grid-four mb-3.5">
+          <StatCard label={t("acls.statAccess")} value={parsed.policy.acls.length} />
+          <StatCard label={t("acls.statGrants")} value={parsed.policy.grants.length} />
+          <StatCard label={t("acls.statSsh")} value={parsed.policy.ssh.length} />
+          <StatCard
+            label={t("acls.statIdentities")}
+            value={
+              Object.keys(parsed.policy.tagOwners).length + Object.keys(parsed.policy.groups).length
+            }
+          />
+        </div>
+      ) : null}
       {!access ? (
         <Callout className="my-4 max-w-2xl" title={t("acls.restrictedTitle")} variant="warning">
           {t("acls.restricted")}
@@ -162,40 +175,82 @@ export default function Page({
           />
         </Callout>
       ) : undefined}
+      {conflict && (
+        <Callout className="my-4 max-w-2xl" variant="warning">
+          {t("acls.policyChanged")}
+        </Callout>
+      )}
       {fetcher.data?.ok === false && (
         <Callout className="my-4 max-w-2xl" title={t("acls.saveError")} variant="error">
           {fetcher.data.errors.form ?? fetcher.data.errors.policy}
         </Callout>
       )}
-      <Tabs className="mb-4" label={t("acls.editor")} defaultValue="rules">
+      <div className="ui-save-toolbar">
+        <span className="mr-auto text-xs" role="status">
+          {codePolicy !== policy ? t("acls.unsaved") : t("acls.saved")}
+        </span>{" "}
+        <Button
+          className="mr-2"
+          disabled={
+            disabled ||
+            conflict ||
+            fetcher.state !== "idle" ||
+            codePolicy.trim().length === 0 ||
+            !parsed.ok ||
+            codePolicy === policy
+          }
+          onClick={() => {
+            fetcher.submit({ intent: "save", policy: codePolicy, revision }, { method: "POST" });
+          }}
+          variant="primary"
+        >
+          {t("acls.save")}
+        </Button>
+        <Button
+          disabled={disabled || fetcher.state !== "idle" || codePolicy === policy}
+          onClick={() => {
+            // Reset the editor to the original policy
+            setCodePolicy(policy);
+          }}
+        >
+          {t("acls.discard")}
+        </Button>
+      </div>
+      <Tabs className="mb-4" label={t("acls.editor")} defaultValue="acl">
         <TabsList>
-          <TabsTab value="rules">
+          <TabsTab value="acl">
             <div className="flex items-center gap-2">
               <Shield className="p-1" />
-              <span>{t("acls.rules")}</span>
+              <span>{t("acls.accessRules")}</span>
             </div>
           </TabsTab>
-          {canReadRoutes ? (
-            <TabsTab value="routes">
+          {canEditGrants ? (
+            <TabsTab value="grants">
               <div className="flex items-center gap-2">
-                <RouteIcon className="p-1" />
-                <span>{t("acls.subnetRoutes")}</span>
+                <KeyRound className="p-1" />
+                <span>{t("acls.grants")}</span>
               </div>
             </TabsTab>
           ) : null}
+          <TabsTab value="ssh">
+            <div className="flex items-center gap-2">
+              <Terminal className="p-1" />
+              <span>{t("acls.sshRules")}</span>
+            </div>
+          </TabsTab>
           <TabsTab value="tags">
             <div className="flex items-center gap-2">
               <TagsIcon className="p-1" />
               <span>{t("acls.tagsGroups")}</span>
             </div>
           </TabsTab>
+          <TabsTab value="extensions">{t("policy29.title")}</TabsTab>
           <TabsTab value="edit">
             <div className="flex items-center gap-2">
               <Pencil className="p-1" />
               <span>{t("acls.editFile")}</span>
             </div>
           </TabsTab>
-          <TabsTab value="extensions">{t("policy29.title")}</TabsTab>
           <TabsTab value="diff">
             <div className="flex items-center gap-2">
               <Eye className="p-1" />
@@ -209,7 +264,7 @@ export default function Page({
             </div>
           </TabsTab>
         </TabsList>
-        <TabsPanel value="rules">
+        <TabsPanel value="acl">
           {structuredPanel((value) => (
             <RulesEditor
               canEditGrants={canEditGrants}
@@ -217,25 +272,63 @@ export default function Page({
               destinations={destinations}
               isDisabled={disabled}
               onChange={applyPolicy}
+              only="acl"
               policy={value}
               sources={sources}
             />
           ))}
         </TabsPanel>
-        {canReadRoutes ? (
-          <TabsPanel value="routes">
-            <SubnetRoutes loaded={routesLoaded} routes={subnetRoutes} />
+        {canEditGrants ? (
+          <TabsPanel value="grants">
+            {structuredPanel((value) => (
+              <RulesEditor
+                canEditGrants={canEditGrants}
+                canEditSshEnvironment={canEditSshEnvironment}
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                only="grant"
+                policy={value}
+                sources={sources}
+              />
+            ))}
           </TabsPanel>
         ) : null}
-        <TabsPanel value="tags">
+        <TabsPanel value="ssh">
           {structuredPanel((value) => (
-            <TagsGroupsEditor
+            <RulesEditor
+              canEditGrants={canEditGrants}
+              canEditSshEnvironment={canEditSshEnvironment}
+              destinations={destinations}
               isDisabled={disabled}
               onChange={applyPolicy}
+              only="ssh"
               policy={value}
-              tagUsage={tagUsage}
-              users={users}
+              sources={sources}
             />
+          ))}
+        </TabsPanel>
+        <TabsPanel value="tags">
+          {structuredPanel((value) => (
+            <>
+              <TagsGroupsEditor
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                policy={value}
+                tagUsage={tagUsage}
+                users={users}
+              />
+              <RulesEditor
+                canEditGrants={canEditGrants}
+                canEditSshEnvironment={canEditSshEnvironment}
+                destinations={destinations}
+                isDisabled={disabled}
+                onChange={applyPolicy}
+                only="tags"
+                policy={value}
+                sources={sources}
+              />
+            </>
           ))}
         </TabsPanel>
         <TabsPanel value="edit">
@@ -261,7 +354,7 @@ export default function Page({
           </Suspense>
         </TabsPanel>
         <TabsPanel value="preview">
-          <div className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-3.5">
             <p>{t(canCheckPolicy ? "policy29.checkDescription" : "policy29.version")}</p>
             <Button
               disabled={
@@ -286,31 +379,6 @@ export default function Page({
           </div>
         </TabsPanel>
       </Tabs>
-      <Button
-        className="mr-2"
-        disabled={
-          disabled ||
-          fetcher.state !== "idle" ||
-          codePolicy.trim().length === 0 ||
-          !parsed.ok ||
-          codePolicy === policy
-        }
-        onClick={() => {
-          fetcher.submit({ intent: "save", policy: codePolicy }, { method: "POST" });
-        }}
-        variant="primary"
-      >
-        {t("acls.save")}
-      </Button>
-      <Button
-        disabled={disabled || fetcher.state !== "idle" || codePolicy === policy}
-        onClick={() => {
-          // Reset the editor to the original policy
-          setCodePolicy(policy);
-        }}
-      >
-        {t("acls.discard")}
-      </Button>
     </div>
   );
 }

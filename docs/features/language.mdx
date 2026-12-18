@@ -1,6 +1,6 @@
 ---
 title: Language and maintenance
-description: Choose a language and maintain the bilingual fork.
+description: Learn which languages the dashboard and documentation use.
 ---
 
 # Language and maintenance
@@ -11,13 +11,11 @@ The bilingual stable release `v0.8.2-zh` is published, with the final Docker ima
 
 ## Interface language
 
-Select **简体中文** or **English** in the sign-in or dashboard header. The selection is saved in the `headplane_locale` browser cookie for one year and applies before and after sign-in. It does not change the account, permissions, Headscale configuration or other browsers.
+The sign-in page, dashboard and form messages on `main` use Simplified Chinese regardless of `Accept-Language` or a previous `headplane_locale` cookie. No cookie cleanup is required. Published stable releases retain their existing language options.
 
-On the first visit, `Accept-Language` selects English or Simplified Chinese. Chinese language variants use Simplified Chinese; unsupported languages fall back to English. Clear `headplane_locale` to follow the browser preference again.
+See the [Machines](/features/machines-bilingual), [Users](/features/users-roles), [Access Control](/features/acls), [DNS](/features/dns-bilingual), [Settings](/features/settings-bilingual) and [Browser SSH](/features/ssh) guides.
 
-Sign-in, shared navigation, Machines, Users, Access Control, DNS, Settings and Browser SSH support both languages. These include forms, validation, action results, connection notices, shared errors, dates and relative times. See the [Machines](/features/machines-bilingual), [Users](/features/users-roles), [Access Control](/features/acls), [DNS](/features/dns-bilingual), [Settings](/features/settings-bilingual) and [Browser SSH](/features/ssh) guides.
-
-Configuration keys, API fields, commands, product names, user-provided values, remote terminal output and original diagnostics retain their spelling. Chinese errors include explanations alongside original diagnostic details. Changing language does not change the time zone or recreate an SSH session.
+Configuration keys, API fields, commands, product names, user-provided values, remote terminal output and original diagnostics retain their spelling. Chinese errors include explanations alongside original diagnostic details.
 
 ## Documentation language
 

@@ -2,13 +2,7 @@ import { Check, TriangleAlert } from "lucide-react";
 import type React from "react";
 import { redirect } from "react-router";
 
-import androidSvg from "~/assets/android.svg";
-import iosSvg from "~/assets/ios.svg";
-import macosSvg from "~/assets/macos.svg";
-import windowsSvg from "~/assets/windows.svg";
-import Button from "~/components/button";
-import CodeBlock from "~/components/code-block";
-import Link from "~/components/link";
+import MemberGuide from "~/components/member-guide";
 import { Message, useI18n } from "~/i18n/provider";
 import {
   appConfigContext,
@@ -23,7 +17,7 @@ import { autoLink } from "~/server/web/link";
 import { Capabilities } from "~/server/web/roles";
 
 import type { Route } from "./+types/home";
-import Shell, { SignedIn } from "./auth/login/shell";
+import { SignedIn } from "./auth/login/shell";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const auth = context.get(authContext);
@@ -73,101 +67,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   };
 }
 
-const downloads = [
-  {
-    href: "https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe",
-    icon: windowsSvg,
-    name: "Windows",
-  },
-  {
-    href: "https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg",
-    icon: macosSvg,
-    name: "macOS",
-  },
-  {
-    href: "https://apps.apple.com/us/app/tailscale/id1470499037",
-    icon: iosSvg,
-    name: "iOS",
-  },
-  {
-    href: "https://play.google.com/store/apps/details?id=com.tailscale.ipn",
-    icon: androidSvg,
-    name: "Android",
-  },
-];
-
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { t } = useI18n();
   const { email, server } = loaderData;
 
   return (
-    <Shell description={t("users.home.description")} isWide title={t("users.home.title")}>
-      <ol className="flex flex-col gap-6">
-        <Step number={1} title={t("users.home.install")}>
-          <div className="flex flex-wrap gap-2">
-            {downloads.map((d) => (
-              <Button
-                key={d.name}
-                nativeButton={false}
-                render={<a href={d.href} rel="noreferrer" target="_blank" />}
-                size="sm"
-              >
-                <img alt="" className="size-3.5 dark:invert" src={d.icon} />
-                {d.name}
-              </Button>
-            ))}
-          </div>
-          <p className="text-muted mt-4 mb-2 text-sm">
-            <Message
-              id="users.home.linux"
-              values={{
-                source: (
-                  <Link
-                    external
-                    styled
-                    to="https://github.com/tailscale/tailscale/blob/main/scripts/installer.sh"
-                  >
-                    {t("users.home.source")}
-                  </Link>
-                ),
-              }}
-            />
-          </p>
-          <CodeBlock>curl -fsSL https://tailscale.com/install.sh | sh</CodeBlock>
-        </Step>
-        <Step number={2} title={t("users.home.signIn")}>
-          <CodeBlock>{`tailscale up --login-server=${server}`}</CodeBlock>
-          <p className="text-muted mt-2 text-sm">
-            <Message
-              id="users.home.signInHint"
-              values={{ server: <span className="text-fg break-all">{server}</span> }}
-            />
-          </p>
-        </Step>
-      </ol>
+    <MemberGuide server={server} standalone>
       <LinkStatus {...loaderData} />
       <SignedIn name={email} />
-    </Shell>
-  );
-}
-
-function Step({
-  number,
-  title,
-  children,
-}: {
-  number: number;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3">
-      <span className="border-line-strong text-muted flex size-5 items-center justify-center rounded-full border text-xs font-medium">
-        {number}
-      </span>
-      <h2 className="font-medium">{title}</h2>
-      <div className="col-start-2 mt-3">{children}</div>
-    </li>
+    </MemberGuide>
   );
 }
 

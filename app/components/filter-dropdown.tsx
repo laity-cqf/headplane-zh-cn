@@ -20,10 +20,10 @@ export default function FilterDropdown({ label, value, options, onChange }: Filt
     <Menu>
       <MenuTrigger
         className={cn(
-          "h-8 gap-1 rounded-md border px-2.5 text-[13px] transition-colors",
+          "ui-filter",
           isActive
             ? "bg-accent-subtle text-fg border-transparent"
-            : "border-line-strong text-muted hover:text-fg border-dashed",
+            : "border-line-strong text-muted hover:text-fg ",
         )}
       >
         {isActive ? (

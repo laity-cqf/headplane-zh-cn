@@ -232,10 +232,13 @@ export default function Page({ loaderData }: Route.ComponentProps) {
         </Callout>
       )}
 
-      <section>
-        <h2 className="mb-2 font-semibold">{t("users.headplane")}</h2>
+      <section className="ui-panel">
+        <h2 className="ui-panel-head font-semibold">
+          {t("users.headplane")}{" "}
+          <span className="text-muted text-xs font-normal">{loaderData.headplaneUsers.length}</span>
+        </h2>
         {loaderData.headplaneUsers.length === 0 ? (
-          <p className="text-muted text-sm">{t("users.empty")}</p>
+          <p className="ui-panel-empty">{t("users.empty")}</p>
         ) : (
           <Table>
             <thead>
@@ -268,9 +271,14 @@ export default function Page({ loaderData }: Route.ComponentProps) {
       </section>
 
       {!loaderData.apiError && loaderData.unlinkedHeadscaleUsers.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-semibold">{t("users.unlinked")}</h2>
-          <p className="text-muted mb-2 text-sm">{t("users.unlinkedDescription")}</p>
+        <section className="ui-panel mt-4">
+          <h2 className="ui-panel-head font-semibold">
+            {t("users.unlinked")}{" "}
+            <span className="text-muted text-xs font-normal">
+              {loaderData.unlinkedHeadscaleUsers.length}
+            </span>
+          </h2>
+          <p className="text-muted px-4 py-3 text-xs">{t("users.unlinkedDescription")}</p>
           <Table>
             <thead>
               <tr>

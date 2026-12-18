@@ -11,6 +11,7 @@ import log from "~/utils/log";
 import { groupSubnetRoutes, type SubnetRouteGroup } from "~/utils/subnet-routes";
 
 import type { Route } from "./+types/overview";
+import { policyRevision } from "./policy-write.server";
 
 // The logic for deciding policy factors is very complicated because
 // there are so many factors that need to be accounted for:
@@ -34,6 +35,7 @@ export async function aclLoader({ request, context }: Route.LoaderArgs) {
     canCheckPolicy: context.get(headscaleContext).capabilities.policyCanBeChecked,
     canEditSshEnvironment: context.get(headscaleContext).capabilities.sshAcceptEnvWorks,
     policy: "",
+    revision: policyRevision(""),
     canReadRoutes: auth.can(principal, Capabilities.read_machines),
     routesLoaded: false,
     subnetRoutes: [] as SubnetRouteGroup[],
@@ -77,6 +79,7 @@ export async function aclLoader({ request, context }: Route.LoaderArgs) {
     const { policy, updatedAt } = await api.policy.get();
     flags.writable = updatedAt !== null;
     flags.policy = policy;
+    flags.revision = policyRevision(policy);
     return flags;
   } catch (error) {
     // Database mode before the first save. Any other failure must not look

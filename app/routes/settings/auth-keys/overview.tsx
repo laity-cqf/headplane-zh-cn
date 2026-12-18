@@ -6,7 +6,9 @@ import FilterDropdown from "~/components/filter-dropdown";
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
 import PageHeader from "~/components/page-header";
+import StatCard from "~/components/stat-card";
 import { Table, TableBody, TableHeader } from "~/components/table";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "~/components/tabs";
 import { getLocale } from "~/i18n/locale.server";
 import { translate } from "~/i18n/messages";
 import { Message, useI18n } from "~/i18n/provider";
@@ -18,11 +20,8 @@ import {
 } from "~/server/context";
 import { usersResource } from "~/server/headscale/live-store";
 import { isUserPrincipal } from "~/server/web/auth";
-import { ownsHeadscaleUser } from "~/server/web/headscale-identity";
 import { Capabilities } from "~/server/web/roles";
-import type { PreAuthKey } from "~/types";
-import type { User } from "~/types/User";
-import log from "~/utils/log";
+import type { User, PreAuthKey } from "~/types";
 import { toastClientAction } from "~/utils/toast";
 import { getUserDisplayName } from "~/utils/user";
 
@@ -30,6 +29,8 @@ import type { Route } from "./+types/overview";
 import { authKeysAction } from "./actions";
 import AuthKeyRow from "./auth-key-row";
 import AddAuthKey from "./dialogs/add-auth-key";
+import RegisterDevice from "./dialogs/register-device";
+import { visibleAuthKeys } from "./visible-keys.server";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const auth = context.get(authContext);
@@ -46,75 +47,17 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     });
   }
 
-  // Self-service users only see their own user and its keys.
   const usersSnap = await headscaleLiveStore.get(usersResource, api);
-  const users = canGenerateAny
-    ? usersSnap.data
-    : usersSnap.data.filter((user) => ownsHeadscaleUser(principal, user));
-
-  let keys: { user: User | null; preAuthKeys: PreAuthKey[] }[];
-  let missing: { user: User; error: unknown }[] = [];
-
-  // Try fetching all keys at once (Headscale 0.28+), fall back to per-user
-  let allKeys: PreAuthKey[] | null = null;
-  if (api.preAuthKeys.listAll) {
-    try {
-      allKeys = await api.preAuthKeys.listAll();
-    } catch {
-      // Treat any failure as "no global list available" and fall through.
-    }
-  }
-
-  if (allKeys !== null) {
-    const keysByUser = new Map<string | null, PreAuthKey[]>();
-    for (const key of allKeys) {
-      const userId = key.user?.id ?? null;
-      const existing = keysByUser.get(userId) ?? [];
-      existing.push(key);
-      keysByUser.set(userId, existing);
-    }
-
-    keys = [];
-    const tagOnly = keysByUser.get(null);
-    if (canGenerateAny && tagOnly?.length) {
-      keys.push({ preAuthKeys: tagOnly, user: null });
-    }
-    for (const user of users) {
-      const userKeys = keysByUser.get(user.id);
-      if (userKeys?.length) {
-        keys.push({ preAuthKeys: userKeys, user });
-      }
-    }
-  } else {
-    type FetchResult =
-      | { success: true; user: User; preAuthKeys: PreAuthKey[] }
-      | { success: false; user: User; error: unknown; preAuthKeys: [] };
-
-    const results: FetchResult[] = await Promise.all(
-      users
-        .filter((u) => u.id?.length > 0)
-        .map(async (user) => {
-          try {
-            const preAuthKeys = await api.preAuthKeys.listForUser(user.id);
-            return { preAuthKeys, success: true as const, user };
-          } catch (error) {
-            log.error("api", "GET /v1/preauthkey for %s: %o", user.name, error);
-            return { error, preAuthKeys: [] as const, success: false as const, user };
-          }
-        }),
-    );
-
-    keys = results
-      .filter(({ success }) => success)
-      .map(({ user, preAuthKeys }) => ({ preAuthKeys, user }));
-
-    missing = results
-      .filter((r): r is Extract<FetchResult, { success: false }> => !r.success)
-      .map(({ user, error }) => ({ error, user }));
-  }
+  const { users, keys, missing } = await visibleAuthKeys(
+    api,
+    principal,
+    usersSnap.data,
+    canGenerateAny,
+  );
 
   return {
     access: canGenerateAny || canGenerateOwn,
+    canRegister: auth.can(principal, Capabilities.write_machines),
     currentHeadscaleUserId: isUserPrincipal(principal) ? principal.user.headscaleUserId : undefined,
     currentSubject: isUserPrincipal(principal) ? principal.user.subject : undefined,
     keys,
@@ -146,6 +89,7 @@ export default function Page({
     users,
     url,
     access,
+    canRegister,
     selfServiceOnly,
     currentHeadscaleUserId,
     currentSubject,
@@ -202,7 +146,6 @@ export default function Page({
   return (
     <>
       <PageHeader
-        isSubpage
         actions={
           access ? (
             <AddAuthKey
@@ -226,74 +169,142 @@ export default function Page({
             }}
           />
         }
-        title={t("authKeys.title")}
+        title={t("nav.authKeys")}
       />
-      {!access && <Callout className="mb-6">{t("authKeys.noPermission")}</Callout>}
-      {missing.length > 0 && (
-        <Callout className="mb-6" title={t("authKeys.partialTitle")} variant="error">
-          {t("authKeys.partialDescription", {
-            users: missing.map(({ user }) => getUserDisplayName(user, locale)).join(", "),
-          })}
-        </Callout>
-      )}
-      {allKeys.length === 0 ? (
-        <p className="text-muted text-sm">{t("authKeys.empty")}</p>
-      ) : (
-        <>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            {userOptions.length > 1 && (
-              <FilterDropdown
-                label={t("authKeys.user")}
-                onChange={setSelectedUser}
-                options={userOptions}
-                value={selectedUser}
-              />
-            )}
-            <FilterDropdown
-              label={t("authKeys.status")}
-              onChange={(value) => setStatus(value as Status | null)}
-              options={STATUS_OPTIONS.map(({ value, label }) => ({ value, label: t(label) }))}
-              value={status}
-            />
-            <span className="text-muted ml-auto text-xs tabular-nums">
-              {t(filteredKeys.length === 1 ? "authKeys.countOne" : "authKeys.countMany", {
-                count: filteredKeys.length,
-              })}
-            </span>
+      <Tabs defaultValue="register" label={t("authKeys.title")}>
+        <TabsList className="mb-4">
+          <TabsTab value="register">{t("authKeys.registerTab")}</TabsTab>
+          <TabsTab value="generate">{t("authKeys.generateTab")}</TabsTab>
+        </TabsList>
+        <TabsPanel value="register">
+          <div className="overview-grid overview-grid-two">
+            <div className="ui-panel p-[17px]">
+              <h3 className="font-semibold">{t("authKeys.registerViaKey")}</h3>
+              <p className="text-muted mt-1.5 text-xs leading-relaxed">
+                {t("authKeys.registerHint")}
+              </p>
+              {canRegister ? (
+                <div className="mt-4">
+                  <RegisterDevice server={url} users={users} />
+                </div>
+              ) : null}
+              <p className="text-muted mt-4 text-[11.5px]">{t("authKeys.serverUrl")}</p>
+              <code className="bg-subtle border-line mt-1 block rounded-md border p-2.5 font-mono text-[11.5px] break-all">
+                {url}
+              </code>
+              <p className="text-muted mt-3.5 text-[11.5px]">{t("authKeys.joinCommand")}</p>
+              <code className="bg-subtle border-line mt-1 block rounded-md border p-2.5 font-mono text-[11px] break-all">
+                tailscale up --login-server={url}
+              </code>
+              <p className="text-faint mt-4 text-[11px] leading-relaxed">
+                {t("authKeys.registerNote")}
+              </p>
+            </div>
+            <div className="ui-panel p-[17px]">
+              <h3 className="font-semibold">{t("authKeys.generateShort")}</h3>
+              <p className="text-muted mt-1.5 text-xs leading-relaxed">
+                {t("authKeys.generateHint")}
+              </p>
+              {access ? (
+                <div className="mt-4">
+                  <AddAuthKey
+                    currentHeadscaleUserId={currentHeadscaleUserId}
+                    currentSubject={currentSubject}
+                    selfServiceOnly={selfServiceOnly}
+                    url={url}
+                    users={users}
+                  />
+                </div>
+              ) : (
+                <Callout className="mt-4">{t("authKeys.noPermission")}</Callout>
+              )}
+            </div>
           </div>
-          {filteredKeys.length === 0 ? (
-            <p className="text-muted border-line border-t py-2.5 text-sm">
-              {t("authKeys.noMatches")}
-            </p>
-          ) : (
-            <Table>
-              <thead>
-                <tr>
-                  <TableHeader>{t("authKeys.key")}</TableHeader>
-                  <TableHeader>{t("authKeys.user")}</TableHeader>
-                  <TableHeader>{t("authKeys.expires")}</TableHeader>
-                  <TableHeader>{t("authKeys.created")}</TableHeader>
-                  <TableHeader className="w-20">
-                    <span className="sr-only">{t("common.actions")}</span>
-                  </TableHeader>
-                </tr>
-              </thead>
-              <TableBody>
-                {filteredKeys.map((key) => {
-                  // Headscale reports some users by email instead of id.
-                  // https://github.com/juanfont/headscale/issues/2520
-                  const user = key.user ? users.find((u) => u.id === key.user?.id) : null;
-                  if (user === undefined) {
-                    return null;
-                  }
-
-                  return <AuthKeyRow authKey={key} key={key.id} user={user} />;
-                })}
-              </TableBody>
-            </Table>
+        </TabsPanel>
+        <TabsPanel value="generate">
+          <div className="overview-grid overview-grid-four mb-3.5">
+            <StatCard label={t("authKeys.total")} value={allKeys.length} />
+            <StatCard
+              label={t("authKeys.active")}
+              value={allKeys.filter((k) => Date.parse(k.expiration) > Date.now()).length}
+            />
+            <StatCard
+              label={t("authKeys.expired")}
+              value={allKeys.filter((k) => Date.parse(k.expiration) <= Date.now()).length}
+            />
+            <StatCard
+              label={t("authKeys.reusable")}
+              value={allKeys.filter((k) => k.reusable).length}
+            />
+          </div>
+          {!access && <Callout className="mb-6">{t("authKeys.noPermission")}</Callout>}
+          {missing.length > 0 && (
+            <Callout className="mb-6" title={t("authKeys.partialTitle")} variant="error">
+              {t("authKeys.partialDescription", {
+                users: missing.map(({ user }) => getUserDisplayName(user, locale)).join(", "),
+              })}
+            </Callout>
           )}
-        </>
-      )}
+          {allKeys.length === 0 ? (
+            <p className="text-muted text-sm">{t("authKeys.empty")}</p>
+          ) : (
+            <>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {userOptions.length > 1 && (
+                  <FilterDropdown
+                    label={t("authKeys.user")}
+                    onChange={setSelectedUser}
+                    options={userOptions}
+                    value={selectedUser}
+                  />
+                )}
+                <FilterDropdown
+                  label={t("authKeys.status")}
+                  onChange={(value) => setStatus(value as Status | null)}
+                  options={STATUS_OPTIONS.map(({ value, label }) => ({ value, label: t(label) }))}
+                  value={status}
+                />
+                <span className="text-muted ml-auto text-xs tabular-nums">
+                  {t(filteredKeys.length === 1 ? "authKeys.countOne" : "authKeys.countMany", {
+                    count: filteredKeys.length,
+                  })}
+                </span>
+              </div>
+              {filteredKeys.length === 0 ? (
+                <p className="text-muted border-line border-t py-2.5 text-sm">
+                  {t("authKeys.noMatches")}
+                </p>
+              ) : (
+                <Table>
+                  <thead>
+                    <tr>
+                      <TableHeader>{t("authKeys.key")}</TableHeader>
+                      <TableHeader>{t("authKeys.user")}</TableHeader>
+                      <TableHeader>{t("authKeys.expires")}</TableHeader>
+                      <TableHeader>{t("authKeys.created")}</TableHeader>
+                      <TableHeader className="w-20">
+                        <span className="sr-only">{t("common.actions")}</span>
+                      </TableHeader>
+                    </tr>
+                  </thead>
+                  <TableBody>
+                    {filteredKeys.map((key) => {
+                      // Headscale reports some users by email instead of id.
+                      // https://github.com/juanfont/headscale/issues/2520
+                      const user = key.user ? users.find((u) => u.id === key.user?.id) : null;
+                      if (user === undefined) {
+                        return null;
+                      }
+
+                      return <AuthKeyRow authKey={key} key={key.id} user={user} />;
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </>
+          )}
+        </TabsPanel>
+      </Tabs>
     </>
   );
 }

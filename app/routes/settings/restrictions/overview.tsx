@@ -50,7 +50,7 @@ export default function Page({
   const isDisabled = !writable || !access;
 
   return (
-    <>
+    <div className="ui-panel ui-restrictions">
       <PageHeader
         isSubpage
         description={
@@ -93,7 +93,7 @@ export default function Page({
       <RestrictionSection isDisabled={isDisabled} type="domain" values={settings.domains} />
       <RestrictionSection isDisabled={isDisabled} type="group" values={settings.groups} />
       <RestrictionSection isDisabled={isDisabled} type="user" values={settings.users} />
-    </>
+    </div>
   );
 }
 

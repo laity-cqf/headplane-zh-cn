@@ -4,6 +4,107 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：提交社区前端代码至 main
+
+- **范围**：在开发分支 `main` 提交社区定稿原型对应的前端、服务端功能、翻译、双语文档和维护规则；不创建版本标签、不发布镜像。stable 的 v0.8.9-zh 正式版保持不变。
+- **纳入**：`app/` 实现、`docs/features/`、README／CHANGELOG、`AGENTS.md` 与维护手册、上游同步检查逻辑、翻译复核指纹，以及 `.gitignore`／`.dockerignore`／格式工具的仓库级排除规则。
+- **排除**：所有改动的测试源码（`tests/` 和 `.github/scripts/sync-upstream.test.cjs`）以及 `session/UI-REVIEW-2026-12-18.md` 页面验收材料。`.cache/`、`.workbuddy/`、`ui-mockups/` 等本机目录均由忽略规则排除，未提交。
+- **本地验证**：Node 24.11.1、pnpm 10.4.0；`pnpm test:unit` 330 项、同步脚本 6 项、`pnpm run typecheck`、`pnpm run lint`、`pnpm run build`、`pnpm i18n:check` 和 `pnpm docs:build` 均通过。Headscale 集成测试留待 GitHub Build 工作流执行。
+- **提交状态**：提交并推送到 GitHub `main`。本条记录所在提交包含本次代码和项目文档；未触碰本机生产资料，未部署生产。
+- **English**: Committed and pushed the prototype-based community frontend, related server behavior, localization and project documentation to the development `main` branch. Test source files and local visual-review material were excluded as requested. Unit, sync-script, type, lint, application, localization and docs checks passed; GitHub Build runs the real Headscale integration suite. No release or production deployment.
+
+## 2026-12-18：正式发布独立重构的社区前端 v0.8.9-zh
+
+- **前端长期方向**：本次是基于 `ui-mockups/` 的完整社区前端重构，不是上游界面的汉化。后续版本继续使用社区维护的页面结构、导航与样式；上游继续提供服务端/API、配置、安全、兼容性及功能更新，需要的功能行为经核对后移植到社区 UI。该规则已写入两分支 `AGENTS.md`、中英文维护手册、上游同步 PR/Issue 检查项及双语发行说明。
+- **发行信息**：社区版本 `v0.8.9-zh`，镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`；发行源码 `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`；真实上游 Headplane `0.8.3` / `8b9b679e793c40404fe9d3604bb792fab2a2e69c`。多架构镜像摘要：`sha256:ad43e4c8cbe84d2c45612238193c7e256570a611772db97ee70bbfdfa003741c`。
+- **CI 与运行验收**：最终源码 SHA 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209077)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209216)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50317209063) 和 [Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50322810908) 均成功。双架构镜像以真实 Headscale 验证健康状态和中英文访问，匿名拉取验收通过。4 个 Release 附件及校验和核验通过；`v0.8.9`、`0.8`、`latest` 均指向上述摘要。Release 已发布并锁定。
+- **标签与本地环境**：发行标签 `v0.8.9-zh` 指向最终源码提交。由于本机 Git HTTPS 推送标签连接重置，按同一标注信息通过 GitHub Git Database API 创建标签；远端 tag object 确认指向上述提交。此机未安装 Docker，镜像摘要与别名通过 GHCR 公开 manifest 接口核验，匿名拉取和运行验收由成功的 Release 工作流完成。
+- **生产状态与后续**：未部署生产。测试环境可拉取 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.9`；部署时保留原配置和数据挂载。此记录提交不改变已锁定的发行标签、镜像或附件。
+- **English**: Published immutable community release `v0.8.9-zh` from `ea00a3b73cba92f02788555f7f29f0c3e4b05eb6`, based on upstream Headplane 0.8.3. The independent prototype-based frontend is maintained by this project; upstream UI pages are no longer adopted, while required server/API, security, compatibility and functional changes are ported. Exact-source CI and release checks passed, including anonymous amd64/arm64 pulls and real Headscale runtime checks. Image digest and moving aliases were verified. No production deployment.
+
+## 2026-12-18：准备正式发布独立重构的社区前端 v0.8.9-zh
+
+- **前端长期方向**：这次是基于 `ui-mockups/` 的整体前端重构，不是上游界面的汉化。后续稳定版本不再采用上游页面、导航或样式；上游继续作为服务端/API、配置、安全、兼容性和功能变化的来源，所需功能经核对后接入社区 UI。已将规则写入两分支 `AGENTS.md`、中英文维护手册、上游同步 PR/Issue 检查项及 CHANGELOG。
+- **发行范围**：stable 以未占用的社区版本 `0.8.9`（Git tag `v0.8.9-zh`、镜像 tag `v0.8.9`）发布；真实上游仍为 Headplane `0.8.3` / `8b9b679e793c40404fe9d3604bb792fab2a2e69c`，package.json 保持 `0.8.3`。双语发行说明已写入 `.github/fork-release.json`，明确不需配置或数据迁移。`publicationReady=false`，等待稳定线精确提交的验收 CI。
+- **本地检查**：stable typecheck、lint、应用构建、322 项单测、18 项发布/同步脚本测试、`i18n:release`、文档构建、19 个变更文件格式检查均通过。此前逐页矩阵为每分支 64 张视口/主题截图和 39 项交互检查，均无页面脚本错误及横向溢出。
+- **验收进度**：候选 stable `b9fcb08af13e2dcb37a39b76ccea0de0817ef709` 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607654)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607698)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50310607920) 成功。Build 首次运行仅有 Headscale 0.28.0 Agent 重启用例超时；同一 SHA 的第 2 次运行通过，集成 288 项通过、16 项适用范围跳过，两个架构的真实 Headscale 矩阵通过。
+- **下一步**：根据上述验收将 `publicationReady=true`，提交并推送最终发行元数据；等待最终 SHA 的 Build、Translations、Docs push 全部通过，再按发行脚本创建唯一新标签。发布后核实双架构匿名拉取、不可变 Release、附件、摘要和别名。未操作生产。
+- **English**: Preparing community release v0.8.9-zh from the completed prototype-based frontend rebuild. Candidate `b9fcb08af13e2dcb37a39b76ccea0de0817ef709` passed Build (attempt 2), Translations and Docs; the rerun completed all 288 integration tests with 16 applicable skips and passed the real Headscale runtime matrix on both architectures. The initial run had one Headscale 0.28.0 Agent timeout. Final readiness metadata and exact-commit CI remain pending.
+
+## 2026-12-18：完成管理界面逐页原型对齐
+
+- **范围**：继续在 main（HEAD `9bfe3549`）和 stable worktree（HEAD `903da514`）对照 `ui-mockups/`。保留两分支服务端、权限和 `ui-mockups/` 原型；本轮未提交、推送、打标签、发布或部署。
+- **修正**：复核发现并修复 3 处确定的结构差异：设备表补齐状态列并常显可用的 SSH 操作；设备注册入口从设备列表移到认证密钥页；`/ssh/:id` 纳入管理页外壳并在页面内容区显示离线/错误状态。原有注册、路由、策略和 SSH 连接服务端逻辑保留。
+- **逐页视觉验证**：16 个非总览页面（设备列表/详情、用户、认证密钥、ACL、子网路由、DNS、设置及其子页、成员接入、登录、关联、SSH、异常状态）在每分支分别截取桌面/深色桌面/手机/深色手机，共 64 张；main、stable 两分支合计 128 张，无脚本错误和页面级横向溢出。总览另有上一轮 11 组场景截图。每分支另完成 39 项交互检查，覆盖 ACL 八标签、注册抽屉、DNS 对话框、空数据和只读页。
+- **检查**：两分支 typecheck、lint、build 通过；main 330、stable 322 项单测通过；文档构建、翻译检查及本轮 9 个源码文件的 oxfmt 检查通过。全仓 format check 仍报告仓库范围的格式问题，未批量格式化无关文件。
+- **集成限制**：两分支 `pnpm test:integration` 均在测试初始化阶段因当前环境找不到 `go` 命令退出；本机也没有 Docker/Podman 可执行文件，因此未启动真实 Headscale。登录、权限、写入及 SSH 实连尚未验收。固定数据视觉预览不替代此项验证。
+- **材料与下一步**：逐页结果和限制见 [UI 对照记录](./UI-REVIEW-2026-12-18.md)，本机截图画廊为 `.cache/ui-alignment-preview/gallery.html`。等具备 Go 与容器运行时后再跑真实集成；目前不提交、不发布。
+- **English**: Completed visual review of 16 non-overview pages on both branches (64 screenshots per branch) and 39 interaction checks per branch. Fixed three confirmed layout differences: machine status/SSH actions, registration placement, and the SSH app shell. Typecheck, lint, app/docs builds, unit tests, translations and scoped formatting passed. Integration could not start because Go and Docker/Podman are unavailable. No commit or release.
+
+## 2026-12-18：按原型修正总览与公共外壳，建立逐页视觉清单
+
+- **范围**：响应用户对 0.8.8 与原型差距的反馈，在 main（HEAD `9bfe3549`）及 stable worktree（HEAD `903da514`）分别修改展示层。保留既有本地重构、两条分支原生 loader/action 和 `ui-mockups/`，未提交、暂存、推送、打标签、发布或部署。
+- **改动**：总览提取为 `app/components/overview.tsx`，去掉 1152px 居中限宽，对齐标题、健康条、四统计卡、双列面板及快捷入口；健康条取实际 Headscale 版本，设置入口沿用角色和配置可读性。节点与密钥统计保持真实来源。同步修正紫色方形 Logo、靛蓝主按钮、顶栏/侧栏/页脚、通用标题/统计卡及居中登录外壳。子网路由仅去掉正文限宽。
+- **视觉验证**：以 stable 的实际 Overview/Header/Sidebar/Footer/Shell 和通用控件组件加明确标注的固定数据，使用 Chrome 检查 1912、1440、390 像素共 11 组场景。总览正文左起 222px、宽 1660px，统计卡 404.5×81.8125px、面板 823×154.46875px，与隐藏演示说明条后的原型一致；浅深色、空数据、受限菜单、异常健康状态无横向页面溢出或脚本错误，部署路径、URL 显隐、移动导航及 Escape 关闭检查通过。登录只验证外壳与示例表单，非完整登录路由验收；不伪造 Headscale API。
+- **本地检查**：Node 24.11.1 / pnpm 10.4.0，两分支类型检查、lint、应用构建、翻译检查、每分支 18 项仓库脚本测试通过；main 330、stable 320 项单测通过。stable `i18n:release` 翻译范围检查通过，该检查不代表可以发布。main 文档首轮 /api/search.data 预渲染失败，相同源码单独重跑通过；stable 文档构建通过。只更新本轮选定的翻译/源码复核指纹，补入新展示组件和此前遗漏的相关路由/侧栏扫描范围。
+- **集成限制**：尝试 main 权限套件及 stable 设置/DNS 集成，均在容器运行时初始化失败（本机无 Docker）；未完成真实 Headscale 登录、路由权限、业务操作或 SSH 验收。固定数据截图不能替代这些检查，旧版本 CI 也不作为本轮结果。
+- **文档和待办**：新增 [逐页对照清单](./UI-REVIEW-2026-12-18.md)，明确设备/详情、认证密钥、ACL、子网、用户、DNS、设置、移动端、注册抽屉、SSH、成员接入、登录、关联和异常状态的未完成项。两份手册补充视觉验收规则；CHANGELOG 记录本轮修复。浏览器脚本、截图和尺寸记录保存在本机忽略目录 `.cache/prototype-review/`。本轮只完成总览和公共外壳阶段，**全站原型对齐尚未完成**；下步按清单继续展示层修正并进行真实数据验收。
+- **English**: Corrected the overview and shared shell against the finalized prototype on both native branches. Eleven fixed-data browser scenarios, local unit/type/lint/app-build/translation checks and documentation builds passed; the first main docs build required an unchanged-source retry. Real Headscale integration was blocked by the missing container runtime. Per-page visual work is explicitly tracked as incomplete. No commit, push, release or deployment.
+
+## 2026-12-18：对照运行截图核实 0.8.8 与原型的差异
+
+- 用户提供同尺寸的运行版与原型总览截图。本轮仅对照源码和截图，未修改应用、原型、标签或镜像。
+- 已确认总览的 `mx-auto max-w-6xl` 将正文限制为 1152px，而原型 `.main` 使用剩余宽度及左右 30px 内边距。该限制同时存在于发布前的 main 和 0.8.8，不能归因于稳定线移植。Logo、卡片阴影与圆角、在线统计强调色、快捷入口及健康信息也未完整还原原型。
+- DNS 和设置导航由权限及 `configAvailable` 条件控制，截图本身不能确定用户服务器配置。原型的演示导航、说明条和静态样例数值不能直接作为真实业务页面验收值。用户已要求中文，语言开关移除符合该要求。
+- 纠正此前“已按原型完成”的表述。已完成的功能、构建与运行测试不能证明视觉一致，之前缺少登录后总览同视口的视觉验收。
+
+## 2026-12-18：管理界面重构正式发布 v0.8.8-zh
+
+- 用户已明确授权提交、推送并按 0.8.7 流程正式发布 0.8.8，取代此前“暂不提交”的要求。重构已适配到 stable 的上游 Headplane 0.8.3 原生服务端和工具链。保留原型与 main 本地重构工作区，未操作生产。
+- 正式源码为 `903da514205fd0c5c53360c0590301349047c314`，Git 标签 `v0.8.8-zh`。已发布并锁定 [GitHub Release](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.8-zh)，包含源码 ZIP/tar.gz 入口、双语根目录和归档文档、镜像清单及 SHA256SUMS。
+- 正式镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8`，支持 amd64 和 arm64，摘要 `sha256:f78f5e274b06fc8aa5fb1ef888b134e7eacacfca5326c2d316ac29fef19c79e1`。latest 和 0.8 已指向同一摘要。v0.8.7 和原镜像摘要保留。
+- 同一源码的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50242219437)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50242218297)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50242218654) 和 [Release](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50243726427) 全部成功。320 单测、18 项发行脚本测试、288 项集成测试通过，16 项按适用范围跳过。双架构覆盖稳定线全部七个 Headscale 版本的运行、健康、登录后访问及匿名拉取验收。发行附件已下载并独立核对校验和。
+- 本次还修正了直接依赖声明及集成测试上下文、注释和请求编码。main 的发行验收工具已同步为按 interfaceLocale 检查界面语言，提交 d6622a58、9bfe3549 均已推送，9bfe3549 的完整 CI 通过。main 的应用重构和本地记录仍保留未提交状态。
+- **English**　Published immutable v0.8.8-zh from stable `903da514205fd0c5c53360c0590301349047c314`. All exact-source workflows and both architectures' real Headscale and anonymous pull checks passed. Public documentation assets, checksums, image platforms and moving aliases were independently verified. No production deployment.
+
+## 2026-12-18：交付 Linux amd64 离线测试镜像
+
+- 根据用户选择，从 `main` 的 `83bac2dc` 加未提交工作区构建 `headplane:preview-20261218-01`，保留现有应用及原型。用户在自己的 Docker 服务器上测试，收到明确反馈后再提交代码。本次未暂存、提交、打标签、推送、修改 stable 或发布到仓库。
+- 本地包位于 `.cache/preview-20261218-01/headplane-preview-20261218-01-linux-amd64.zip`，同目录下 `dist/` 提供 tar、校验文件、启动脚本及中文说明。镜像 tar 的 SHA-256 为 `b8b2e3163f7eddefbc56701b16fc6b671d7f67f46cc011d2c3d352b50eab3d46`。示例使用回环端口 13000，独立数据卷和用户指定的真实 Headscale。
+- 本机没有 Docker，使用 Node 24.11.1、pnpm 10.4.0、Go 1.27.3 交叉编译和项目的 DERP 补丁，按最终镜像配置在 distroless Node.js 24 基础层上组装。330 项单测、应用构建、crane validate、镜像导出、二进制架构、脚本语法、ZIP 和文件摘要校验通过。提取的应用可在本地 Node 24 独立启动，Chrome 验证桌面及移动中文登录和预览版本标识，五个管理路由跳转、WASM 校验及静态资源加载通过。未实际执行 docker load 和容器启动，真实 Headscale 登录与业务验证待服务器测试。
+- **English**　Prepared an offline Linux amd64 preview for server testing. The archive and extracted app were verified locally. Docker runtime and authenticated checks are pending. Wait for the user's test results before committing.
+
+## 2026-12-18：优化 main 前端，管理界面固定使用简体中文
+
+- **范围**　按用户要求保留现有页面结构、登录页双栏、配色和 `ui-mockups/` 原型文件。移除登录及管理页语言开关，Web 请求使用简体中文，保留既有语言资源和文档。设备列表仍在前端分页，提供 10、20、50、100 和全部，默认 20。恢复 Git 和 Docker 对 `.workbuddy/` 的忽略。
+- **总览**　链接由 React Router 解析部署路径。健康状态来自应用布局，按网段汇总已批准子网，认证密钥与密钥页共用权限范围及版本兼容逻辑，统计失败时不显示为零。
+- **策略**　子网路由页按权限获取策略，仅返回相关条目和必要的编辑数据。客户端提交单条修改，服务端检查原策略摘要，保留其他规则和 HuJSON 注释，拒绝有损编辑。访问控制页也提交摘要，保留冲突草稿。同一服务实例内串行处理策略写入。Headscale 缺少条件写入，其他实例或外部工具仍可能在检查与写入之间修改策略。旧版 ACL 表单兼容不带摘要的保存。
+- **验证**　Node 24.11.1、pnpm 10.4.0。修正 Windows 下 cn 的 glob 引号。330 项单测、17 项仓库脚本测试、类型检查、lint、应用与文档构建及翻译检查通过。Chrome 使用英文浏览器首选项和旧英文偏好，1440 与 390 像素下登录页显示中文且无横向溢出，空密钥提示为中文，五个受保护路由重定向到 `/admin/login`。开发版容器检查预期英文与中文浏览器均显示中文，稳定版仍要求双语。变更文件格式检查通过，工作区另有 424 个既有 CRLF 文件，在临时副本按 LF 检查均通过，未批量修改源文件。全量集成在 Windows 执行 `build.sh` 时失败，三组路由集成测试因缺少容器运行时未能启动，未验收真实 Headscale 和登录后页面。未提交、推送或发布，未修改 stable。
+- **English**　Kept the existing layout and pinned the development web UI to Simplified Chinese. Scoped subnet data by permission, protected approver edits, and corrected dashboard metrics, links and pagination. Local checks passed. Container tests and signed-in browser checks remain outstanding.
+
+## 2026-12-18：复核完整前端重构
+
+- **范围 / Scope**：审查 main `83bac2dc` 工作区中现有重构和 `ui-mockups/` 定稿，保持应用代码、原型和 stable 工作区原样。本次仅记录审查结果，无提交或发行。
+- **发现 / Findings**：子网路由 loader 仅要求 `read_machines` 却返回完整策略。自动批准者从载入的快照提交整份策略，会覆盖其他会话的更新，并静默丢失 HuJSON 注释。总览绝对链接跳出默认 `/admin`，认证密钥统计使用管理 API 密钥数据，健康标签固定为正常。
+- **原型 / Prototype**：分组侧栏、设备统计和分页、ACL 分标签、子网路由独立入口、认证密钥双标签及设置二级导航已见实现。Chrome 对照 1440px 桌面登录页，应用仍在左侧显示表单并保留右侧动画，原型为居中卡片。390px 下登录页无横向溢出，实际浅／深色值与原型配色一致。设备列表实现前端 10／25／50／100 分页，原型规定 10／20／50／100／全部。
+- **验证 / Verification**：325 项单测、应用构建、文档构建、lint、格式与 diff 检查通过。Windows 的 `pretypecheck` glob 无匹配，改用 `cn build --content app` 后重新生成路由类型和运行 `tsc --noEmit` 通过。翻译检查报告 101 项，含新增／变更复核、旧例外和中文技术名。真实 Headscale 权限套件因无容器运行时在初始化失败。隔离的本机应用确认未登录访问四个管理路由时重定向登录，已登录页面和真实 Headscale 场景未验收。
+- **English**：Reviewed the current main workspace against the finalized prototype. Release readiness is blocked by policy read authorization, whole-policy save conflicts, overview routes and localization. Local builds and unit tests passed. Browser verification covered signed-out routes and the login layout. No release was made.
+
+## 2026-12-18：main 按 ui-mockups 原型重构 UI（未提交）
+
+- **范围 / Scope**：用户要求以 `ui-mockups/` 敲定的 v2 "Slate & Indigo" 原型为准重做 UI。按用户明确选择，先完整备份再撤销 main 上原有 27 改+4 新增未提交改动（备份在 `.cache/ui-backup-20261218/`，含 `tracked.patch` 与 4 个未跟踪文件），从干净 `main HEAD`（`83bac2dc`）重做。保留全部服务端逻辑（loader/action/权限/i18n），只改 UI 层。
+- **改动 / Changes**：
+  - 设计系统：`app/tokens.css` 全量替换为原型配色（浅 `#f7f9fc`/`#4f46e5`、深 `#0d1220`/`#8b93ff`）；`app/tailwind.css` 圆角上调贴近原型。
+  - 外壳：新增 `app/layout/sidebar.tsx`（概览/网络/访问与安全/系统分组侧栏 + 移动抽屉）；`app/layout/app.tsx` 改全宽侧栏布局并在 access 增加 authKeys；`app/layout/header.tsx` 去掉顶部 tabs、改由侧栏承载导航。
+  - 路由/导航：`app/routes.ts` 新增 `/overview`、`/subnet-routes`；`app/i18n/en.ts`、`zh-CN.ts` 补总览/子网路由文案与导航键。
+  - 新页：`app/routes/overview.tsx`（健康条+4统计卡+需关注+快捷入口，数据取现有 nodes/users/apiKeys API）；`app/routes/subnet-routes.tsx`（网关汇总+自动批准者，复用 `groupSubnetRoutes` 与 `parsePolicy`，路由审批仍引导到设备详情）。
+  - 工具配置：`.oxfmtrc.json`、`.oxlintrc.json` 将未被跟踪的 `ui-mockups/**` 加入 ignorePatterns，避免原型 HTML 的语法/格式干扰仓库校验。
+  - 结构性补齐（用户确认原型定稿后追加）：新增通用 `app/components/stat-card.tsx`；设备列表加 4 统计卡 + 前端分页（每页 10/25/50/100）；ACL 从 7 标签改为原型 8 标签（访问/授权/SSH/标签别名/高级策略/编辑文件/预览更改/预览规则），给 `rules-editor.tsx` 加 `only` 参数按分区渲染并共享同一 policy 草稿，子网路由标签移除（已独立成菜单），加 4 统计卡；设置二级导航改为原型卡片化 sticky subnav；认证密钥页加"注册设备密钥/生成预认证密钥"两标签（服务器地址、接入命令、生成入口）。设备详情/DNS/用户/SSH/登录/关联/错误页核对后确认结构已对齐原型，仅随全局 token 生效。
+  - 4 处残余差异补齐（用户要求全部按原型定稿）：① 自动批准者编辑移到子网路由页（该页新增 `action = aclAction` + `clientAction = toastClientAction`，复用 `AutoApproverDialog`/`RowActions`，支持增/改/删并保存整份 policy；ACL 的标签别名标签不再显示自动批准者）；② ACL 授权规则加前端分页（10/20/50/全部，范围文本 + 上一页/下一页，`Section` 增加 `footer` 槽）；③ 认证密钥"注册设备密钥"标签加“注册设备（粘贴注册密钥）”弹窗 `dialogs/register-device.tsx`（复用 `/machines` action 的 register intent，按 `write_machines` 权限 `canRegister` 显示）；④ 设备页移除"添加/注册设备"入口并删除 `machines/dialogs/new.tsx`。
+- **验证 / Verification**：`tsc --noEmit`、`pnpm run build`、`pnpm run lint`（0 error）、`oxfmt --check`、`pnpm test:unit` 38 文件 325 项全通过。真实浏览器（系统 Chrome + Playwright）截图核对登录页：浅色 accent `#4f46e5`、canvas `#f7f9fc`，深色 accent `#8b93ff`，与原型逐值一致；dev server 探测 `/admin/overview`、`/admin/subnet-routes`、`/admin/machines`、`/admin/acls` 均返回 302（未认证重定向，路由注册正确）。主布局页需认证与 Headscale，未做端到端渲染；开发服务、临时配置与截图已清理。
+- **未解决 / Next**：未提交、未合并、未发布、未操作生产。新路由 `/overview`（ui_access）、`/subnet-routes`（read_machines + 新增 save/check intent）的权限需在有 Docker 时跑集成 `permissions.test.ts` 复核。
+- **English**：Rebuilt main's UI from the clean HEAD against the finalized ui-mockups prototype: v2 Slate & Indigo tokens, grouped sidebar shell, full-width layout, two new pages, plus structural parity (device stats/pagination, ACL 8 tabs/stats, settings card subnav, auth-key two tabs), preserving all server logic. Typecheck, build, lint, format and 325 unit tests pass; browser screenshots confirm the tokens. No commit, release or production action.
+
 ## 2026-11-22：会话目录、文档归并和提交工具
 
 - **任务 / Scope**：建立 `session/` 统一入口，移动两份交接手册，集中保存后续优化记录，清理重复／失效文档并提交 GitHub。

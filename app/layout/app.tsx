@@ -23,6 +23,7 @@ import ErrorPage from "./error-page";
 import Footer from "./footer";
 import Header from "./header";
 import Scrollbar from "./scrollbar";
+import { Sidebar } from "./sidebar";
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -98,6 +99,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
     return {
       access: {
+        authKeys:
+          auth.can(principal, Capabilities.generate_authkeys) ||
+          auth.can(principal, Capabilities.generate_own_authkeys),
         dns: auth.can(principal, Capabilities.read_network),
         machines: auth.can(principal, Capabilities.read_machines),
         policy: auth.can(principal, Capabilities.read_policy),
@@ -123,28 +127,31 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <>
+    <div className="app-shell">
       <Header
         access={loaderData.access}
         configAvailable={loaderData.configAvailable}
         user={loaderData.user}
       />
-      <main className="container mt-4 mb-24 overscroll-contain">
-        {!loaderData.isHealthy && (
-          <Callout
-            className="mb-4"
-            icon={<CloudOff />}
-            title={t("error.connectionTitle")}
-            variant="error"
-          >
-            {t("error.staleData")}
-          </Callout>
-        )}
-        <Outlet />
-      </main>
+      <div className="app-body">
+        <Sidebar access={loaderData.access} configAvailable={loaderData.configAvailable} />
+        <main className="app-main overscroll-contain">
+          {!loaderData.isHealthy && (
+            <Callout
+              className="mb-4"
+              icon={<CloudOff />}
+              title={t("error.connectionTitle")}
+              variant="error"
+            >
+              {t("error.staleData")}
+            </Callout>
+          )}
+          <Outlet />
+        </main>
+      </div>
       <Footer isDebug={loaderData.isDebug} baseUrl={loaderData.baseUrl} />
       <Scrollbar />
-    </>
+    </div>
   );
 }
 
@@ -157,13 +164,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <>
+    <div className="app-shell">
       <Header access={data.access} configAvailable={data.configAvailable} user={data.user} />
-      <main className="container mt-4 mb-24">
-        <PageError error={error} />
-      </main>
+      <div className="app-body">
+        <Sidebar access={data.access} configAvailable={data.configAvailable} />
+        <main className="app-main">
+          <PageError error={error} />
+        </main>
+      </div>
       <Footer baseUrl={data.baseUrl} isDebug={data.isDebug} />
       <Scrollbar />
-    </>
+    </div>
   );
 }

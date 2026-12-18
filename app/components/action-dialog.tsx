@@ -16,6 +16,7 @@ import { useI18n } from "~/i18n/provider";
 import type { ActionResult } from "~/utils/form";
 
 export interface ActionDialogProps {
+  placement?: "center" | "drawer";
   title: string;
   description?: React.ReactNode;
   submitLabel: string;
@@ -34,6 +35,7 @@ export interface ActionDialogProps {
 
 export default function ActionDialog({
   title,
+  placement,
   description,
   submitLabel,
   intent,
@@ -88,6 +90,7 @@ export default function ActionDialog({
 
   return (
     <Root
+      placement={placement}
       onOpenChange={handleOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
       open={(open ?? internalOpen) && !isDone}
