@@ -42,7 +42,12 @@ describe.for(HS_VERSIONS)(
         principal: await auth.require(request),
         api,
       }));
-      async function args(locale: "en" | "zh-CN", policy?: string, asMember = false) {
+      async function args(
+        locale: "en" | "zh-CN",
+        policy?: string,
+        asMember = false,
+        revision?: string,
+      ) {
         return {
           request: new Request("http://headplane.test/acls", {
             method: policy === undefined ? "GET" : "PATCH",
@@ -50,7 +55,10 @@ describe.for(HS_VERSIONS)(
               Cookie: `${asMember ? memberCookie : ownerCookie}; ${(await setLocale(locale)).split(";")[0]}`,
               "Accept-Language": locale === "en" ? "zh-CN" : "en",
             },
-            body: policy === undefined ? undefined : new URLSearchParams({ policy }),
+            body:
+              policy === undefined
+                ? undefined
+                : new URLSearchParams({ policy, ...(revision ? { revision } : {}) }),
           }),
           context,
           params: {},
@@ -115,21 +123,9 @@ describe.for(HS_VERSIONS)(
             approvers: [],
             suggestions: [],
           });
-          const conflicting = (await args(locale, raw)) as unknown as Parameters<
-            typeof aclAction
-          >[0];
-          const submitted = await conflicting.request.formData();
-          submitted.set("revision", loaded.revision);
           const changed = raw + "\n// another session\n";
           await api.policy.set(changed);
-          const denied = await aclAction({
-            ...conflicting,
-            request: new Request("http://headplane.test/acls", {
-              method: "POST",
-              headers: conflicting.request.headers,
-              body: submitted,
-            }),
-          });
+          const denied = await aclAction(await args(locale, raw, false, loaded.revision));
           expect(denied.init?.status).toBe(409);
           expect((await api.policy.get()).policy).toBe(changed);
           await api.policy.set(raw);
