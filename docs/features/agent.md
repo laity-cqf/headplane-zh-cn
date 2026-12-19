@@ -125,3 +125,9 @@ the browser if the nodes have Tailscale SSH enabled.
     <img class="light-only" src="../assets/machine-light.png" />
     <figcaption>Machine page</figcaption>
 </figure>
+
+## Client information and private CAs
+
+Machines show their version/OS column even before the Agent is enabled. Enable it to supply real client details and Browser SSH host information. The Agent page shows consecutive failures and its node key; opening it or syncing requires machine-read permission. An Agent that has not completed its first sync is not reported as healthy.
+
+The Agent inherits extra CA files from `NODE_EXTRA_CA_CERTS` and `headscale.tls_cert_path`, while retaining public certificate roots. The certificate paths must be readable by the Agent. Peers without Tailscale addresses are skipped instead of stopping the entire sync.

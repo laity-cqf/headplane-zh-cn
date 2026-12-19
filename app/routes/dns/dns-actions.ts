@@ -12,7 +12,23 @@ import { Capabilities } from "~/server/web/roles";
 
 import type { Route } from "./+types/overview";
 
-export async function dnsAction({ request, context }: Route.ActionArgs) {
+const pendingWrites = new WeakMap<object, Promise<void>>();
+
+export function dnsAction(args: Route.ActionArgs) {
+  const config = args.context.get(headscaleConfigContext);
+  const previous = pendingWrites.get(config) ?? Promise.resolve();
+  const result = previous.then(() => applyDNSAction(args));
+  pendingWrites.set(
+    config,
+    result.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return result;
+}
+
+async function applyDNSAction({ request, context }: Route.ActionArgs) {
   const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const headscale = context.get(headscaleContext);
@@ -26,17 +42,58 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
     return data({ success: false }, 403);
   }
 
-  if (!headscaleConfig.writable()) {
-    return data({ success: false }, 403);
-  }
-
   const formData = await request.formData();
   const action = formData.get("action_id")?.toString();
   if (!action) {
     return data({ success: false }, 400);
   }
 
+  const recordAction = action === "add_record" || action === "remove_record";
+  if (recordAction ? !headscaleConfig.recordsWritable() : !headscaleConfig.writable()) {
+    return data({ success: false }, 403);
+  }
+
   switch (action) {
+    case "reorder_ns":
+    case "reorder_domain": {
+      const config = headscaleConfig.getDNSConfig();
+      const split = formData.get("split_name")?.toString();
+      const current =
+        action === "reorder_domain"
+          ? config.searchDomains
+          : split === "global"
+            ? config.nameservers
+            : split && Object.hasOwn(config.splitDns, split)
+              ? config.splitDns[split]
+              : undefined;
+      if (!current) return data({ success: false, message: t("features.dns.invalid") }, 400);
+      if (formData.get("baseline") !== JSON.stringify(current)) {
+        return data({ success: false, message: t("features.dns.conflict") }, 409);
+      }
+      const item = formData.get("item")?.toString();
+      const direction = formData.get("direction");
+      const from = item === undefined ? -1 : current.indexOf(item);
+      const to = from + (direction === "up" ? -1 : 1);
+      if (
+        !["up", "down"].includes(String(direction)) ||
+        from < 0 ||
+        to < 0 ||
+        to >= current.length
+      ) {
+        return data({ success: false, message: t("features.dns.invalid") }, 400);
+      }
+      const ordered = [...current];
+      [ordered[from], ordered[to]] = [ordered[to], ordered[from]];
+      const path =
+        action === "reorder_domain"
+          ? "dns.search_domains"
+          : split === "global"
+            ? "dns.nameservers.global"
+            : 'dns.nameservers.split."' + split + '"';
+      await headscaleConfig.patch([{ path, value: ordered }]);
+      await integration?.onConfigChange(headscale);
+      return { message: t("features.dns.reordered") };
+    }
     case "rename_tailnet": {
       const newName = formData.get("new_name")?.toString();
       if (!newName) {
@@ -79,6 +136,11 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
       }
 
       if (splitName === "global") {
+        if (!config.nameservers.includes(ns))
+          return data({ success: false, message: t("features.dns.conflict") }, 409);
+        if (config.nameservers.length === 1 && config.overrideDns) {
+          return data({ success: false, message: t("features.dns.keepNameserver") }, 400);
+        }
         const servers = config.nameservers.filter((i) => i !== ns);
 
         await headscaleConfig.patch([
@@ -89,6 +151,9 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
         ]);
       } else {
         const splits = config.splitDns;
+        if (!Object.hasOwn(splits, splitName) || !splits[splitName].includes(ns)) {
+          return data({ success: false, message: t("features.dns.conflict") }, 409);
+        }
         const servers = splits[splitName].filter((i) => i !== ns);
 
         await headscaleConfig.patch([
@@ -142,6 +207,8 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
         return data({ success: false }, 400);
       }
 
+      if (!config.searchDomains.includes(domain))
+        return data({ success: false, message: t("features.dns.conflict") }, 409);
       const domains = config.searchDomains.filter((i) => i !== domain);
       await headscaleConfig.patch([
         {
@@ -187,11 +254,7 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
         value: "",
       });
 
-      if (!restart) {
-        return;
-      }
-
-      await integration?.onConfigChange(headscale);
+      if (restart) await integration?.onConfigChange(headscale);
       return { message: t("dns.success.recordRemoved") };
     }
     case "add_record": {
@@ -209,11 +272,7 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
         value: recordValue,
       });
 
-      if (!restart) {
-        return;
-      }
-
-      await integration?.onConfigChange(headscale);
+      if (restart) await integration?.onConfigChange(headscale);
       return { message: t("dns.success.recordAdded") };
     }
     case "override_dns": {
@@ -222,7 +281,11 @@ export async function dnsAction({ request, context }: Route.ActionArgs) {
         return data({ success: false }, 400);
       }
 
+      if (override !== "true" && override !== "false") return data({ success: false }, 400);
       const overrideValue = override === "true";
+      if (overrideValue && !headscaleConfig.getDNSConfig().nameservers.length) {
+        return data({ success: false, message: t("features.dns.needNameserver") }, 400);
+      }
       await headscaleConfig.patch([
         {
           path: "dns.override_local_dns",

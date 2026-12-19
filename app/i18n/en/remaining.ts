@@ -1,4 +1,24 @@
 export default {
+  "features.policy.format": "Format HuJSON",
+  "features.policy.syntax": "Invalid policy at character {offset}: {reason}",
+  "features.config.title": "Connect the Headscale configuration",
+  "features.config.setup":
+    "Mount the Headscale YAML file in Headplane and set {setting} to its path inside Headplane, then restart Headplane.",
+  "features.config.write":
+    "DNS and server settings need this file. Editing also needs write access; configure an integration or restart Headscale manually after changes.",
+  "features.agent.title": "Client version and operating system",
+  "features.agent.setup":
+    "Enable the Headplane Agent to collect client versions, operating systems and Browser SSH information. This requires Headscale 0.28+ and headscale.api_key.",
+  "features.agent.errors": "Consecutive sync failures: {count}",
+  "features.agent.nodeKey": "Agent node key: {key}",
+  "features.dns.moveUp": "Move {name} up",
+  "features.dns.moveDown": "Move {name} down",
+  "features.dns.reordered": "DNS order saved successfully",
+  "features.dns.conflict": "This DNS list changed. Refresh the page before trying again.",
+  "features.dns.invalid": "Invalid DNS order. Refresh the page and try again.",
+  "features.dns.keepNameserver":
+    "Add a global nameserver or turn off local DNS override before removing the last one.",
+  "features.dns.needNameserver": "Add a global nameserver before overriding local DNS.",
   "dns.dragInstructions":
     "To pick up a search domain, press Space. Use the arrow keys to move, Space to drop, or Escape to cancel. This only previews the order locally.",
   "dns.dragRole": "sortable search domain",
@@ -12,7 +32,7 @@ export default {
   "dns.viewForbidden":
     "You do not have permission to view this page. Please contact your administrator.",
   "dns.readOnly":
-    "The Headscale configuration is read-only. You cannot make changes to the configuration",
+    "The Headscale configuration is read-only. Server DNS settings cannot be changed; a separately writable records file can still be edited.",
   "dns.noPermission":
     "Your permissions do not allow you to modify the DNS settings for this tailnet.",
   "dns.page": "DNS",

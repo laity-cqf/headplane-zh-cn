@@ -22,6 +22,7 @@
     "app/components/code-block.tsx",
     "app/components/dialog.tsx",
     "app/components/error-banner.tsx",
+    "app/components/headscale-config-notice.tsx",
     "app/components/input.tsx",
     "app/components/language-switch.tsx",
     "app/components/menu.tsx",
@@ -72,6 +73,7 @@
     "app/routes/dns/components/manage-ns.tsx",
     "app/routes/dns/components/manage-records.tsx",
     "app/routes/dns/components/rename-tailnet.tsx",
+    "app/routes/dns/components/reorder.tsx",
     "app/routes/dns/components/toggle-magic.tsx",
     "app/routes/dns/dialogs/add-ns.tsx",
     "app/routes/dns/dialogs/add-record.tsx",
@@ -130,6 +132,7 @@
     "app/routes/users/user-actions.ts",
     "app/utils/acl-policy.ts",
     "app/utils/host-info.ts",
+    "app/utils/policy-source.ts",
     "app/utils/time.ts",
     "app/utils/user.ts",
     "docs/.vitepress/config.ts",
@@ -252,6 +255,10 @@
     {
       "english": "docs/features/headscale-029.md",
       "chinese": "docs/zh-CN/features/headscale-029.md"
+    },
+    {
+      "english": "docs/features/upstream-parity.md",
+      "chinese": "docs/zh-CN/features/upstream-parity.md"
     }
   ]
 }

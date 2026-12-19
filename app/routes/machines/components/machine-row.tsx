@@ -111,21 +111,18 @@ export default function MachineRow({
           </Menu>
         </div>
       </td>
-      {/* We pass undefined when agents are not enabled */}
-      {isAgent !== undefined ? (
-        <td className="py-2">
-          {node.hostInfo !== undefined ? (
-            <>
-              <p className="leading-snug">{hinfo.getTSVersion(node.hostInfo, locale)}</p>
-              <p className="max-w-48 truncate text-sm opacity-50">
-                {hinfo.getOSInfo(node.hostInfo, locale)}
-              </p>
-            </>
-          ) : (
-            <p className="text-sm opacity-50">{t("common.unknown")}</p>
-          )}
-        </td>
-      ) : undefined}
+      <td className="py-2">
+        {node.hostInfo !== undefined ? (
+          <>
+            <p className="leading-snug">{hinfo.getTSVersion(node.hostInfo, locale)}</p>
+            <p className="max-w-48 truncate text-sm opacity-50">
+              {hinfo.getOSInfo(node.hostInfo, locale)}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm opacity-50">{t("common.unknown")}</p>
+        )}
+      </td>
       <td className="py-2">
         <div className="flex items-start gap-x-1">
           <StatusCircle className="mt-0.5 h-4 w-4" isOnline={node.online && !node.expired} />

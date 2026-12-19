@@ -15,3 +15,13 @@ OIDC 可按邮箱域名、用户组和用户限制认证。某类列表为空时
 ## Headplane Agent {#headplane-agent}
 
 [Agent](/zh-CN/features/agent) 仍要求 Headscale 0.28+ 及 headscale.api_key。页面翻译未启用、等待批准、健康、同步时间与数量及错误状态。已知诊断附中文解释，未知错误和原始详情继续显示。切换语言不会触发同步。
+
+## 功能入口 {#feature-availability}
+
+有权限的账号即使未挂载 Headscale YAML，也可以进入设置。认证密钥、认证审批及 Agent 状态分别依赖各自权限、API 和版本条件，不要求读取 YAML。DNS 和 Headscale 服务器设置会说明配置要求，不再直接消失；只读设置仍不可编辑。
+
+设备列表始终显示版本／系统列。“未知”表示可选 Agent 尚未提供信息。进入**设置 → Agent 设置**可查看未启用或同步失败的原因。需要 Headscale 0.28+，设置 `headscale.api_key` 和 `integration.agent.enabled: true`，并保留 Agent 工作目录。不会根据节点名称猜测客户端版本或操作系统。
+
+## 身份提供商管理 {#identity-provider-management}
+
+身份提供商的用户管理页与 `oidc.issuer` 不同时，可以设置 `oidc.manage_url`。用户页的提供商链接会打开此地址；不设置时保留原有 issuer 链接。此设置不改变登录端点。

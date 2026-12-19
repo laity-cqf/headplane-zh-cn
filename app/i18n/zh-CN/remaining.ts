@@ -1,5 +1,25 @@
 import type en from "../en/remaining";
 export default {
+  "features.policy.format": "格式化 HuJSON",
+  "features.policy.syntax": "策略第 {offset} 个字符存在语法错误：{reason}",
+  "features.config.title": "连接 Headscale 配置文件",
+  "features.config.setup":
+    "将 Headscale YAML 文件挂载到 Headplane，在 {setting} 中填写该文件在 Headplane 内的路径，然后重启 Headplane。",
+  "features.config.write":
+    "DNS 和服务器设置需要读取此文件。编辑还需要写入权限；保存后通过集成或手动完整重启 Headscale。",
+  "features.agent.title": "客户端版本与操作系统",
+  "features.agent.setup":
+    "启用 Headplane Agent 后可读取客户端版本、操作系统和浏览器 SSH 信息。需要 Headscale 0.28+，并配置 headscale.api_key。",
+  "features.agent.errors": "连续同步失败：{count} 次",
+  "features.agent.nodeKey": "Agent 节点密钥：{key}",
+  "features.dns.moveUp": "上移 {name}",
+  "features.dns.moveDown": "下移 {name}",
+  "features.dns.reordered": "DNS 顺序已保存",
+  "features.dns.conflict": "DNS 列表已被修改，请刷新页面后重试。",
+  "features.dns.invalid": "DNS 排序无效，请刷新页面后重试。",
+  "features.dns.keepNameserver":
+    "请先添加全局 DNS 服务器或关闭本地 DNS 覆盖，再删除最后一个全局服务器。",
+  "features.dns.needNameserver": "覆盖本地 DNS 前，请先添加全局 DNS 服务器。",
   "dns.dragInstructions":
     "按空格键选中搜索域，用方向键移动，再按空格键放下，按 Escape 取消。排序仅在本地预览。",
   "dns.dragRole": "可排序的搜索域",
@@ -11,7 +31,7 @@ export default {
   "agent.error.deleteNodeTimeout": "Headscale 删除节点超时",
   "dns.noConfig": "未提供 Headscale 配置。",
   "dns.viewForbidden": "没有查看此页面的权限，请联系管理员。",
-  "dns.readOnly": "Headscale 配置为只读，无法修改配置。",
+  "dns.readOnly": "Headscale 配置为只读，无法修改服务器 DNS 设置；单独可写的记录文件仍可编辑。",
   "dns.noPermission": "当前账号没有修改此 Tailnet 的 DNS 设置的权限。",
   "dns.page": "DNS 设置",
   "dns.magic": "Magic DNS",

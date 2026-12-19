@@ -121,11 +121,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
     <>
-      <Header
-        access={loaderData.access}
-        configAvailable={loaderData.configAvailable}
-        user={loaderData.user}
-      />
+      <Header access={loaderData.access} user={loaderData.user} />
       <main className="container mt-4 mb-24 overscroll-contain">
         {!loaderData.isHealthy && (
           <StatusBanner

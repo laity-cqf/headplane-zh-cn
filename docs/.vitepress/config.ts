@@ -49,6 +49,7 @@ function sidebar(chinese: boolean): DefaultTheme.SidebarItem[] {
         },
         item("Access Control", "访问控制", "/features/acls"),
         item("Headscale 0.29", "Headscale 0.29", "/features/headscale-029"),
+        item("Upstream feature comparison", "上游功能对比", "/features/upstream-parity"),
         item("DNS", "DNS", "/features/dns"),
         item("Settings", "设置", "/features/settings"),
         item("Headplane Agent", "Headplane Agent", "/features/agent"),

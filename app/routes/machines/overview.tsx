@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 import Code from "~/components/code";
 import Input from "~/components/input";
 import Link from "~/components/link";
+import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
 import Tooltip from "~/components/tooltip";
 import { getLocale } from "~/i18n/locale.server";
@@ -85,6 +86,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
           nodeKey: agents?.agentNodeKey(),
         }
       : undefined,
+    agentEnabled: agentsFeature.state === "enabled",
     headscaleUserId: isUserPrincipal(principal) ? principal.user.headscaleUserId : undefined,
     existingTags: sortAssignableTags(nodes, policy),
     // `undefined` keeps the tag dialog from flagging every tag as undeclared.
@@ -304,6 +306,14 @@ export default function Page({ loaderData }: Route.ComponentProps) {
               )}
         </span>
       </div>
+      {!loaderData.agentEnabled && (
+        <Notice title={t("features.agent.title")}>
+          {t("features.agent.setup")}{" "}
+          <Link styled to="/settings/agent">
+            {t("settings.agentSettings")}
+          </Link>
+        </Notice>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-160 table-auto rounded-lg">
           <thead className="text-mist-600 dark:text-mist-300">
@@ -380,37 +390,34 @@ export default function Page({ loaderData }: Route.ComponentProps) {
                   ) : undefined}
                 </div>
               </th>
-              {/* We only want to show the version column if there are agents */}
-              {loaderData.agent !== undefined ? (
-                <th
-                  aria-sort={
-                    sortField === "version"
-                      ? sortDirection === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
-                  className="pb-2 text-xs font-bold uppercase"
+              <th
+                aria-sort={
+                  sortField === "version"
+                    ? sortDirection === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="pb-2 text-xs font-bold uppercase"
+              >
+                <button
+                  aria-label={t("machines.sortVersion")}
+                  className={cn(
+                    "flex items-center gap-x-1 cursor-pointer",
+                    "hover:text-mist-900 dark:hover:text-mist-100",
+                  )}
+                  onClick={() => handleSort("version")}
+                  type="button"
                 >
-                  <button
-                    aria-label={t("machines.sortVersion")}
-                    className={cn(
-                      "flex items-center gap-x-1 cursor-pointer",
-                      "hover:text-mist-900 dark:hover:text-mist-100",
-                    )}
-                    onClick={() => handleSort("version")}
-                    type="button"
-                  >
-                    {t("machines.version")}
-                    {sortField === "version" &&
-                      (sortDirection === "asc" ? (
-                        <ChevronUp className="h-3 w-3" />
-                      ) : (
-                        <ChevronDown className="h-3 w-3" />
-                      ))}
-                  </button>
-                </th>
-              ) : undefined}
+                  {t("machines.version")}
+                  {sortField === "version" &&
+                    (sortDirection === "asc" ? (
+                      <ChevronUp className="h-3 w-3" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3" />
+                    ))}
+                </button>
+              </th>
               <th
                 aria-sort={
                   sortField === "lastSeen"
@@ -452,10 +459,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
           >
             {filteredAndSortedNodes.length === 0 ? (
               <tr>
-                <td
-                  className="py-8 text-center text-mist-500"
-                  colSpan={loaderData.agent !== undefined ? 6 : 5}
-                >
+                <td className="py-8 text-center text-mist-500" colSpan={5}>
                   {t("machines.empty")}
                 </td>
               </tr>

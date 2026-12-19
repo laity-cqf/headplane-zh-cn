@@ -156,5 +156,26 @@ export function scanHuJson(input: string): { stripped: string; hasComments: bool
     output += char;
   }
 
-  return { stripped: output.replace(/,\s*([}\]])/g, "$1"), hasComments };
+  // Remove only comma tokens outside strings. A string like ",}" is data.
+  let stripped = "";
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < output.length; i++) {
+    const char = output[i];
+    if (inString) {
+      stripped += char;
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    if (char === ",") {
+      let next = i + 1;
+      while (next < output.length && /\s/.test(output[next])) next++;
+      if (output[next] === "}" || output[next] === "]") continue;
+    }
+    stripped += char;
+  }
+  return { stripped, hasComments };
 }
