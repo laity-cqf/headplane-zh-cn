@@ -1,69 +1,137 @@
-import { Form } from "react-router";
+import { Info } from "lucide-react";
+import { Form, useSubmit } from "react-router";
 
 import Button from "~/components/button";
+import Link from "~/components/link";
+import Switch from "~/components/switch";
+import TableList from "~/components/table-list";
+import Tooltip from "~/components/tooltip";
 import { useI18n } from "~/i18n/provider";
+import cn from "~/utils/cn";
 
 import AddNS from "../dialogs/add-ns";
+
 interface Props {
   nameservers: Record<string, string[]>;
   overrideLocalDns: boolean;
   isDisabled: boolean;
 }
-export default function ManageNS({ nameservers, isDisabled }: Props) {
+
+export default function ManageNS({ nameservers, isDisabled, overrideLocalDns }: Props) {
   const { t } = useI18n();
   return (
-    <section className="ui-panel">
-      <header className="ui-panel-head">
-        <div>
-          <h2>{t("dns.nameservers")}</h2>
-          <p>{t("dns.nameserversDescription")}</p>
-        </div>
-        <AddNS nameservers={nameservers} isDisabled={isDisabled} />
-      </header>
-      {Object.entries(nameservers).flatMap(([group, servers]) =>
-        servers.map((ns, index) => (
-          <div className="ui-row" key={group + ns}>
-            <div className="ui-setting-main">
-              <span className="font-mono">{ns}</span>{" "}
-              <span className="ui-badge">{group === "global" ? t("dns.globalNs") : group}</span>
+    <div className="flex w-full flex-col sm:w-2/3">
+      <h1 className="mb-4 text-2xl font-medium">{t("dns.nameservers")}</h1>
+      <p>
+        {t("dns.nameserversDescription")}{" "}
+        <Link external styled to="https://tailscale.com/kb/1054/dns">
+          {t("common.learnMore")}
+        </Link>
+      </p>
+      <div className="mt-4">
+        {Object.keys(nameservers).map((key) => (
+          <NameserverList
+            isDisabled={isDisabled}
+            isGlobal={key === "global"}
+            key={key}
+            name={key}
+            nameservers={nameservers}
+            overrideLocalDns={overrideLocalDns}
+          />
+        ))}
+
+        {isDisabled ? undefined : <AddNS nameservers={nameservers} />}
+      </div>
+    </div>
+  );
+}
+
+interface ListProps {
+  isGlobal: boolean;
+  isDisabled: boolean;
+  nameservers: Record<string, string[]>;
+  overrideLocalDns: boolean;
+  name: string;
+}
+
+function NameserverList({ isGlobal, isDisabled, nameservers, overrideLocalDns, name }: ListProps) {
+  const { t } = useI18n();
+  const list = isGlobal ? nameservers.global : nameservers[name];
+  const submit = useSubmit();
+
+  if (list.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="mb-8">
+      <div className="mb-2 flex items-center justify-between">
+        {isGlobal ? (
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-md font-medium opacity-80">{t("dns.globalNs")}</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <Tooltip
+                content={
+                  <>
+                    {t("dns.overrideDescription")}{" "}
+                    <Link external styled to="https://tailscale.com/kb/1054/dns#global-nameservers">
+                      {t("common.learnMore")}
+                    </Link>
+                  </>
+                }
+              >
+                <Info className="size-4" />
+              </Tooltip>
+              <p>{t("dns.override")}</p>
+              <Switch
+                className="h-[15px] w-[23px] p-0.5"
+                defaultChecked={overrideLocalDns}
+                disabled={isDisabled}
+                label={t("dns.overrideLabel")}
+                name="override_dns"
+                onCheckedChange={(v) => {
+                  submit(
+                    {
+                      action_id: "override_dns",
+                      override_dns: v ? "true" : "false",
+                    },
+                    {
+                      method: "POST",
+                    },
+                  );
+                }}
+                switchClassName="h-[9px] w-[9px]"
+              />
             </div>
-            <Form method="POST" className="flex items-center gap-1">
-              <input type="hidden" name="split_name" value={group} />
-              <input type="hidden" name="ns" value={ns} />
-              <input type="hidden" name="action_id" value="move_ns" />
-              <Button
-                size="sm"
-                name="direction"
-                value="up"
-                aria-label={t("dns.moveUp", { item: ns })}
-                disabled={isDisabled || index === 0}
-              >
-                ↑
-              </Button>
-              <Button
-                size="sm"
-                name="direction"
-                value="down"
-                aria-label={t("dns.moveDown", { item: ns })}
-                disabled={isDisabled || index === servers.length - 1}
-              >
-                ↓
-              </Button>
-            </Form>
-            <Form method="POST">
-              <input type="hidden" name="action_id" value="remove_ns" />
-              <input type="hidden" name="ns" value={ns} />
-              <input type="hidden" name="split_name" value={group} />
-              <Button size="sm" className="text-bad" disabled={isDisabled} type="submit">
-                {t("common.remove")}
-              </Button>
-            </Form>
           </div>
-        )),
-      )}
-      {Object.values(nameservers).every((a) => a.length === 0) && (
-        <p className="ui-panel-empty">{t("common.none")}</p>
-      )}
-    </section>
+        ) : (
+          <h2 className="text-md font-medium opacity-80">{name}</h2>
+        )}
+      </div>
+      <TableList>
+        {list.length > 0
+          ? list.map((ns) => (
+              <TableList.Item key={ns}>
+                <p className="font-mono text-sm">{ns}</p>
+                <Form method="POST">
+                  <input name="action_id" type="hidden" value="remove_ns" />
+                  <input name="ns" type="hidden" value={ns} />
+                  <input name="split_name" type="hidden" value={isGlobal ? "global" : name} />
+                  <Button
+                    className={cn(
+                      "shrink-0 whitespace-nowrap px-2 py-1 rounded-md",
+                      "text-red-500 dark:text-red-400",
+                    )}
+                    disabled={isDisabled}
+                    type="submit"
+                  >
+                    {t("common.remove")}
+                  </Button>
+                </Form>
+              </TableList.Item>
+            ))
+          : undefined}
+      </TableList>
+    </div>
   );
 }

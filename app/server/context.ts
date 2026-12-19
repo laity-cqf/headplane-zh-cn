@@ -192,7 +192,7 @@ async function buildAgents(
 
   const manager = await createAgentManager(
     agentConfig,
-    config.headscale,
+    config.headscale.url,
     apiClient,
     supportsTagOnlyKeys,
     db,

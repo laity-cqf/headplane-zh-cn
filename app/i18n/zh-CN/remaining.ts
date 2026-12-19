@@ -125,7 +125,6 @@ export default {
   "authKeys.error.permission": "没有管理预授权密钥的权限。",
   "authKeys.error.user": "未找到用户。",
   "authKeys.error.own": "没有管理此用户预授权密钥的权限。",
-  "authKeys.error.tagsForbidden": "没有为预授权密钥添加 ACL 标签的权限。",
   "settings.error.action": "表单数据中缺少 `action_id` 字段。",
   "authKeys.error.userOrTag": "必须指定用户或 ACL 标签。",
   "authKeys.error.expiry": "表单数据中缺少 `expiry` 字段。",

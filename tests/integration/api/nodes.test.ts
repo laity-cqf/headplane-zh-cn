@@ -22,10 +22,7 @@ function registerRequest(registerKey: string) {
 }
 
 function actionContext(api: Awaited<ReturnType<typeof getRuntimeClient>>) {
-  const auth = {
-    can: vi.fn(() => true),
-    nodeAccess: vi.fn(() => "full"),
-  };
+  const auth = { can: vi.fn(() => true), canManageNode: vi.fn(() => true) };
   const liveStore = { refresh: vi.fn() };
   const principal = { id: "integration-user" };
   const context = new RouterContextProvider();
@@ -131,7 +128,7 @@ describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version
         } as never),
       ).rejects.toMatchObject({ data: expect.stringContaining(expected), init: { status: 400 } });
     }
-    auth.nodeAccess.mockReturnValue("none");
+    auth.canManageNode.mockReturnValue(false);
     await expect(
       machineAction({
         request: await machineRequest("rename", workingNodeId, { name: "forbidden-name" }, "zh-CN"),
@@ -141,30 +138,6 @@ describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version
     ).rejects.toMatchObject({ data: "没有操作此设备的权限", init: { status: 403 } });
     expect(liveStore.refresh).not.toHaveBeenCalled();
     expect((await client.nodes.get(workingNodeId)).givenName).toBe(before.givenName);
-  });
-
-  test("machine owners cannot change tags or approved routes", async () => {
-    const client = await getRuntimeClient(version);
-    const before = await client.nodes.get(workingNodeId);
-    const { context, auth } = actionContext(client);
-    auth.nodeAccess.mockReturnValue("owner");
-
-    for (const [action, fields] of [
-      ["update_tags", { tags: "tag:server" }],
-      ["update_routes", { routes: "10.0.0.0/24", enabled: "true" }],
-    ] as const) {
-      await expect(
-        machineAction({
-          request: await machineRequest(action, workingNodeId, fields, "en"),
-          context,
-          params: {},
-        } as never),
-      ).rejects.toMatchObject({ init: { status: 403 } });
-    }
-
-    const after = await client.nodes.get(workingNodeId);
-    expect(after.tags).toEqual(before.tags);
-    expect(after.approvedRoutes).toEqual(before.approvedRoutes);
   });
 
   test("tag failures preserve Headscale's actual status and diagnostic in either language", async () => {

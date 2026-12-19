@@ -86,21 +86,6 @@ Headplane automatically discovers OIDC endpoints from your issuer's
 `/.well-known/openid-configuration`. If your IdP does not support discovery,
 you'll need to set the endpoints manually.
 
-### Headscale sign-in restrictions
-
-When Headplane can read Headscale's configuration, its SSO callback also checks
-`oidc.allowed_domains`, `oidc.allowed_groups` and `oidc.allowed_users`. This
-keeps Headplane sign-in aligned with Headscale. Configure the IdP to return the
-email and group claims used by those lists. If groups are only available from
-the UserInfo endpoint, include the provider's groups scope in `oidc.scope`.
-
-On Headscale 0.28 and newer, `oidc.email_verified_required` also applies to
-domain and user allowlists. Existing Headplane owners and the first account
-needed to initialize an empty installation can still sign in to recover access.
-When `oidc.disable_api_key_login` is enabled, direct API-key login is refused
-while OIDC discovery is healthy; API-key login remains available if the provider
-cannot be reached.
-
 ### Non-standard Subject Claims
 
 Some providers do not return the standard OIDC `sub` claim in the ID token.

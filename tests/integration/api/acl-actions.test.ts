@@ -4,7 +4,6 @@ import { describe, expect, onTestFinished, test } from "vitest";
 import { setLocale } from "~/i18n/locale.server";
 import { aclAction } from "~/routes/acls/acl-action";
 import { aclLoader } from "~/routes/acls/acl-loader";
-import { loader as subnetLoader } from "~/routes/subnet-routes";
 import {
   authContext,
   headscaleContext,
@@ -29,9 +28,6 @@ describe.for(HS_VERSIONS)(
       const member = await auth.findOrCreateUser("acl-member", { name: "Member" });
       const ownerCookie = (await auth.createOidcSession(owner, { name: "Owner" })).split(";")[0];
       const memberCookie = (await auth.createOidcSession(member, { name: "Member" })).split(";")[0];
-      const viewer = await auth.findOrCreateUser("acl-viewer", { name: "Viewer" });
-      await auth.reassignUser(viewer, "viewer");
-      const viewerCookie = (await auth.createOidcSession(viewer, { name: "Viewer" })).split(";")[0];
       const context = new RouterContextProvider();
       const store = createLiveStore([nodesResource, usersResource]);
       onTestFinished(() => store.dispose());
@@ -42,12 +38,7 @@ describe.for(HS_VERSIONS)(
         principal: await auth.require(request),
         api,
       }));
-      async function args(
-        locale: "en" | "zh-CN",
-        policy?: string,
-        asMember = false,
-        revision?: string,
-      ) {
+      async function args(locale: "en" | "zh-CN", policy?: string, asMember = false) {
         return {
           request: new Request("http://headplane.test/acls", {
             method: policy === undefined ? "GET" : "PATCH",
@@ -55,10 +46,7 @@ describe.for(HS_VERSIONS)(
               Cookie: `${asMember ? memberCookie : ownerCookie}; ${(await setLocale(locale)).split(";")[0]}`,
               "Accept-Language": locale === "en" ? "zh-CN" : "en",
             },
-            body:
-              policy === undefined
-                ? undefined
-                : new URLSearchParams({ policy, ...(revision ? { revision } : {}) }),
+            body: policy === undefined ? undefined : new URLSearchParams({ policy }),
           }),
           context,
           params: {},
@@ -109,26 +97,6 @@ describe.for(HS_VERSIONS)(
           expect(loaded.access).toBe(true);
           expect(loaded.writable).toBe(true);
           expect(loaded.policy).toBe(raw);
-          const limitedArgs = await args(locale);
-          const limited = await subnetLoader({
-            ...(limitedArgs as object),
-            request: new Request("http://headplane.test/subnet-routes", {
-              headers: { Cookie: viewerCookie },
-            }),
-          } as never);
-          expect(limited).not.toHaveProperty("policy");
-          expect(limited).toMatchObject({
-            canReadPolicy: false,
-            canEditPolicy: false,
-            approvers: [],
-            suggestions: [],
-          });
-          const changed = raw + "\n// another session\n";
-          await api.policy.set(changed);
-          const denied = await aclAction(await args(locale, raw, false, loaded.revision));
-          expect(denied.init?.status).toBe(409);
-          expect((await api.policy.get()).policy).toBe(changed);
-          await api.policy.set(raw);
           expect(loaded.routesLoaded).toBe(true);
           expect(loaded.canEditGrants).toBe(version.startsWith("0.29."));
           const parsed = parsePolicy(loaded.policy, locale);

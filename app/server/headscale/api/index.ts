@@ -37,7 +37,6 @@ export interface Headscale {
   readonly capabilities: Capabilities;
   /** True if the Headscale server's `/health` endpoint returns 200. */
   health(): Promise<boolean>;
-  withPolicyWrite<T>(write: () => Promise<T>): Promise<T>;
   /** Build an API client bound to a specific Headscale API key. */
   client(apiKey: string): HeadscaleClient;
   /** Stop background work and close the underlying HTTP agent. */
@@ -74,7 +73,6 @@ export async function createHeadscale(opts: CreateHeadscaleOptions): Promise<Hea
   let detected = false;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
-  let policyWrites = Promise.resolve();
 
   function settle(parsed: ServerVersion) {
     version = parsed;
@@ -146,14 +144,6 @@ export async function createHeadscale(opts: CreateHeadscaleOptions): Promise<Hea
       return capabilities;
     },
     health: () => transport.health(),
-    withPolicyWrite(write) {
-      const result = policyWrites.then(write);
-      policyWrites = result.then(
-        () => undefined,
-        () => undefined,
-      );
-      return result;
-    },
     client(apiKey) {
       return {
         nodes: makeNodeApi(transport, capabilities, apiKey),

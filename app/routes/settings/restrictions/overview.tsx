@@ -2,7 +2,6 @@ import { data } from "react-router";
 
 import Link from "~/components/link";
 import Notice from "~/components/notice";
-import PageHeader from "~/components/page-header";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { useI18n } from "~/i18n/provider";
@@ -54,8 +53,14 @@ export default function Page({ loaderData: { access, writable, settings } }: Rou
   const isDisabled = writable ? !access : true;
 
   return (
-    <div className="ui-panel ui-restrictions">
-      <div className="w-full">
+    <div className="flex max-w-(--breakpoint-lg) flex-col gap-4">
+      <div className="flex w-full flex-col sm:w-2/3">
+        <p className="text-md mb-4">
+          <Link className="font-medium" to="/settings">
+            {t("settings.title")}
+          </Link>
+          <span className="mx-2">/</span> {t("restrictions.title")}
+        </p>
         {!access ? (
           <Notice title={t("restrictions.restricted")} variant="warning">
             {t("restrictions.noPermission")}
@@ -65,17 +70,13 @@ export default function Page({ loaderData: { access, writable, settings } }: Rou
             {t("restrictions.readOnly")}
           </Notice>
         ) : undefined}
-        <PageHeader
-          description={
-            <>
-              {t("restrictions.description")}{" "}
-              <Link external styled to="https://headscale.net/stable/ref/oidc/#basic-configuration">
-                {t("common.learnMore")}
-              </Link>
-            </>
-          }
-          title={t("restrictions.title")}
-        />
+        <h1 className="mt-4 mb-2 text-2xl font-medium">{t("restrictions.title")}</h1>
+        <p>
+          {t("restrictions.description")}{" "}
+          <Link external styled to="https://headscale.net/stable/ref/oidc/#basic-configuration">
+            {t("common.learnMore")}
+          </Link>
+        </p>
       </div>
       <RestrictionTable isDisabled={isDisabled} type="domain" values={settings.domains}>
         <AddDomain domains={settings.domains} isDisabled={isDisabled} />

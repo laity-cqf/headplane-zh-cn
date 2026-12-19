@@ -34,8 +34,6 @@ services:
 
 > `headscale.tls_cert_path` 的作用更窄：它将 Headscale API 连接固定到一个特定证书，绕过其余信任库。需要只接受该证书时可使用它；仅需增加受信任 CA 时，应使用 `NODE_EXTRA_CA_CERTS`。
 
-连接公共 DERP 服务器的 [Agent](/zh-CN/features/agent) 也会信任这两个配置指定的证书，并保留系统 CA。
-
 ## TLS 终止 {#tls-termination}
 
 同时设置 `server.tls_cert_path` 和 `server.tls_key_path` 后，Headplane 可自行处理 TLS。两个路径必须指向 Headplane 可读取的 PEM 文件。

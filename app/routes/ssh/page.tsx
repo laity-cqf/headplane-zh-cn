@@ -1,11 +1,11 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { data, isRouteErrorResponse, type ShouldRevalidateFunction } from "react-router";
 
 import Button from "~/components/button";
-import Callout from "~/components/callout";
+import Card from "~/components/card";
 import Code from "~/components/code";
-import SSHFrame from "~/components/ssh-frame";
+import LanguageSwitch from "~/components/language-switch";
 import StatusBanner from "~/components/status-banner";
 import { getLocale } from "~/i18n/locale.server";
 import { Message, useI18n } from "~/i18n/provider";
@@ -74,20 +74,12 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   }
 
   if (!node.online) {
-    return {
-      hostname,
-      machineId: node.id,
-      username,
-      offline: true,
-      node: undefined,
-      compatibilityWarning,
-    };
+    return { hostname, username, offline: true, node: undefined, compatibilityWarning };
   }
 
   if (!username) {
     return {
       hostname,
-      machineId: node.id,
       username: undefined,
       offline: false,
       node: undefined,
@@ -116,7 +108,6 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   const controlURL = config.headscale.public_url ?? config.headscale.url;
   return {
     hostname,
-    machineId: node.id,
     username,
     offline: false,
     node: {
@@ -161,29 +152,40 @@ export const links: Route.LinksFunction = () => [
 export default function Page(props: Route.ComponentProps) {
   return (
     <>
+      <SSHLanguageSwitch />
       <SSHPage {...props} />
     </>
   );
 }
 
+function SSHLanguageSwitch() {
+  return (
+    <div className="fixed right-4 bottom-4 z-[70] rounded-lg bg-white/95 shadow-sm dark:bg-mist-900/95">
+      <LanguageSwitch />
+    </div>
+  );
+}
+
 function SSHPage({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
-  const { hostname, machineId, username, offline, node, compatibilityWarning } = loaderData;
+  const { hostname, username, offline, node, compatibilityWarning } = loaderData;
 
   if (offline) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <SSHFrame hostname={hostname} machineId={machineId} prompt>
-          <div className="flex flex-col gap-3">
-            <Callout title={t("ssh.offline.title", { hostname })} variant="error">
-              {t("ssh.offline.description")}
-            </Callout>
-            <Button onClick={() => window.location.reload()} variant="primary">
+        <div className="flex h-screen w-screen items-center justify-center bg-black">
+          <Card className="w-screen" variant="flat">
+            <div className="flex items-center justify-between gap-4">
+              <Card.Title>{t("ssh.offline.title", { hostname })}</Card.Title>
+              <WifiOff className="mb-2 h-6 w-6 text-red-500" />
+            </div>
+            <Card.Text>{t("ssh.offline.description")}</Card.Text>
+            <Button className="mt-8 w-full" onClick={() => window.location.reload()}>
               {t("ssh.retry")}
             </Button>
-          </div>
-        </SSHFrame>
+          </Card>
+        </div>
       </>
     );
   }
@@ -192,7 +194,7 @@ function SSHPage({ loaderData }: Route.ComponentProps) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <UserPrompt hostname={hostname} machineId={machineId} />
+        <UserPrompt hostname={hostname} />
       </>
     );
   }
@@ -200,7 +202,7 @@ function SSHPage({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-      <SSHConsole hostname={hostname} machineId={machineId} username={username} node={node} />
+      <SSHConsole hostname={hostname} username={username} node={node} />
     </>
   );
 }
@@ -214,7 +216,7 @@ function BrowserSSHCompatibilityBanner({
   if (!warning) return null;
 
   return (
-    <div className="relative z-10 mx-auto mb-4 max-w-2xl">
+    <div className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-2xl">
       <StatusBanner
         variant="warning"
         title={t("ssh.compatibility.title", { version: warning.version })}
@@ -230,12 +232,10 @@ function BrowserSSHCompatibilityBanner({
 
 function SSHConsole({
   hostname,
-  machineId,
   username,
   node,
 }: {
   hostname: string;
-  machineId: string;
   username: string;
   node: { ipAddress: string; controlURL: string; preAuthKey: string; ephemeralHostname: string };
 }) {
@@ -276,37 +276,29 @@ function SSHConsole({
   }, [node, hostname]);
 
   return (
-    <SSHFrame
-      hostname={hostname}
-      machineId={machineId}
-      username={username}
-      address={node.ipAddress}
-      status={sshStatus(status, hostname, locale)}
+    <div
+      role="region"
+      aria-label={t("ssh.terminal", { username, hostname })}
+      className="fixed inset-0 flex flex-col bg-black"
     >
-      <div
-        role="region"
-        aria-label={t("ssh.terminal", { username, hostname })}
-        className="relative flex min-h-0 flex-1 flex-col bg-black"
-      >
-        {!connected && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="size-8 animate-spin text-mist-200" />
-              <p className="text-sm text-mist-400">{sshStatus(status, hostname, locale)}</p>
-            </div>
+      {!connected && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="size-8 animate-spin text-mist-200" />
+            <p className="text-sm text-mist-400">{sshStatus(status, hostname, locale)}</p>
           </div>
-        )}
+        </div>
+      )}
 
-        {ipn && (
-          <Ghostty
-            ipn={ipn}
-            username={username}
-            ipAddress={node.ipAddress}
-            onConnected={onConnected}
-          />
-        )}
-      </div>
-    </SSHFrame>
+      {ipn && (
+        <Ghostty
+          ipn={ipn}
+          username={username}
+          ipAddress={node.ipAddress}
+          onConnected={onConnected}
+        />
+      )}
+    </div>
   );
 }
 
@@ -319,7 +311,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <>
-      <SSHErrorBoundary {...routeError} />
+      <SSHLanguageSwitch />
+      <div className="flex h-screen w-screen items-center justify-center">
+        <SSHErrorBoundary {...routeError} />
+      </div>
     </>
   );
 }

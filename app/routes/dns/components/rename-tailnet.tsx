@@ -1,9 +1,10 @@
 import Button from "~/components/button";
+import Code from "~/components/code";
 import Dialog, { DialogPanel } from "~/components/dialog";
 import Input from "~/components/input";
 import Text from "~/components/text";
 import Title from "~/components/title";
-import { useI18n } from "~/i18n/provider";
+import { Message, useI18n } from "~/i18n/provider";
 
 import { useNativeValidation } from "../../users/use-native-validation";
 
@@ -16,11 +17,24 @@ export default function RenameTailnet({ name, isDisabled }: Props) {
   const { t } = useI18n();
   const validation = useNativeValidation();
   return (
-    <div className="ui-row">
-      <div className="ui-setting-main">
-        <h3 className="font-semibold">{t("dns.tailnetTitle")}</h3>
-        <p className="text-muted mt-1 font-mono text-xs">{name}</p>
-      </div>{" "}
+    <div className="flex w-full flex-col gap-y-4 sm:w-2/3">
+      <h1 className="mb-2 text-2xl font-medium">{t("dns.tailnetTitle")}</h1>
+      <p>
+        <Message
+          id="dns.tailnetDescription"
+          values={{ address: <Code>{t("dns.deviceDomain", { domain: name })}</Code> }}
+        />
+      </p>
+      <Input
+        className="w-3/5 text-sm font-medium"
+        readOnly
+        label={t("dns.tailnetTitle")}
+        labelHidden
+        onFocus={(event) => {
+          (event.target as HTMLInputElement).select();
+        }}
+        value={name}
+      />
       <Dialog>
         <Button disabled={isDisabled}>{t("dns.rename")}</Button>
         <DialogPanel isDisabled={isDisabled}>

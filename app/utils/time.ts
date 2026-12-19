@@ -32,22 +32,3 @@ export function formatTimeDelta(date: Date, locale: Locale = defaultLocale): str
     duration: new Intl.ListFormat(locale, { style: "short", type: "unit" }).format(parts),
   });
 }
-
-export function formatDateTime(date: Date, locale: Locale = defaultLocale): string {
-  return date.toLocaleString(locale);
-}
-export function formatTimeUntil(date: Date, locale: Locale = defaultLocale): string {
-  const seconds = Math.max(0, Math.floor((date.getTime() - Date.now()) / 1000));
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [
-    ["year", 31536000],
-    ["month", 2592000],
-    ["day", 86400],
-    ["hour", 3600],
-    ["minute", 60],
-  ];
-  const selected = units.find(([, size]) => seconds >= size) ?? (["second", 1] as const);
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
-    Math.floor(seconds / selected[1]),
-    selected[0],
-  );
-}

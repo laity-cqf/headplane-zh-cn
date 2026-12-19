@@ -46,33 +46,29 @@ function Dialog(props: DialogProps) {
 
 export interface DialogPanelProps {
   children: React.ReactNode;
-  placement?: "center" | "drawer";
   variant?: "normal" | "destructive" | "unactionable";
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
   method?: HTMLFormMethod;
-  action?: string;
   isDisabled?: boolean;
 }
 
 function Panel(props: DialogPanelProps) {
   const { t } = useI18n();
-  const { children, onSubmit, isDisabled, variant, action, method = "POST" } = props;
+  const { children, onSubmit, isDisabled, variant, method = "POST" } = props;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   return (
     <AlertDialog.Popup
       className={cn(
-        "ui-modal flex w-full max-w-[680px] flex-col",
-        props.placement === "drawer" ? "max-h-dvh" : "max-h-[90dvh]",
+        "flex w-full max-w-lg flex-col rounded-xl p-4",
+        "max-h-[90dvh]",
         "outline-hidden",
-        "bg-surface",
-        props.placement === "drawer" && "ui-drawer w-[min(540px,100vw)] max-w-none",
+        "bg-white dark:bg-mist-900",
         "border border-mist-200 dark:border-mist-800",
         "shadow-overlay",
       )}
     >
       <Form
-        action={action}
         method={method ?? "POST"}
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
@@ -118,14 +114,14 @@ function DialogOverlay({ children }: { children: React.ReactNode }) {
     <AlertDialog.Portal>
       <AlertDialog.Backdrop
         className={cn(
-          "fixed inset-0 z-50 h-screen w-screen",
-          "bg-backdrop",
+          "fixed inset-0 z-20 h-screen w-screen",
+          "bg-mist-900/30 dark:bg-mist-950/60",
           "transition-opacity duration-100",
         )}
       />
       <div
         className={cn(
-          "fixed inset-0 z-[51] h-screen w-screen",
+          "fixed inset-0 z-20 h-screen w-screen",
           "flex items-center justify-center p-4",
         )}
       >

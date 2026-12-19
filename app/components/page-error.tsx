@@ -1,4 +1,3 @@
-import { Lock, SearchX } from "lucide-react";
 import { RefreshCw, ServerOff } from "lucide-react";
 import { isRouteErrorResponse, useRevalidator } from "react-router";
 
@@ -11,10 +10,10 @@ import { ErrorBanner } from "./error-banner";
 
 interface PageErrorProps {
   error: unknown;
-  page?: string;
+  page: string;
 }
 
-export default function PageError({ error, page = "" }: PageErrorProps) {
+export default function PageError({ error, page }: PageErrorProps) {
   const { t } = useI18n();
   const { revalidate, state } = useRevalidator();
   const pageKeys = {
@@ -28,24 +27,9 @@ export default function PageError({ error, page = "" }: PageErrorProps) {
     ? t(pageKeys[page as keyof typeof pageKeys])
     : page;
 
-  if (isRouteErrorResponse(error) && (error.status === 403 || error.status === 404)) {
-    const Icon = error.status === 403 ? Lock : SearchX;
-    return (
-      <div className="ui-error-state">
-        <Icon className="text-muted size-8" />
-        <h2 className="mt-4 font-semibold">
-          {t(error.status === 403 ? "error.forbiddenTitle" : "error.notFoundTitle")}
-        </h2>
-        <p className="text-muted mt-1 text-xs">
-          {t(error.status === 403 ? "error.forbiddenDescription" : "error.notFoundDescription")}
-        </p>
-      </div>
-    );
-  }
-
   if (isRouteErrorResponse(error) && isConnectionError(error.data)) {
     return (
-      <div className="ui-error-state">
+      <div className="flex flex-col items-center justify-center py-24 text-center">
         <ServerOff className={cn("h-12 w-12", "text-mist-400 dark:text-mist-500")} />
         <h2 className="mt-4 text-lg font-semibold">
           {t("common.pageUnavailable", { page: pageName })}

@@ -1,6 +1,6 @@
 # Settings on the 0.8 release line
 
-The web interface uses Simplified Chinese. Open **Auth keys** from Access and security; its existing /settings/auth-keys address is retained. **Settings** opens Headscale settings when configuration permission is available, or Agent otherwise. Settings subpages use the same card layout and secondary navigation.
+Settings, pre-auth keys, authentication restrictions and the Headplane Agent support English and Simplified Chinese. The original permissions, filters, version capabilities and request fields remain unchanged.
 
 ## Pre-auth keys
 

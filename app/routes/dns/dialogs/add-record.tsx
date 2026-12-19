@@ -17,11 +17,10 @@ const recordSchema = type({
 });
 
 interface Props {
-  isDisabled?: boolean;
   records: { name: string; type: "A" | "AAAA" | string; value: string }[];
 }
 
-export default function AddRecord({ records, isDisabled }: Props) {
+export default function AddRecord({ records }: Props) {
   const { t } = useI18n();
   const form = useForm({
     schema: recordSchema,
@@ -51,7 +50,7 @@ export default function AddRecord({ records, isDisabled }: Props) {
 
   return (
     <Dialog>
-      <Button disabled={isDisabled}>{t("dns.addRecord")}</Button>
+      <Button>{t("dns.addRecord")}</Button>
       <DialogPanel onSubmit={() => form.reset()}>
         <Title>{t("dns.addRecord")}</Title>
         <Text>{t("dns.addRecordDescription")}</Text>

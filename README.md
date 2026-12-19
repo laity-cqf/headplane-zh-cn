@@ -1,13 +1,13 @@
 # Headplane zh-CN (unofficial fork)
 
-[Session entry and maintenance history](./session/README.md)
+> This fork is pinned to community v0.8.4-zh. Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`. Later frontend rebuild releases are withdrawn; upgrades and new releases are paused.
 
 This is `laity-cqf/headplane-zh-cn`, a community-maintained English and
 Simplified Chinese fork of [tale/headplane](https://github.com/tale/headplane).
 It is not an official Chinese release of Headplane, Headscale, or Tailscale.
 The upstream [MIT license](./LICENSE) and original copyright notices are retained.
 
-This is the **0.8 release line**. The dashboard and sign-in page use Simplified Chinese. Documentation remains available in English and Simplified Chinese. Community maintenance release `v0.8.8-zh` includes the completed management interface refactor on the Headplane 0.8.3 base. It retains the Headscale 0.29 visual controls for node capabilities, application Grants, policy tests, SSH reauthentication, authentication approvals and lifecycle/HA/client settings, plus JSON/HuJSON ACL/Grants editing and the subnet gateway list. Deploy `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.8` (amd64/arm64) after publication. Grants require Headscale 0.29 or later. See [GitHub Releases](https://github.com/laity-cqf/headplane-zh-cn/releases) for source and documentation snapshots. Bilingual docs stay in the repository and Release snapshots; no hosted documentation site is deployed.
+This is the **0.8 release line**. All application modules and the complete VitePress documentation support English and Simplified Chinese. Translation and container acceptance have passed. Community maintenance release `v0.8.4-zh` adds Headscale 0.29 visual controls for node capabilities, application Grants, policy tests, SSH reauthentication, authentication approvals and lifecycle/HA/client settings. JSON/HuJSON ACL/Grants editing and the subnet gateway list remain available. Its upstream base remains 0.8.2; deploy `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` (amd64/arm64) after it is available in GitHub Releases. Grants require Headscale 0.29 or later. See [GitHub Releases](https://github.com/laity-cqf/headplane-zh-cn/releases) for source and documentation snapshots. Bilingual docs stay in the repository and Release snapshots; no hosted documentation site is deployed.
 See [release-line maintenance](./docs/features/language.md) for scope and acceptance status.
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
@@ -16,7 +16,7 @@ See [release-line maintenance](./docs/features/language.md) for scope and accept
 
 Maintenance uses fixed `main` (development) and `stable` (latest stable upstream) branches.
 Community tags such as `v0.8.2-zh` preserve source, documentation and image digests;
-new upstream versions do not require new maintenance branches. See the [fork release guide](./session/MAINTENANCE.md).
+new upstream versions do not require new maintenance branches. See the [fork release guide](./.github/FORK_SETUP.zh-CN.md).
 
 > A feature-complete web UI for [Headscale](https://headscale.net)
 

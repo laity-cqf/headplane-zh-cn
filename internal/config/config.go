@@ -13,7 +13,6 @@ type Config struct {
 }
 
 const (
-	CAFilesEnv      = "HEADPLANE_AGENT_CA_FILES"
 	DebugEnv        = "HEADPLANE_AGENT_DEBUG"
 	HostnameEnv     = "HEADPLANE_AGENT_HOSTNAME"
 	TSControlURLEnv = "HEADPLANE_AGENT_TS_SERVER"
@@ -38,10 +37,6 @@ func Load() (*Config, error) {
 	}
 
 	if err := validateRequired(c); err != nil {
-		return nil, err
-	}
-
-	if err := trustExtraCAs(os.Getenv(CAFilesEnv)); err != nil {
 		return nil, err
 	}
 

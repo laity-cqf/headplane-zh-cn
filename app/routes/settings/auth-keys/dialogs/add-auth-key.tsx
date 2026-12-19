@@ -170,18 +170,16 @@ export default function AddAuthKey({
             />
           )}
 
-          {!selfServiceOnly && (
-            <Input
-              className="mb-2"
-              description={t("authKeys.tagsDescription")}
-              {...validation.field("acl_tags", "validation.required")}
-              required={tagOnly}
-              label={t("authKeys.tags")}
-              onChange={(value) => setTags(value)}
-              placeholder="server, prod"
-              value={tags}
-            />
-          )}
+          <Input
+            className="mb-2"
+            description={t("authKeys.tagsDescription")}
+            {...validation.field("acl_tags", "validation.required")}
+            required={tagOnly}
+            label={t("authKeys.tags")}
+            onChange={(value) => setTags(value)}
+            placeholder="server, prod"
+            value={tags}
+          />
           <NumberInput
             defaultValue={90}
             description={t("authKeys.expiryDescription")}

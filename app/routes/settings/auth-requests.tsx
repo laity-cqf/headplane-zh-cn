@@ -22,17 +22,11 @@ export default function AuthRequestsPage() {
   const { supported } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   return (
-    <div className="ui-panel">
-      <header className="ui-panel-head">
-        <div>
-          <h2>{t("control.auth.title")}</h2>
-          <p>{t("control.auth.description")}</p>
-        </div>
-      </header>
-      <p className="text-muted px-4 pt-4 text-xs">
-        {t(supported ? "control.auth.noList" : "policy29.version")}
-      </p>
-      <fetcher.Form className="ui-panel-body flex flex-col gap-4" method="post">
+    <div className="flex max-w-2xl flex-col gap-4">
+      <h1 className="text-2xl font-medium">{t("control.auth.title")}</h1>
+      <p>{t("control.auth.description")}</p>
+      <p className="text-sm">{t(supported ? "control.auth.noList" : "policy29.version")}</p>
+      <fetcher.Form className="flex flex-col gap-4" method="post">
         <Input
           autoComplete="off"
           description={t("control.auth.idDescription")}
@@ -48,7 +42,6 @@ export default function AuthRequestsPage() {
             name="intent"
             type="submit"
             value="approve"
-            variant="primary"
           >
             {t("control.auth.approve")}
           </Button>
@@ -57,7 +50,6 @@ export default function AuthRequestsPage() {
             name="intent"
             type="submit"
             value="reject"
-            variant="danger"
           >
             {t("control.auth.reject")}
           </Button>

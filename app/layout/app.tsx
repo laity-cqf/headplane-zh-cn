@@ -1,8 +1,7 @@
-import { CloudOff } from "lucide-react";
 import { Outlet, redirect, type ShouldRevalidateFunction } from "react-router";
 
-import Callout from "~/components/callout";
 import { ErrorBanner } from "~/components/error-banner";
+import StatusBanner from "~/components/status-banner";
 import { useI18n } from "~/i18n/provider";
 import {
   appConfigContext,
@@ -21,8 +20,6 @@ import log from "~/utils/log";
 import type { Route } from "./+types/app";
 import Footer from "./footer";
 import Header from "./header";
-import Scrollbar from "./scrollbar";
-import { Sidebar } from "./sidebar";
 
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -98,9 +95,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
     return {
       access: {
-        authKeys:
-          auth.can(principal, Capabilities.generate_authkeys) ||
-          auth.can(principal, Capabilities.generate_own_authkeys),
         dns: auth.can(principal, Capabilities.read_network),
         machines: auth.can(principal, Capabilities.read_machines),
         policy: auth.can(principal, Capabilities.read_policy),
@@ -126,40 +120,34 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
-    <div className="app-shell">
+    <>
       <Header
         access={loaderData.access}
         configAvailable={loaderData.configAvailable}
         user={loaderData.user}
       />
-      <div className="app-body">
-        <Sidebar access={loaderData.access} configAvailable={loaderData.configAvailable} />
-        <main className="app-main overscroll-contain">
-          {!loaderData.isHealthy && (
-            <Callout
-              className="mb-4"
-              icon={<CloudOff />}
-              title={t("error.connectionTitle")}
-              variant="error"
-            >
-              {t("error.staleData")}
-            </Callout>
-          )}
-          <Outlet />
-        </main>
-      </div>
+      <main className="container mt-4 mb-24 overscroll-contain">
+        {!loaderData.isHealthy && (
+          <StatusBanner
+            className="mb-4"
+            dismissable={false}
+            title={t("live.unreachable")}
+            variant="critical"
+          >
+            {t("live.unreachableHint")}
+          </StatusBanner>
+        )}
+        <Outlet />
+      </main>
       <Footer isDebug={loaderData.isDebug} baseUrl={loaderData.baseUrl} />
-      <Scrollbar />
-    </div>
+    </>
   );
 }
 
-// Child routes without their own boundary land here. Keep the header when
-// the layout's data loaded, so a broken page doesn't take the app down.
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
-    <div className="mx-auto my-24 w-fit">
-      <ErrorBanner error={error} />
+    <div className="mx-auto my-24 w-fit overscroll-contain">
+      <ErrorBanner className="max-w-2xl" error={error} />
     </div>
   );
 }

@@ -1,16 +1,8 @@
 import { describe, expect, test } from "vitest";
 
 import { negotiateLocale } from "~/i18n/locale";
-import { getLocale, setLocale, withWebLocale } from "~/i18n/locale.server";
+import { getLocale, setLocale } from "~/i18n/locale.server";
 import { messages } from "~/i18n/messages";
-
-test("web requests stay in Chinese despite an old English cookie", async () => {
-  const request = new Request("http://headplane.test/admin/login", {
-    headers: { Cookie: (await setLocale("en")).split(";")[0], "Accept-Language": "en-US" },
-  });
-  expect(await withWebLocale(() => getLocale(request))).toBe("zh-CN");
-  expect(await getLocale(request)).toBe("en");
-});
 
 describe("language preferences", () => {
   test.each([

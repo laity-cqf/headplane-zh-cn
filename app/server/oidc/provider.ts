@@ -6,8 +6,6 @@ import type { JWSHeaderParameters, JWTPayload, FlattenedJWSInput } from "jose";
 import { type Result, err, ok } from "~/server/result";
 import log from "~/utils/log";
 
-import { parseEmailVerifiedClaim, parseGroupsClaim } from "./restrictions";
-
 export interface OidcConfig {
   issuer: string;
   clientId: string;
@@ -55,8 +53,6 @@ export interface OidcIdentity {
   email?: string;
   picture?: string;
   role?: string;
-  groups: string[];
-  emailVerified: boolean;
   idToken?: string;
 }
 
@@ -103,7 +99,6 @@ export interface OidcService {
   handleCallback(
     callbackParams: URLSearchParams,
     flowState: OidcFlowState,
-    options?: { readUserInfo?: boolean },
   ): Promise<Result<OidcIdentity, OidcError>>;
 
   buildEndSessionUrl(idToken?: string): string | undefined;
@@ -347,7 +342,6 @@ export function createOidcService(initialConfig: OidcConfig): OidcService {
   async function handleCallback(
     callbackParams: URLSearchParams,
     flowState: OidcFlowState,
-    options: { readUserInfo?: boolean } = {},
   ): Promise<Result<OidcIdentity, OidcError>> {
     const resolved = await discover();
     if (!resolved.ok) {
@@ -403,12 +397,7 @@ export function createOidcService(initialConfig: OidcConfig): OidcService {
     }
 
     const claims = verifyResult.value;
-    const enriched = await enrichWithUserInfo(
-      resolved.value,
-      tokens.access_token,
-      claims,
-      options.readUserInfo === true,
-    );
+    const enriched = await enrichWithUserInfo(resolved.value, tokens.access_token, claims);
 
     if (!resolveSubject(enriched)) {
       return err({
@@ -713,14 +702,13 @@ export function createOidcService(initialConfig: OidcConfig): OidcService {
     ep: ResolvedEndpoints,
     accessToken: string,
     claims: OidcClaims,
-    isRequired: boolean,
   ): Promise<OidcClaims> {
     const needsEnrichment =
       !claims.name && !claims.email && !claims.picture && !!resolveSubject(claims);
     const needsSubjectEnrichment = !resolveSubject(claims);
     const needsRoleEnrichment = !!config.roleClaim && claims[config.roleClaim] === undefined;
     if (
-      (!needsEnrichment && !needsSubjectEnrichment && !needsRoleEnrichment && !isRequired) ||
+      (!needsEnrichment && !needsSubjectEnrichment && !needsRoleEnrichment) ||
       !ep.userinfoEndpoint
     ) {
       return claims;
@@ -752,16 +740,9 @@ export function createOidcService(initialConfig: OidcConfig): OidcService {
             readClaimAsString(claims, claim) ?? readClaimAsString(userInfo, claim),
           ]),
       );
-      const isSameSubject = claims.sub !== undefined && userInfo.sub === claims.sub;
       return {
         ...claims,
         ...subjectClaimValues,
-        ...(isSameSubject && {
-          groups: userInfo.groups ?? claims.groups,
-          email_verified:
-            parseEmailVerifiedClaim(userInfo.email_verified) ||
-            parseEmailVerifiedClaim(claims.email_verified),
-        }),
         ...(config.roleClaim && roleClaimValue !== undefined
           ? { [config.roleClaim]: roleClaimValue }
           : {}),
@@ -817,8 +798,6 @@ export function createOidcService(initialConfig: OidcConfig): OidcService {
       email: claims.email,
       picture,
       role: config.roleClaim ? resolveRoleClaim(claims, config.roleClaim) : undefined,
-      groups: parseGroupsClaim(claims.groups) ?? [],
-      emailVerified: parseEmailVerifiedClaim(claims.email_verified),
       idToken,
     };
   }

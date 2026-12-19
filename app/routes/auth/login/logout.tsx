@@ -2,6 +2,7 @@ import { Link as RouterLink } from "react-router";
 
 import Button from "~/components/button";
 import Card from "~/components/card";
+import LanguageSwitch from "~/components/language-switch";
 import { useI18n } from "~/i18n/provider";
 
 export default function Logout() {
@@ -11,6 +12,7 @@ export default function Logout() {
       <Card className="max-w-md">
         <div className="flex items-start justify-between gap-2">
           <Card.Title>{t("logout.titleLegacy")}</Card.Title>
+          <LanguageSwitch compact />
         </div>
         <Card.Text>{t("logout.descriptionLegacy")}</Card.Text>
         <RouterLink to="/login" prefetch="none" reloadDocument>

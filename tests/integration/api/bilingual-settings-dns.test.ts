@@ -32,7 +32,6 @@ describe.for(HS_VERSIONS)(
       const { auth } = createTestAuth();
       const owner = await auth.findOrCreateUser("settings-owner");
       const member = await auth.findOrCreateUser("settings-member");
-      await auth.reassignUser(member, "auditor");
       const cookies = await Promise.all(
         [owner, member].map(
           async (id) => (await auth.createOidcSession(id, { name: "Settings test" })).split(";")[0],
@@ -54,10 +53,6 @@ describe.for(HS_VERSIONS)(
       const user = await api.users.create({
         name: `i18nsettings${crypto.randomUUID().slice(0, 8)}`,
       });
-      const otherUser = await api.users.create({
-        name: `i18nother${crypto.randomUUID().slice(0, 8)}`,
-      });
-      await auth.linkHeadscaleUser(member, user.id);
       async function args(
         fields: Record<string, string>,
         locale: "en" | "zh-CN",
@@ -87,17 +82,9 @@ describe.for(HS_VERSIONS)(
             ephemeral: "on",
             expiry: "365000",
           };
-          await expect(
-            authKeysAction(await args({ ...preauth, user_id: otherUser.id }, locale, true)),
-          ).rejects.toMatchObject({
+          await expect(authKeysAction(await args(preauth, locale, true))).rejects.toMatchObject({
             init: { status: 403 },
-            data: t("authKeys.error.own"),
-          });
-          await expect(
-            authKeysAction(await args({ ...preauth, acl_tags: "tag:server" }, locale, true)),
-          ).resolves.toMatchObject({
-            init: { status: 403 },
-            data: t("authKeys.error.tagsForbidden"),
+            data: t("authKeys.error.permission"),
           });
           for (const expiry of [
             "365,000",
@@ -164,7 +151,6 @@ describe.for(HS_VERSIONS)(
           );
         }
       } finally {
-        await api.users.delete(otherUser.id);
         await api.users.delete(user.id);
       }
     });

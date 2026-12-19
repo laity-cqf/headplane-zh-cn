@@ -69,11 +69,11 @@ export default function Select({
       >
         <div
           className={cn(
-            "ui-select relative",
+            "relative rounded-md",
             "focus-within:ring-2 focus-within:ring-indigo-500/40 focus-within:ring-offset-1",
             "dark:focus-within:ring-indigo-400/40 dark:focus-within:ring-offset-mist-900",
-            "bg-surface",
-            "border border-line",
+            "bg-white dark:bg-mist-900",
+            "border border-mist-200 dark:border-mist-800",
             invalid && "ring-red-400",
           )}
         >
@@ -106,8 +106,8 @@ export default function Select({
             <Combobox.Popup
               className={cn(
                 "max-h-72 w-full overflow-auto rounded-lg p-1",
-                "bg-surface",
-                "border border-line",
+                "bg-white dark:bg-mist-900",
+                "border border-mist-200 dark:border-mist-800",
                 "shadow-overlay",
               )}
             >

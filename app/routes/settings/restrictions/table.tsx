@@ -17,8 +17,8 @@ interface RestrictionProps {
 export default function RestrictionTable({ children, type, values, isDisabled }: RestrictionProps) {
   const { t } = useI18n();
   return (
-    <div className="ui-panel">
-      <h2 className="ui-panel-head text-[13px] font-semibold">
+    <div className="w-full sm:w-2/3">
+      <h2 className="mt-8 text-2xl font-medium">
         {t(
           type === "domain"
             ? "restrictions.domain.title"
@@ -27,7 +27,7 @@ export default function RestrictionTable({ children, type, values, isDisabled }:
               : "restrictions.user.title",
         )}
       </h2>
-      <TableList className="border-0">
+      <TableList className="my-4">
         {values.length > 0 ? (
           values.map((value) => (
             <TableList.Item key={`${type}-${value}`}>
@@ -70,7 +70,7 @@ export default function RestrictionTable({ children, type, values, isDisabled }:
           </TableList.Item>
         )}
       </TableList>
-      <div className="px-4 pb-4">{children}</div>
+      {children}
     </div>
   );
 }

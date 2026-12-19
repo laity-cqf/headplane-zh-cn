@@ -1,11 +1,9 @@
 import { createHash } from "node:crypto";
 
-import Link from "~/components/link";
 import PageError from "~/components/page-error";
-import PageHeader from "~/components/page-header";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import { Message, useI18n } from "~/i18n/provider";
+import { useI18n } from "~/i18n/provider";
 import {
   appConfigContext,
   authContext,
@@ -26,7 +24,7 @@ import { getUserDisplayName } from "~/utils/user";
 import type { Route } from "./+types/overview";
 import HeadplaneUserRow from "./components/headplane-user-row";
 import HeadscaleUserRow from "./components/headscale-user-row";
-import CreateUser from "./dialogs/create-user";
+import ManageBanner from "./components/manage-banner";
 import { userAction } from "./user-actions";
 
 export interface HeadplaneUserData {
@@ -196,37 +194,9 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
     <>
-      <PageHeader
-        actions={
-          <CreateUser isDisabled={!loaderData.writable} isOidc={loaderData.oidc !== undefined} />
-        }
-        description={
-          loaderData.oidc ? (
-            <Message
-              id="users.oidcDescription"
-              values={{
-                provider: (
-                  <Link external styled to={loaderData.oidc.issuer}>
-                    {t("users.oidcProvider")}
-                  </Link>
-                ),
-              }}
-            />
-          ) : (
-            <Message
-              id="users.localDescription"
-              values={{
-                setup: (
-                  <Link external styled to="https://headscale.net/stable/ref/oidc">
-                    {t("users.setupOidc")}
-                  </Link>
-                ),
-              }}
-            />
-          )
-        }
-        title={t("users.title")}
-      />
+      <h1 className="mb-1.5 text-2xl font-medium">{t("users.title")}</h1>
+      <p className="text-md mb-8">{t("users.description")}</p>
+      <ManageBanner isDisabled={!loaderData.writable} oidc={loaderData.oidc} />
 
       {loaderData.apiError && (
         <div
@@ -240,15 +210,12 @@ export default function Page({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <section className="ui-panel">
-        <h2 className="ui-panel-head font-semibold">
-          {t("users.headplane")}{" "}
-          <span className="text-muted text-xs font-normal">{loaderData.headplaneUsers.length}</span>
-        </h2>
+      <section>
+        <h2 className="mb-3 text-lg font-medium">{t("users.headplane")}</h2>
         {loaderData.headplaneUsers.length === 0 ? (
-          <p className="ui-panel-empty">{t("users.empty")}</p>
+          <p className="text-sm text-mist-600 dark:text-mist-300">{t("users.empty")}</p>
         ) : (
-          <div className="ui-table">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] table-auto rounded-lg">
               <thead className="text-mist-600 dark:text-mist-300">
                 <tr className="px-0.5 text-left">
@@ -286,15 +253,12 @@ export default function Page({ loaderData }: Route.ComponentProps) {
       </section>
 
       {!loaderData.apiError && loaderData.unlinkedHeadscaleUsers.length > 0 && (
-        <section className="ui-panel mt-4">
-          <h2 className="ui-panel-head font-semibold">
-            {t("users.unlinked")}{" "}
-            <span className="text-muted text-xs font-normal">
-              {loaderData.unlinkedHeadscaleUsers.length}
-            </span>
-          </h2>
-          <p className="text-muted px-4 py-3 text-xs">{t("users.unlinkedDescription")}</p>
-          <div className="ui-table">
+        <section className="mt-10">
+          <h2 className="mb-1 text-lg font-medium">{t("users.unlinked")}</h2>
+          <p className="mb-3 text-sm text-mist-600 dark:text-mist-300">
+            {t("users.unlinkedDescription")}
+          </p>
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] table-auto rounded-lg">
               <thead className="text-mist-600 dark:text-mist-300">
                 <tr className="px-0.5 text-left">

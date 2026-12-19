@@ -31,16 +31,50 @@ export interface NewMachineProps {
 export default function NewMachine(data: NewMachineProps) {
   const { t } = useI18n();
   const [pushDialog, setPushDialog] = useState(false);
+  const form = useForm({
+    schema: registerSchema,
+    validate: (values) =>
+      normalizeRegistrationKey(String(values.register_key ?? ""))
+        ? undefined
+        : {
+            register_key: t("machines.validation.registrationCommand"),
+          },
+  });
   const navigate = useNavigate();
 
   return (
     <>
-      <RegisterMachineDialog
-        server={data.server}
-        users={data.users}
-        onOpenChange={setPushDialog}
-        open={pushDialog}
-      />
+      <Dialog isOpen={pushDialog} onOpenChange={setPushDialog}>
+        <DialogPanel isDisabled={!form.canSubmit}>
+          <Title>{t("machines.registerKey")}</Title>
+          <Text>{t("machines.registerDescription")}</Text>
+          <CodeBlock className="mb-4">{`tailscale up --login-server=${data.server}`}</CodeBlock>
+          <input name="action_id" type="hidden" value="register" />
+          <Input
+            {...form.field("register_key")}
+            errorMessage={
+              form.errors.register_key ? t("machines.validation.registrationCommand") : undefined
+            }
+            required
+            label={t("machines.machineKey")}
+            placeholder="hskey-authreq-XXXXXXXXXXXXXXXXXXXXXXXX"
+            description={t("machines.registrationDescription")}
+          />
+          <Select
+            required
+            label={t("machines.owner")}
+            name="user"
+            onValueChange={(v) => form.setValue("user", v)}
+            placeholder={t("machines.selectUser")}
+            items={sortUsersByDisplayName(data.users).map((user) => ({
+              // Headscale's v1/node/register endpoint resolves the owner by
+              // username via GetUserByName, so we must pass user.name (not id).
+              value: user.name,
+              label: getUserDisplayName(user),
+            }))}
+          />
+        </DialogPanel>
+      </Dialog>
       <Menu disabled={data.isDisabled}>
         <MenuTrigger className="rounded-md bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-500/90 dark:bg-indigo-500/90 dark:hover:bg-indigo-500/80">
           {t("machines.add")}
@@ -67,59 +101,5 @@ export default function NewMachine(data: NewMachineProps) {
         </MenuContent>
       </Menu>
     </>
-  );
-}
-
-export function RegisterMachineDialog({
-  server,
-  users,
-  open,
-  onOpenChange,
-}: Pick<NewMachineProps, "server" | "users"> & {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useI18n();
-  const form = useForm({
-    schema: registerSchema,
-    validate: (values) =>
-      normalizeRegistrationKey(String(values.register_key ?? ""))
-        ? undefined
-        : {
-            register_key: t("machines.validation.registrationCommand"),
-          },
-  });
-  return (
-    <Dialog isOpen={open} onOpenChange={onOpenChange}>
-      <DialogPanel placement="drawer" action="/machines" isDisabled={!form.canSubmit}>
-        <Title>{t("machines.registerKey")}</Title>
-        <Text>{t("machines.registerDescription")}</Text>
-        <CodeBlock className="mb-4">{`tailscale up --login-server=${server}`}</CodeBlock>
-        <input name="action_id" type="hidden" value="register" />
-        <Input
-          {...form.field("register_key")}
-          errorMessage={
-            form.errors.register_key ? t("machines.validation.registrationCommand") : undefined
-          }
-          required
-          label={t("machines.machineKey")}
-          placeholder="hskey-authreq-XXXXXXXXXXXXXXXXXXXXXXXX"
-          description={t("machines.registrationDescription")}
-        />
-        <Select
-          required
-          label={t("machines.owner")}
-          name="user"
-          onValueChange={(v) => form.setValue("user", v)}
-          placeholder={t("machines.selectUser")}
-          items={sortUsersByDisplayName(users).map((user) => ({
-            // Headscale's v1/node/register endpoint resolves the owner by
-            // username via GetUserByName, so we must pass user.name (not id).
-            value: user.name,
-            label: getUserDisplayName(user),
-          }))}
-        />
-      </DialogPanel>
-    </Dialog>
   );
 }

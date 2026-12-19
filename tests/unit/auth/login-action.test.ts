@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import { appConfigContext, authContext, headscaleContext, oidcContext } from "~/server/context";
+import { authContext, headscaleContext } from "~/server/context";
 
 // Helper to create a mock FormData with optional api_key
 function mockFormData(apiKey?: string): FormData {
@@ -42,29 +42,11 @@ interface MockAuth {
 // React Router 7 provides context values through context.get(contextKey).
 // This helper creates a fake AppLoadContext that returns the correct mock
 // depending on the context key that is requested.
-function createMockContext({
-  headscale,
-  auth,
-  config = { oidc: { disable_api_key_login: false } },
-  oidc = { state: "disabled" },
-}: {
-  headscale: MockHeadscale;
-  auth: MockAuth;
-  config?: { oidc?: { disable_api_key_login?: boolean } };
-  oidc?: { state: string; value?: { discover: ReturnType<typeof vi.fn> } };
-}) {
+function createMockContext({ headscale, auth }: { headscale: MockHeadscale; auth: MockAuth }) {
   return {
-    get: (
-      context:
-        | typeof authContext
-        | typeof headscaleContext
-        | typeof appConfigContext
-        | typeof oidcContext,
-    ) => {
+    get: (context: typeof authContext | typeof headscaleContext) => {
       if (context === authContext) return auth;
       if (context === headscaleContext) return headscale;
-      if (context === appConfigContext) return config;
-      if (context === oidcContext) return oidc;
       return undefined;
     },
   };
@@ -80,31 +62,6 @@ vi.mock("~/utils/log", () => ({
 }));
 
 describe("Login action validation", () => {
-  test("refuses an API key while the configured SSO provider is available", async () => {
-    const { loginAction } = await import("~/routes/auth/login/action");
-    const discover = vi.fn().mockResolvedValue({ ok: true, value: {} });
-    const headscale = { client: vi.fn() };
-    const context = createMockContext({
-      headscale,
-      auth: { createApiKeySession: vi.fn() },
-      config: { oidc: { disable_api_key_login: true } },
-      oidc: { state: "enabled", value: { discover } },
-    });
-
-    const result = (await loginAction({
-      request: mockRequest(mockFormData("hskey-api-secret")),
-      context,
-      params: {},
-    } as any)) as LoginResult & { messageKey?: string };
-
-    expect(result).toMatchObject({
-      success: false,
-      messageKey: "login.error.apiKeyDisabled",
-    });
-    expect(discover).toHaveBeenCalledOnce();
-    expect(headscale.client).not.toHaveBeenCalled();
-  });
-
   test("returns error when api_key field is missing", async () => {
     const { loginAction } = await import("~/routes/auth/login/action");
     const formData = mockFormData(); // no api_key

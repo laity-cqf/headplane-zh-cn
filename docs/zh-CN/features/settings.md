@@ -1,6 +1,6 @@
 # 0.8 发布线的设置 {#settings-on-the-08-release-line}
 
-Web 界面使用简体中文。从“访问与安全”打开 **认证密钥**，原有 /settings/auth-keys 地址保持可用。**设置** 默认打开 Headscale 设置，没有配置权限时打开 Agent。设置子页使用统一卡片和二级导航。
+设置、预授权密钥、认证限制及 Headplane Agent 已支持中英切换。原有权限、筛选、版本能力和请求字段保持不变。
 
 ## 预授权密钥 {#pre-auth-keys}
 

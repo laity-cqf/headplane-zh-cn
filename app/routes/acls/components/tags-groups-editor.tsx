@@ -7,7 +7,6 @@ import { Message, useI18n } from "~/i18n/provider";
 import type { Policy } from "~/utils/acl-policy";
 import { asUserReference } from "~/utils/acl-policy";
 
-import HostDialog from "../dialogs/host";
 import NamedListDialog, { type NamedListKind } from "../dialogs/named-list";
 import { Empty, RowActions, Section } from "./editor-section";
 
@@ -25,10 +24,7 @@ interface TagsGroupsEditorProps {
   tagUsage: TagUsage[];
 }
 
-type Editing =
-  | { kind: NamedListKind; name: string | null }
-  | { kind: "host"; name: string | null }
-  | null;
+type Editing = { kind: NamedListKind; name: string | null } | null;
 
 export default function TagsGroupsEditor({
   policy,
@@ -46,18 +42,11 @@ export default function TagsGroupsEditor({
   const userSuggestions = users.map(asUserReference);
   const ownerSuggestions = [...Object.keys(policy.groups), ...userSuggestions];
 
-  const hostEntries = Object.entries(policy.hosts).sort(([a], [b]) => a.localeCompare(b));
-
-  const record =
-    editing?.kind === "tag" || editing?.kind === "group"
-      ? editing.kind === "group"
-        ? policy.groups
-        : policy.tagOwners
-      : {};
+  const record = editing?.kind === "group" ? policy.groups : policy.tagOwners;
   const existingNames = Object.keys(record);
 
   function save(name: string, members: string[]) {
-    if (!editing || (editing.kind !== "group" && editing.kind !== "tag")) return;
+    if (!editing) return;
 
     const next = { ...record };
     if (editing.name !== null && editing.name !== name) {
@@ -68,16 +57,6 @@ export default function TagsGroupsEditor({
     onChange(
       editing.kind === "group" ? { ...policy, groups: next } : { ...policy, tagOwners: next },
     );
-  }
-
-  function saveHost(name: string, value: string) {
-    if (editing?.kind !== "host") return;
-    const hosts = { ...policy.hosts };
-    if (editing.name !== null && editing.name !== name) {
-      delete hosts[editing.name];
-    }
-    hosts[name] = value;
-    onChange({ ...policy, hosts });
   }
 
   function remove(kind: NamedListKind, name: string) {
@@ -95,18 +74,7 @@ export default function TagsGroupsEditor({
 
   return (
     <div className="flex flex-col gap-8">
-      {editing?.kind === "host" ? (
-        <HostDialog
-          existingNames={Object.keys(policy.hosts)}
-          isOpen
-          name={editing.name ?? undefined}
-          onSave={saveHost}
-          setIsOpen={(open) => {
-            if (!open) setEditing(null);
-          }}
-          value={editing.name ? policy.hosts[editing.name] : undefined}
-        />
-      ) : editing ? (
+      {editing ? (
         <NamedListDialog
           existingNames={existingNames}
           isOpen
@@ -122,7 +90,7 @@ export default function TagsGroupsEditor({
       ) : null}
 
       <Section
-        description={t("acls.groupsDescription")}
+        description={<>{t("acls.groupsDescription")}</>}
         isDisabled={isDisabled}
         onAdd={() => setEditing({ kind: "group", name: null })}
         title={t("acls.groups")}
@@ -159,16 +127,18 @@ export default function TagsGroupsEditor({
 
       <Section
         description={
-          <Message
-            id="acls.tagsDescription"
-            values={{
-              docs: (
-                <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
-                  {t("acls.tagDocs")}
-                </Link>
-              ),
-            }}
-          />
+          <>
+            <Message
+              id="acls.tagsDescription"
+              values={{
+                docs: (
+                  <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
+                    {t("acls.tagDocs")}
+                  </Link>
+                ),
+              }}
+            />
+          </>
         }
         isDisabled={isDisabled}
         onAdd={() => setEditing({ kind: "tag", name: null })}
@@ -212,35 +182,6 @@ export default function TagsGroupsEditor({
               </TableList.Item>
             );
           })
-        )}
-      </Section>
-
-      <Section
-        description={t("acls.hostsDescription")}
-        isDisabled={isDisabled}
-        onAdd={() => setEditing({ kind: "host", name: null })}
-        title={t("acls.hosts")}
-      >
-        {hostEntries.length === 0 ? (
-          <Empty text={t("acls.noHosts")} />
-        ) : (
-          hostEntries.map(([name, value]) => (
-            <TableList.Item key={name}>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="font-mono text-sm">{name}</span>
-                <span className="font-mono text-sm opacity-60">{value}</span>
-              </div>
-              <RowActions
-                isDisabled={isDisabled}
-                onDelete={() => {
-                  const hosts = { ...policy.hosts };
-                  delete hosts[name];
-                  onChange({ ...policy, hosts });
-                }}
-                onEdit={() => setEditing({ kind: "host", name })}
-              />
-            </TableList.Item>
-          ))
         )}
       </Section>
     </div>

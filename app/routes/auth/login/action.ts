@@ -2,7 +2,7 @@ import { redirect } from "react-router";
 
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import { appConfigContext, authContext, headscaleContext, oidcContext } from "~/server/context";
+import { authContext, headscaleContext } from "~/server/context";
 import { headscaleErrorMessage, isDataWithApiError } from "~/server/headscale/api/error-client";
 import log from "~/utils/log";
 
@@ -12,19 +12,6 @@ export async function loginAction({ request, context }: Route.LoaderArgs) {
   const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const headscale = context.get(headscaleContext);
-  const config = context.get(appConfigContext);
-  const oidc = context.get(oidcContext);
-
-  if (config.oidc?.disable_api_key_login && oidc.state === "enabled") {
-    const discovery = await oidc.value.discover();
-    if (discovery.ok) {
-      return {
-        success: false,
-        message: t("login.error.apiKeyDisabled"),
-        messageKey: "login.error.apiKeyDisabled" as const,
-      };
-    }
-  }
 
   const formData = await request.formData();
   const apiKey = formData.has("api_key") ? String(formData.get("api_key")) : undefined;

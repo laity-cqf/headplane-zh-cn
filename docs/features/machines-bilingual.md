@@ -9,11 +9,11 @@ description: Manage devices in English or Simplified Chinese on the community-ma
 
 This guide applies to the unofficial `laity-cqf/headplane-zh-cn` fork of [tale/headplane](https://github.com/tale/headplane), on `stable`. It describes the original 0.8 interface. Other business modules and the complete documentation are still being adapted; this is not a complete Chinese release. See [language and maintenance](/features/language).
 
-Open **Overview** from the sidebar or mobile navigation drawer to see Headscale health, device status and approved subnet routes. Use **Rows per page** on Machines to limit a long list. Device registration is available from **Add Device** on Machines and the registration tab under **Auth keys**.
-
 ## Choose a language
 
-Version 0.8.8 uses Simplified Chinese throughout the web interface. Machines defaults to 20 rows and supports 10, 20, 50, 100 or all results. Register devices from Auth keys.
+Use the language button in the dashboard header. The machine list, details, filters, menus, registration and management dialogs, validation messages, local action results, status badges and dates follow English or Simplified Chinese. Language changes keep the current URL, search query and filter values.
+
+Device names, owners, ACL tags, IP addresses, domain names, keys, versions and reported operating-system names retain their original values. Commands and protocol names such as SSH, IPv4 and IPv6 remain unchanged. Missing machine information is shown as “Unknown” or “未知”.
 
 ## Find and inspect a machine
 

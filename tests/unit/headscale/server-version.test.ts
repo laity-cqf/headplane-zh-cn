@@ -103,7 +103,6 @@ describe("capabilitiesFor", () => {
       policyCanBeChecked: false,
       authRequestsCanBeDecided: false,
       sshAcceptEnvWorks: false,
-      signInCanRequireVerifiedEmail: true,
     });
   });
 
@@ -120,9 +119,7 @@ describe("capabilitiesFor", () => {
     expect(caps.policyCanBeChecked).toBe(true);
     expect(caps.authRequestsCanBeDecided).toBe(true);
     expect(caps.sshAcceptEnvWorks).toBe(false);
-    expect(caps.signInCanRequireVerifiedEmail).toBe(true);
     expect(capabilitiesFor(parseServerVersion("0.29.7")).sshAcceptEnvWorks).toBe(true);
-    expect(capabilitiesFor(parseServerVersion("0.28.0")).signInCanRequireVerifiedEmail).toBe(true);
   });
 
   test("0.27.1 lacks every 0.28-gated capability", () => {
@@ -130,7 +127,6 @@ describe("capabilitiesFor", () => {
     expect(caps.preAuthKeysHaveStableIds).toBe(false);
     expect(caps.nodeTagsAreFlat).toBe(false);
     expect(caps.nodeOwnerIsImmutable).toBe(false);
-    expect(caps.signInCanRequireVerifiedEmail).toBe(false);
     expect(caps.registerKeyIncludesAuthReqPrefix).toBe(false);
   });
 });

@@ -165,7 +165,6 @@ describe("Headscale config loader", () => {
       allowedDomains: [],
       allowedGroups: [],
       allowedUsers: [],
-      emailVerifiedRequired: true,
     });
   });
 

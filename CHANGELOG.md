@@ -2,28 +2,11 @@
 
 ## Upgrading
 
-- Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.6` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
-- Headplane SSO now applies Headscale's `oidc.allowed_domains`, `oidc.allowed_groups` and `oidc.allowed_users` when its configuration is readable. Check that intended administrators satisfy these restrictions; if group claims require a provider scope, add it to `oidc.scope` before upgrading.
+- Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
 
 - Change community container image references to `ghcr.io/laity-cqf/headplane-zh-cn`, retaining the existing version tag or digest. The GitHub account has been renamed; the published image contents and application data are unchanged.
 
 ## Changes
-
-- The community frontend is independently maintained from the upstream UI. Upstream releases continue to provide server/API and functional changes; required capabilities are ported into community pages while the rebuilt page structure, navigation, styling and Simplified Chinese interface remain project-owned.
-- Management pages now use the finalized prototype's tables, tabs, cards, device details, DNS and settings layouts, registration drawer, sign-in and account linking, member setup guide and SSH workspace. Settings opens the first permitted settings page while Auth keys retains its existing URL. Machine lists show status and available SSH actions, Browser SSH uses the signed-in shell, and device registration is on Auth keys. Mobile layouts and dark mode share the same visual components.
-
-- The completed management UI refactor adds grouped navigation, overview metrics, device pagination, separate subnet routes, policy tabs and Auth keys tabs. The interface now uses Simplified Chinese while retaining existing configuration and data compatibility.
-- Automatic approver edits enforce policy permissions, check for intervening changes and preserve other policy sections and comments. Overview respects the configured path and auth key visibility.
-
-- The management interface adds a desktop sidebar and mobile drawer, a tailnet overview and a dedicated Subnet routes page. Machines supports pagination, Auth keys includes device registration, and Access Control groups policy editors into separate tabs with a shared draft.
-
-- The management UI now uses the full desktop width. Access Control presents its existing editors in a responsive two-column card workspace on wide screens, with a sticky tab and save toolbar and clearer policy counts, while keeping ACL behavior and permissions intact. Narrow screens retain a single-column layout.
-
-- The management UI now uses a persistent side navigation on desktop, a compact scrollable navigation on mobile, consistent page headings and grouped settings cards.
-
-- Maintenance now starts from session/ with a task index and ongoing history. Duplicate guides and stale progress reports have been consolidated, and private deployment files are excluded from Git and Docker builds.
-
-- A bilingual maintenance and session handoff manual now records the released source, branch differences, upgrade and translation steps, build acceptance, publication gates and recovery procedures.
 
 - Manage Headscale 0.29 node capabilities, randomized ports, application grants, network/SSH tests, authentication decisions and server lifecycle/HA/client defaults from bilingual web forms. Validate drafts on Headscale without saving; SSH environment forwarding is offered from 0.29.7. Community maintenance release 0.8.4 packages these additions on the same upstream 0.8.2 base; the existing v0.8.3 image is unchanged.
 
@@ -48,15 +31,6 @@
 
 ## Fixes
 
-- DNS server and search-domain up/down controls now persist their order to Headscale configuration, enforce network-write permission and reject stale or invalid moves.
-
-- The overview now fills the space beside the sidebar and matches the prototype's card spacing, indigo logo and shortcuts. The health bar includes the connected Headscale version, primary buttons use indigo, and sign-in uses a centered card.
-
-- The agent skips peers without Tailscale addresses instead of crashing, and trusts the extra certificate authorities configured through `NODE_EXTRA_CA_CERTS` and `headscale.tls_cert_path` while retaining system roots.
-- Session cookies are now `HttpOnly`. Machine owners can rename, expire and remove only their own untagged machines; changing tags, routes, key expiry or ownership requires machine-management permission. Self-service auth keys cannot include ACL tags.
-- API-key sign-in is refused when disabled and a configured SSO provider is reachable. Headplane SSO now enforces readable Headscale domain, group and user restrictions, with an owner recovery path.
-- A live-update stream with an expired session returns 401 instead of a server error. Auth-key expiry is determined by the server clock, and new SSO accounts record their first sign-in.
-
 - Community repository links, image examples, upstream notifications and release automation now use the renamed GitHub account `laity-cqf`. Verification still checks the original owner and checksums recorded in immutable historical releases.
 
 - Container release checks now select the requested platform from multi-architecture images and verify the architecture of the running Node process. If image upload succeeds but verification fails, a recovery workflow can verify and publish the original artifacts without rebuilding images or changing version tags.
@@ -67,15 +41,6 @@
 
 - User rows and OIDC deletion notices no longer nest paragraphs, avoiding invalid HTML and member-list hydration errors.
 - Custom form validation messages are visible to users and assistive technology, and machine menu buttons retain their accessible names in both languages.
-
-# 0.8.3 (December 12, 2026)
-
-## Fixes
-
-- The agent no longer crashes when Headscale sends it a machine without an address, such as one whose stored address is outside Headscale's current prefixes. It skips that machine and keeps syncing the rest (closes [#728](https://github.com/tale/headplane/issues/728)).
-- The agent now trusts the same extra certificate authorities as Headplane, from `NODE_EXTRA_CA_CERTS` and `headscale.tls_cert_path`, so it can connect to a Headscale that uses a private CA. Public certificates stay trusted (closes [#706](https://github.com/tale/headplane/issues/706)).
-
----
 
 # 0.8.2 (October 22, 2026)
 

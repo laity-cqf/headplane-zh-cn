@@ -77,7 +77,6 @@ test("large updates keep reminders below the GitHub body limit", () => {
   assert.ok(body.includes("不发布镜像"));
   assert.ok(body.includes("pnpm i18n:check"));
   assert.ok(body.includes("pnpm i18n:review --message KEY"));
-  assert.ok(body.includes("不得用上游 UI 覆盖"));
   assert.ok(body.length < 65536);
 });
 
@@ -88,7 +87,6 @@ test("the tracking body is stable so repeated scheduled runs do not send duplica
     issueBody("tale/headplane", pending),
     issueBody("tale/headplane", [{ ...pending[0], sha: "b".repeat(40) }]),
   );
-  assert.ok(issueBody("tale/headplane", pending).includes("社区前端独立维护"));
 });
 
 test("detects upstream commits across divergent fork history and reports broken history as an error", () => {

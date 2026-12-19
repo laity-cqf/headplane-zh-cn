@@ -19,11 +19,10 @@ const nsSchema = type({
 });
 
 interface Props {
-  isDisabled?: boolean;
   nameservers: Record<string, string[]>;
 }
 
-export default function AddNameserver({ nameservers, isDisabled }: Props) {
+export default function AddNameserver({ nameservers }: Props) {
   const { t } = useI18n();
   const form = useForm({
     schema: nsSchema,
@@ -59,7 +58,7 @@ export default function AddNameserver({ nameservers, isDisabled }: Props) {
 
   return (
     <Dialog onOpenChange={(isOpen) => !isOpen && form.reset()}>
-      <Button disabled={isDisabled}>{t("dns.addNs")}</Button>
+      <Button>{t("dns.addNs")}</Button>
       <DialogPanel>
         <Title className="mb-4">{t("dns.addNs")}</Title>
         <input name="action_id" type="hidden" value="add_ns" />

@@ -22,7 +22,6 @@ interface MenuProps {
   magic?: string;
   isFullButton?: boolean;
   isDisabled?: boolean;
-  canManageAll?: boolean;
   existingTags?: string[];
   policyTags?: string[];
   supportsNodeOwnerChange: boolean;
@@ -37,7 +36,6 @@ export default function MachineMenu({
   users,
   isFullButton,
   isDisabled,
-  canManageAll,
   existingTags,
   policyTags,
   supportsNodeOwnerChange,
@@ -130,7 +128,11 @@ export default function MachineMenu({
           </Button>
         ) : (
           <Button
-            className={cn("py-0.5 rounded-lg")}
+            className={cn(
+              "py-0.5 rounded-lg",
+              "opacity-0 pointer-events-none group-hover:opacity-100",
+              "group-hover:pointer-events-auto",
+            )}
             variant="light"
             onClick={() => {
               window.open(
@@ -164,7 +166,7 @@ export default function MachineMenu({
         </MenuTrigger>
         <MenuContent>
           <MenuItem onClick={() => setModal("rename")}>{t("machines.editName")}</MenuItem>
-          {canManageAll && supportsDisablingKeyExpiry && (
+          {supportsDisablingKeyExpiry && (
             <MenuItem
               onClick={() =>
                 submit(
@@ -180,15 +182,9 @@ export default function MachineMenu({
               {t(isNoExpiry(node.expiry) ? "machines.enableExpiry" : "machines.disableExpiry")}
             </MenuItem>
           )}
-          {canManageAll && (
-            <>
-              <MenuItem onClick={() => setModal("routes")}>
-                {t("machines.editRouteSettings")}
-              </MenuItem>
-              <MenuItem onClick={() => setModal("tags")}>{t("machines.editTags")}</MenuItem>
-            </>
-          )}
-          {canManageAll && supportsNodeOwnerChange && (
+          <MenuItem onClick={() => setModal("routes")}>{t("machines.editRouteSettings")}</MenuItem>
+          <MenuItem onClick={() => setModal("tags")}>{t("machines.editTags")}</MenuItem>
+          {supportsNodeOwnerChange && (
             <MenuItem onClick={() => setModal("move")}>{t("machines.changeOwner")}</MenuItem>
           )}
           <MenuSeparator />

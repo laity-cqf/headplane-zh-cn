@@ -1,12 +1,5 @@
 # Core Concepts
 
-For community maintenance, read `session/README.md` and the newest entries in
-`session/HISTORY.md` first. Read only relevant sections of
-`session/MAINTENANCE.zh-CN.md` (or its English version) and affected code.
-Preserve existing user changes. Update session status/history after every task
-and both manuals when lasting rules change; do not rescan the whole repository
-when the task index already identifies the relevant files.
-
 Headplane is a web application to manage Headscale, a self-hosted implementation
 of the Tailscale control server. There are a few tenets that guide the entire
 development of the project:
@@ -30,7 +23,19 @@ prompts to get context. Some common issue tags to keep track of include a
 "Needs Triage", "Needs Info", "Bug", "Enhancement", and several other tags based
 on what parts of the project are affected.
 
-## Headplane Agent
+## Headplane
+
+Read session/README.md and the latest session/HISTORY.md entries first.
+Preserve local changes; update session status/history after every task and both
+maintenance manuals when lasting rules change.
+
+The maintainer froze this fork at community v0.8.4-zh on 2026-12-19. Both main
+and stable use its original product code and bilingual UI. Do not resume the
+prototype frontend rebuild, upstream synchronization or new releases without
+an explicit request. This freeze takes precedence over future-upgrade procedures
+below. main remains development and cannot publish. The one-time authorized
+withdrawal removes 0.8.5 through 0.8.9 and the later preview; preserve 0.8.4 and
+earlier tags, images and assets, and never reuse withdrawn version numbers. Agent
 
 The Headplane Agent is a lightweight component that runs on the same server as
 Headplane and connects directly to the Tailnet in order to pull in details about
@@ -74,15 +79,9 @@ Use it for compatibility notes and upgrade warnings.
 This repository is an unofficial English/Simplified Chinese fork of tale/headplane.
 Preserve LICENSE, upstream attribution and the non-official notice.
 
-- Maintain only two long-lived branches: main follows upstream development; stable
-  follows the newest published, non-prerelease upstream release. Keep each line's
-  required toolchain and supported Headscale matrix. Do not create per-version branches.
-- The community frontend is now an independently maintained product surface, based
-  on `ui-mockups/`, rather than an upstream UI localization. Upstream history and
-  compatible server/API/toolchain changes remain sources for maintenance. When
-  upstream adds or changes a frontend capability, port its behavior into the
-  community UI and keep community page structure, shell, styling and Simplified
-  Chinese interface. Do not replace community pages with upstream UI during sync.
+- Maintain only two long-lived branches: main follows upstream main; stable follows
+  the newest published, non-prerelease upstream tag. Keep each line's native UI,
+  toolchain and supported Headscale matrix. Do not create per-version release branches.
 - Merge upstream history without force-pushing over translations. Review changed
   English and Chinese together, then update only the selected i18n fingerprints.
 - Record upstream version/commit and acceptance status in
@@ -116,4 +115,4 @@ Keep exactly five workflows: Build, Translations, Docs, Upstream sync and Releas
 Release includes recovery and anonymous pull verification. Do not add duplicate
 source.tar.gz attachments; preserve existing immutable release assets.
 
-See session/MAINTENANCE.zh-CN.md for the operational checklist and credentials.
+See .github/FORK_SETUP.zh-CN.md for the operational checklist and credentials.

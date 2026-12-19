@@ -3,22 +3,14 @@ import { describe, expect, onTestFinished, test } from "vitest";
 
 import { setLocale } from "~/i18n/locale.server";
 import { userAction } from "~/routes/users/user-actions";
-import {
-  authContext,
-  headscaleContext,
-  headscaleLiveStoreContext,
-  requestApiContext,
-} from "~/server/context";
+import { authContext, headscaleLiveStoreContext, requestApiContext } from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
 import { createLiveStore, usersResource } from "~/server/headscale/live-store";
 
 import { createTestAuth } from "../../unit/auth/create-auth";
-import { getBootstrapClient, getRuntimeClient, HS_VERSIONS } from "../setup/env";
+import { getRuntimeClient, HS_VERSIONS } from "../setup/env";
 
-async function routeSession(
-  api: Awaited<ReturnType<typeof getRuntimeClient>>,
-  bootstrap: Awaited<ReturnType<typeof getBootstrapClient>>,
-) {
+async function routeSession(api: Awaited<ReturnType<typeof getRuntimeClient>>) {
   const { auth } = createTestAuth();
   const ownerId = await auth.findOrCreateUser("integration-owner", { name: "Owner" });
   const memberId = await auth.findOrCreateUser("integration-member", { name: "Member" });
@@ -28,7 +20,6 @@ async function routeSession(
   const store = createLiveStore([usersResource]);
   onTestFinished(() => store.dispose());
   context.set(authContext, auth);
-  context.set(headscaleContext, bootstrap);
   context.set(headscaleLiveStoreContext, store);
   context.set(requestApiContext, async (request) => ({
     principal: await auth.require(request),
@@ -55,7 +46,7 @@ async function routeSession(
 describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version) => {
   test("bilingual user actions preserve API data, validation and unlinking on deletion", async () => {
     const api = await getRuntimeClient(version);
-    const session = await routeSession(api, await getBootstrapClient(version));
+    const session = await routeSession(api);
     for (const [locale, suffix, created, renamed, deleted] of [
       ["zh-CN", "zh", "用户已成功创建", "用户已成功重命名", "用户已成功删除"],
       [
@@ -111,7 +102,7 @@ describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version
 
   test("translated permission, linking and ownership results retain real auth boundaries", async () => {
     const api = await getRuntimeClient(version);
-    const session = await routeSession(api, await getBootstrapClient(version));
+    const session = await routeSession(api);
     await expect(
       session.call({ action_id: "create_user", username: "forbidden-user" }, "zh-CN", true),
     ).rejects.toMatchObject({ init: { status: 403 }, data: "没有更新用户的权限" });
@@ -175,7 +166,7 @@ describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version
 
   test("user action API failures retain upstream status and original diagnostics", async () => {
     const api = await getRuntimeClient(version);
-    const session = await routeSession(api, await getBootstrapClient(version));
+    const session = await routeSession(api);
     for (const locale of ["en", "zh-CN"] as const) {
       const error = await session
         .call({ action_id: "delete_user", headscale_user_id: "999999999" }, locale)
@@ -190,7 +181,7 @@ describe.for(HS_VERSIONS)("Headscale %s: Users", { concurrent: false }, (version
 
   test("bilingual group actions preserve policy contents and require policy-write permission", async () => {
     const api = await getRuntimeClient(version);
-    const session = await routeSession(api, await getBootstrapClient(version));
+    const session = await routeSession(api);
     const invalid = await session.call(
       { action_id: "update_user_groups", user_name: "hp-groups-action", groups: "bad-group" },
       "zh-CN",

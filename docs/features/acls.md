@@ -5,8 +5,6 @@ description: Edit the Headscale ACL policy, tags and groups from the Headplane U
 
 # Access Control
 
-In 0.8.8, edit automatic approvers on Subnet routes. Only policy readers can see those entries and policy writers can save them. The server checks the loaded policy revision and preserves other sections and comments. If a concurrent edit is reported, copy the draft, refresh and apply the intended changes again.
-
 [简体中文](/zh-CN/features/acls)
 
 This guide describes the **0.8 release line** of the unofficial `laity-cqf/headplane-zh-cn` fork, based on `tale/headplane` 0.8.2. The upstream MIT license and copyright notices are retained. This is not an official Chinese release of Headplane, Headscale or Tailscale.
@@ -15,11 +13,6 @@ Headscale stores its Access Control List (ACL) as a single HuJSON policy. The
 **Access Control** page in Headplane exposes that policy in two ways: a
 structured editor for the parts most people change day to day, and the raw file
 editor for everything else.
-
-The page summarizes access rules, Grants, SSH rules, tags and groups above the
-editors. On wide screens, rule sections use two columns; narrower screens stack
-them. Its policy tabs and save/discard toolbar stay together while browsing the
-sections; switching tabs never saves a draft.
 
 ## Requirements
 
@@ -63,8 +56,6 @@ your tailnet is offered as a one-click suggestion, so rules can be written
 without memorising the syntax.
 
 ## Subnet routes and automatic failover
-
-Open **Network → Subnet routes** from the sidebar or select **Subnet routes** in Access Control. Select **Auto approvers** from the standalone page to open the shared policy editor.
 
 Open **Subnet routes** to see gateways grouped by subnet, with their online,
 advertisement and approval states. **Current primary** comes from Headscale's

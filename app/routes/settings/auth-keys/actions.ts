@@ -3,7 +3,8 @@ import { data } from "react-router";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { authContext, requestApiContext } from "~/server/context";
-import { ownsHeadscaleUser } from "~/server/web/headscale-identity";
+import { isUserPrincipal } from "~/server/web/auth";
+import { getOidcSubject } from "~/server/web/headscale-identity";
 import { Capabilities } from "~/server/web/roles";
 import type { PreAuthKey } from "~/types";
 
@@ -31,7 +32,11 @@ export async function authKeysAction({ request, context }: Route.ActionArgs) {
     if (!targetUser) {
       throw data(t("authKeys.error.user"), { status: 404 });
     }
-    if (!ownsHeadscaleUser(principal, targetUser)) {
+    const targetSubject = getOidcSubject(targetUser);
+    const ownsTarget =
+      isUserPrincipal(principal) &&
+      (principal.user.headscaleUserId === userId || targetSubject === principal.user.subject);
+    if (!ownsTarget) {
       throw data(t("authKeys.error.own"), {
         status: 403,
       });
@@ -54,10 +59,6 @@ export async function authKeysAction({ request, context }: Route.ActionArgs) {
         .split(",")
         .map((t) => t.trim())
         .filter((t) => t.length > 0);
-
-      if (aclTags.length > 0 && !canGenerateAny) {
-        return data(t("authKeys.error.tagsForbidden"), { status: 403 });
-      }
 
       if (!user && aclTags.length === 0) {
         return data(t("authKeys.error.userOrTag"), {

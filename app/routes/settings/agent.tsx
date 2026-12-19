@@ -59,7 +59,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 
   if (!loaderData.enabled) {
     return (
-      <div className="ui-panel flex flex-col gap-4 p-[17px]">
+      <div className="flex max-w-(--breakpoint-lg) flex-col gap-8">
         <Title>{t("agent.title")}</Title>
         <Notice title={t("agent.notEnabled")}>
           {agentReason(loaderData.reason, locale)}. {t("agent.setupHint")}{" "}
@@ -75,8 +75,8 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   const hasError = Boolean(loaderData.error);
 
   return (
-    <div className="ui-panel flex flex-col gap-4 p-[17px]">
-      <div className="ui-panel-head -mx-[17px] -mt-[17px]">
+    <div className="flex max-w-(--breakpoint-lg) flex-col gap-8">
+      <div className="flex w-full flex-col sm:w-2/3">
         <Title>{t("agent.title")}</Title>
         <Text>{t("agent.description")}</Text>
       </div>

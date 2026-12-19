@@ -38,11 +38,11 @@ export default function HeadscaleUserRow({
       <td className="py-2 pl-0.5">
         <div className="flex items-center">
           {user.profilePicUrl ? (
-            <img alt={displayName} className="size-6 rounded-full" src={user.profilePicUrl} />
+            <img alt={displayName} className="h-10 w-10 rounded-full" src={user.profilePicUrl} />
           ) : (
-            <CircleUser className="size-6" />
+            <CircleUser className="h-10 w-10" />
           )}
-          <div className="ml-2.5">
+          <div className="ml-4">
             <p className="leading-snug font-semibold">{displayName}</p>
             {displayUsername && <p className="text-sm opacity-50">{displayUsername}</p>}
             {user.email && <p className="text-sm opacity-50">{user.email}</p>}
@@ -66,7 +66,7 @@ export default function HeadscaleUserRow({
           <span
             className={cn("flex items-center gap-x-1 text-sm", "text-mist-600 dark:text-mist-300")}
           >
-            <StatusCircle className="size-2" isOnline={isOnline} />
+            <StatusCircle className="h-4 w-4" isOnline={isOnline} />
             <p suppressHydrationWarning>
               {isOnline ? t("users.connected") : new Date(lastSeen).toLocaleString(locale)}
             </p>

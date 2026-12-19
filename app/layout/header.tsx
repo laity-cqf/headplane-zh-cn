@@ -1,15 +1,27 @@
-import { Check, CircleQuestionMark, Monitor, Moon, Sun } from "lucide-react";
-import { unstable_useRoute as useRoute, useLocation, useSubmit } from "react-router";
+import {
+  Check,
+  CircleQuestionMark,
+  CircleUser,
+  Globe,
+  Lock,
+  Monitor,
+  Moon,
+  Server,
+  Settings,
+  Sun,
+  Users,
+} from "lucide-react";
+import { NavLink, unstable_useRoute as useRoute, useLocation, useSubmit } from "react-router";
 
-import Avatar from "~/components/avatar";
+import LanguageSwitch from "~/components/language-switch";
 import Link from "~/components/link";
-import LogoMark from "~/components/logo-mark";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "~/components/menu";
-import type { MessageKey } from "~/i18n/messages";
 import { useI18n } from "~/i18n/provider";
+import logoBg from "~/logo/dark-bg.svg";
+import logoDark from "~/logo/dark.svg";
+import logoLight from "~/logo/light.svg";
+import cn from "~/utils/cn";
 import type { ColorScheme } from "~/utils/color-scheme";
-
-import { MobileSidebar } from "./sidebar";
 
 export interface HeaderProps {
   user: {
@@ -26,10 +38,17 @@ export interface HeaderProps {
     users: boolean;
     policy: boolean;
     settings: boolean;
-    authKeys: boolean;
   };
   configAvailable: boolean;
 }
+
+const tabs = [
+  { to: "/machines", icon: Server, label: "nav.machines", key: "machines" },
+  { to: "/users", icon: Users, label: "nav.users", key: "users" },
+  { to: "/acls", icon: Lock, label: "nav.policy", key: "policy" },
+  { to: "/dns", icon: Globe, label: "nav.dns", key: "dns" },
+  { to: "/settings", icon: Settings, label: "nav.settings", key: "settings" },
+] as const;
 
 const colorSchemes = [
   { value: "system", label: "theme.system", icon: Monitor },
@@ -37,13 +56,14 @@ const colorSchemes = [
   { value: "dark", label: "theme.dark", icon: Moon },
 ] as const satisfies ReadonlyArray<{
   value: ColorScheme;
-  label: MessageKey;
+  label: "theme.system" | "theme.light" | "theme.dark";
   icon: typeof Monitor;
 }>;
 
 export default function Header({ user, access, configAvailable }: HeaderProps) {
   const { t } = useI18n();
   const submit = useSubmit();
+  const showTabs = access.ui;
   const rootRoute = useRoute("root");
   const currentColorScheme: ColorScheme = rootRoute?.loaderData?.colorScheme ?? "system";
   // useLocation returns the path with the basename already stripped, which is
@@ -53,17 +73,58 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
   const returnTo = location.pathname + location.search;
 
   return (
-    <header className="app-header bg-surface text-fg border-line sticky top-0 z-30 border-b">
-      <div className="app-topbar flex items-center">
-        <MobileSidebar access={access} configAvailable={configAvailable} />
-        <div className="flex items-center gap-[9px]">
-          <LogoMark />
-          <span className="text-[14px] font-semibold tracking-tight">headplane</span>
+    <header
+      className={cn(
+        "bg-mist-200 dark:bg-mist-950 text-mist-800 dark:text-mist-200",
+        "dark:border-b dark:border-mist-800 shadow-inner",
+      )}
+    >
+      <div className="container flex items-center gap-x-4 py-4">
+        <div className="flex min-w-0 items-center gap-x-4">
+          <div className="flex items-center gap-x-2">
+            <picture className="min-w-8">
+              <source srcSet={logoLight} media="(prefers-color-scheme: dark)" />
+              <source srcSet={logoDark} media="(prefers-color-scheme: light)" />
+              <img src={logoBg} alt={t("nav.logo")} />
+            </picture>
+            <h1 className="text-2xl font-semibold">headplane</h1>
+          </div>
+          {showTabs && (
+            <nav className="hidden items-center gap-x-2 overflow-x-auto p-1 text-sm font-medium md:flex">
+              {tabs.map((tab) => {
+                if (!access[tab.key]) return null;
+                if ((tab.key === "dns" || tab.key === "settings") && !configAvailable) return null;
+
+                return (
+                  <NavLink
+                    key={tab.to}
+                    className={({ isActive }) =>
+                      cn(
+                        "px-3 py-1.5 flex items-center gap-x-1.5 rounded-md text-nowrap",
+                        "hover:bg-mist-300/50 dark:hover:bg-mist-800",
+                        "focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 focus:ring-offset-1",
+                        "dark:focus:ring-indigo-400/40 dark:focus:ring-offset-mist-900",
+                        isActive
+                          ? "bg-mist-300/70 dark:bg-mist-800 text-mist-900 dark:text-mist-50"
+                          : "text-mist-600 dark:text-mist-300",
+                      )
+                    }
+                    prefetch="intent"
+                    to={tab.to}
+                  >
+                    <tab.icon className="w-4" />
+                    {t(tab.label)}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          )}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-x-2">
+        <div className="ml-auto flex shrink-0 items-center gap-x-3">
+          <LanguageSwitch compact />
           <Menu>
-            <MenuTrigger className="text-muted hover:bg-hover hover:text-fg size-8 rounded-md">
-              <CircleQuestionMark aria-label={t("nav.help")} className="size-4" />
+            <MenuTrigger className="size-8 rounded-full p-1">
+              <CircleQuestionMark className="w-5" />
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem>
@@ -84,24 +145,24 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
             </MenuContent>
           </Menu>
           <Menu>
-            <MenuTrigger className="rounded-full">
-              <Avatar
-                className="border-accent/20 bg-accent-subtle text-accent"
-                name={user.name}
-                src={user.picture}
-              />
+            <MenuTrigger className="size-8 overflow-hidden rounded-full">
+              {user.picture ? (
+                <img alt={user.name} className="size-8" src={user.picture} />
+              ) : (
+                <CircleUser className="size-8" />
+              )}
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem disabled>
-                <div className="text-fg">
+                <div className="text-mist-900 dark:text-mist-50">
                   {user.subject === "api_key" ? (
                     <>
-                      <p className="font-semibold">{t("nav.apiKey")}</p>
+                      <p className="font-bold">{t("nav.apiKey")}</p>
                       <p>{user.name}</p>
                     </>
                   ) : (
                     <>
-                      <p className="font-semibold">{user.name}</p>
+                      <p className="font-bold">{user.name}</p>
                       {user.email && <p>{user.email}</p>}
                     </>
                   )}
@@ -136,6 +197,38 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
           </Menu>
         </div>
       </div>
+      {showTabs && (
+        <div className="block overflow-x-auto p-2 md:hidden">
+          <nav className="flex items-center gap-x-2 text-sm font-medium">
+            {tabs.map((tab) => {
+              if (!access[tab.key]) return null;
+              if ((tab.key === "dns" || tab.key === "settings") && !configAvailable) return null;
+
+              return (
+                <NavLink
+                  key={tab.to}
+                  className={({ isActive }) =>
+                    cn(
+                      "relative px-3 py-1.5 flex items-center gap-x-1.5 rounded-md text-nowrap",
+                      "hover:bg-mist-300/50 dark:hover:bg-mist-800",
+                      "focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 focus:ring-offset-1",
+                      "dark:focus:ring-indigo-400/40 dark:focus:ring-offset-mist-900",
+                      "text-mist-600 dark:text-mist-300",
+                      isActive &&
+                        "text-mist-900 dark:text-mist-50 after:content-[''] after:absolute after:-bottom-2 after:inset-x-1 after:h-0.5 after:rounded-full after:bg-indigo-500",
+                    )
+                  }
+                  prefetch="intent"
+                  to={tab.to}
+                >
+                  <tab.icon className="w-4" />
+                  {t(tab.label)}
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

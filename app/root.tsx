@@ -8,7 +8,8 @@ import {
   unstable_useRoute as useRoute,
 } from "react-router";
 
-import { getLocale, withWebLocale } from "~/i18n/locale.server";
+import { defaultLocale } from "~/i18n/locale";
+import { getLocale } from "~/i18n/locale.server";
 import { translate } from "~/i18n/messages";
 import { LocaleProvider } from "~/i18n/provider";
 import { LiveDataProvider } from "~/utils/live-data";
@@ -21,13 +22,11 @@ import "@fontsource-variable/inter/opsz.css";
 import "./tailwind.css";
 import { getColorScheme } from "./utils/color-scheme";
 
-export const middleware: Route.MiddlewareFunction[] = [(_, next) => withWebLocale(next)];
-
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
   { title: "Headplane" },
   {
     name: "description",
-    content: translate(loaderData?.locale ?? "zh-CN", "app.description"),
+    content: translate(loaderData?.locale ?? defaultLocale, "app.description"),
   },
 ];
 
@@ -43,10 +42,10 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
   // that control its state are usually open in portal containers which
   // are not a part of the normal React tree.
   return (
-    <LocaleProvider locale={loaderData?.locale ?? "zh-CN"}>
+    <LocaleProvider locale={loaderData?.locale ?? defaultLocale}>
       <LiveDataProvider>
         <html
-          lang={loaderData?.locale ?? "zh-CN"}
+          lang={loaderData?.locale ?? defaultLocale}
           className={
             loaderData?.colorScheme === "dark"
               ? "dark"
@@ -62,7 +61,7 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
             <Links />
             <link href={`${__PREFIX__}/favicon.ico`} rel="icon" />
           </head>
-          <body className="bg-canvas text-fg w-full overflow-x-hidden overscroll-none">
+          <body className="w-full overflow-x-hidden overscroll-none dark:bg-mist-900 dark:text-mist-50">
             {children}
             <ToastProvider />
             <ScrollRestoration />

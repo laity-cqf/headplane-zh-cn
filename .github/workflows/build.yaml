@@ -48,9 +48,6 @@ jobs:
       - name: Run unit tests
         run: pnpm run test:unit
 
-      - name: Run Go tests
-        run: go test ./internal/...
-
       - name: Run integration tests
         run: pnpm run test:integration
 

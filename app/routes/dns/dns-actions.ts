@@ -8,23 +8,11 @@ import {
   headscaleContext,
   integrationContext,
 } from "~/server/context";
-import { ActionError } from "~/server/web/actions";
 import { Capabilities } from "~/server/web/roles";
-import { moveDnsEntry } from "~/utils/dns-order";
 
 import type { Route } from "./+types/overview";
 
-export async function dnsAction(args: Route.ActionArgs) {
-  try {
-    return await runDnsAction(args);
-  } catch (error) {
-    if (error instanceof ActionError)
-      return data({ success: false, error: error.message }, { status: error.status });
-    throw error;
-  }
-}
-
-async function runDnsAction({ request, context }: Route.ActionArgs) {
+export async function dnsAction({ request, context }: Route.ActionArgs) {
   const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const headscale = context.get(headscaleContext);
@@ -49,37 +37,6 @@ async function runDnsAction({ request, context }: Route.ActionArgs) {
   }
 
   switch (action) {
-    case "move_ns":
-    case "move_domain": {
-      const config = headscaleConfig.getDNSConfig(),
-        direction = formData.get("direction");
-      const group = formData.get("split_name");
-      const servers =
-        group === "global"
-          ? config.nameservers
-          : typeof group === "string" && Object.hasOwn(config.splitDns, group)
-            ? config.splitDns[group]
-            : undefined;
-      const current = action === "move_domain" ? config.searchDomains : servers;
-      const next = current
-        ? moveDnsEntry(current, formData.get(action === "move_domain" ? "domain" : "ns"), direction)
-        : null;
-      if (!next) {
-        throw new ActionError(t("dns.orderInvalid"));
-      }
-      const patch =
-        action === "move_domain"
-          ? { path: "dns.search_domains", value: next }
-          : group === "global"
-            ? { path: "dns.nameservers.global", value: next }
-            : {
-                path: "dns.nameservers.split",
-                value: { ...config.splitDns, [String(group)]: next },
-              };
-      await headscaleConfig.patch([patch]);
-      await integration?.onConfigChange(headscale);
-      return { message: t("dns.orderSaved") };
-    }
     case "rename_tailnet": {
       const newName = formData.get("new_name")?.toString();
       if (!newName) {

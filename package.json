@@ -1,6 +1,6 @@
 {
   "name": "headplane",
-  "version": "0.8.3",
+  "version": "0.8.2",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -44,7 +44,6 @@
     "isbot": "5.2.2",
     "jose": "6.2.12",
     "js-yaml": "^5.4.3",
-    "jsonc-parser": "3.3.1",
     "lucide-react": "^1.56.0",
     "mime": "^4.1.1",
     "pino": "^10.4.0",
