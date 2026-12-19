@@ -1,7 +1,13 @@
-import ActionDialog from "~/components/action-dialog";
-import Callout from "~/components/callout";
-import Select from "~/components/select";
+import { useId } from "react";
+
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Notice from "~/components/notice";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
+import cn from "~/utils/cn";
+
+import { useNativeValidation } from "../use-native-validation";
 
 interface LinkUserProps {
   headplaneUserId: string;
@@ -21,35 +27,52 @@ export default function LinkUser({
   setIsOpen,
 }: LinkUserProps) {
   const { t } = useI18n();
-  const hasChoices = headscaleUsers.length > 0;
-
+  const errorId = useId();
+  const validation = useNativeValidation();
+  const { invalid, errorMessage, ...validationEvents } = validation.field<HTMLSelectElement>(
+    "headscale_user_id",
+    "users.validation.headscaleUser",
+  );
   return (
-    <ActionDialog
-      description={t("users.linkDescription")}
-      fields={{ headplane_user_id: headplaneUserId }}
-      intent="link"
-      isDisabled={!hasChoices}
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("users.linkSubmit")}
-      title={t("users.linkTitle", { name: displayName })}
-    >
-      {hasChoices ? (
-        <Select
-          defaultValue={currentLink ?? null}
-          items={headscaleUsers.map((user) => ({
-            value: user.id,
-            label:
-              user.id === currentLink ? t("users.currentLink", { name: user.name }) : user.name,
-          }))}
-          label={t("users.headscaleUser")}
-          name="headscale_user_id"
-          placeholder={t("users.selectHeadscaleUser")}
-          required
-        />
-      ) : (
-        <Callout>{t("users.noLinkChoices")}</Callout>
-      )}
-    </ActionDialog>
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel>
+        <Title>{t("users.linkTitle", { name: displayName })}</Title>
+        <Text className="mb-6">{t("users.linkDescription")}</Text>
+        {headscaleUsers.length === 0 ? (
+          <Notice>{t("users.noLinkChoices")}</Notice>
+        ) : (
+          <>
+            <input name="action_id" type="hidden" value="link_user" />
+            <input name="headplane_user_id" type="hidden" value={headplaneUserId} />
+            <select
+              {...validationEvents}
+              aria-invalid={invalid || undefined}
+              aria-describedby={errorMessage ? errorId : undefined}
+              className={cn(
+                "w-full rounded-lg border p-2",
+                "border-mist-200 dark:border-mist-700",
+                "bg-mist-50 dark:bg-mist-900",
+              )}
+              aria-label={t("users.headscaleUser")}
+              defaultValue={currentLink ?? ""}
+              name="headscale_user_id"
+              required
+            >
+              <option value="">{t("users.selectHeadscaleUser")}</option>
+              {headscaleUsers.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.id === currentLink ? t("users.currentLink", { name: u.name }) : u.name}
+                </option>
+              ))}
+            </select>
+            {errorMessage && (
+              <p id={errorId} className="text-xs text-red-500 dark:text-red-400">
+                {errorMessage}
+              </p>
+            )}
+          </>
+        )}
+      </DialogPanel>
+    </Dialog>
   );
 }

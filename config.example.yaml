@@ -4,12 +4,9 @@ server:
   host: "0.0.0.0"
   port: 3000
 
-  # Dashboard path prefix: URL-safe segments, leading slash, no trailing slash.
-  base_path: "/admin"
-
   # The base URL for Headplane. Please keep in mind that this will be required
   # for Headscale to properly function going forward AND it should not include
-  # the dashboard prefix (server.base_path) portion.
+  # the dashboard prefix (/admin) portion.
   base_url: "http://localhost:3000"
 
   # The secret used to encode and decode web sessions (must be 32 characters)
@@ -131,9 +128,8 @@ headscale:
   # different path, such as in Docker bind mounts.
   #
   # Ensure that the file is both readable and writable to the Headplane process.
-  # Headplane only edits DNS records through `dns.extra_records_path`, which
-  # Headscale watches. Records set inline under `dns.extra_records` are shown
-  # as read-only.
+  # When using this, Headplane will no longer need to automatically
+  # restart Headscale for DNS record changes.
   # dns_records_path: "/var/lib/headscale/extra_records.json"
 
 # Integration configurations for Headplane to interact with Headscale
@@ -174,7 +170,7 @@ integration:
     enabled: false
 
     # By default we check for the presence of a container label (see the docs)
-    # to determine the container to restart when changes are made to settings.
+    # to determine the container to signal when changes are made to DNS settings.
     container_label: "me.tale.headplane.target=headscale"
 
     # HOWEVER, you can fallback to a container name if you desire, but this is
@@ -208,9 +204,7 @@ integration:
   # but you need to ensure that the Headplane process can terminate the
   # Headscale process.
   #
-  # Headplane applies changes by sending SIGTERM to Headscale, so Headscale
-  # must run under a supervisor that restarts it, such as systemd with
-  # `Restart=always` (the default in Headscale's own unit file).
+  # (If they are both running under systemd as sudo, this will work).
   proc:
     enabled: false
 

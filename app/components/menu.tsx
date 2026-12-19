@@ -18,14 +18,17 @@ export const MenuTrigger = ({
   children,
   disabled,
   onClick,
+  "aria-label": ariaLabel,
 }: Pick<
   ComponentProps<typeof BaseMenu.Trigger>,
-  "className" | "children" | "disabled" | "onClick"
+  "className" | "children" | "disabled" | "onClick" | "aria-label"
 >): JSX.Element => (
   <BaseMenu.Trigger
+    aria-label={ariaLabel}
     className={cn(
       "inline-flex items-center justify-center",
-      "focus-ring",
+      "focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 focus:ring-offset-1",
+      "dark:focus:ring-indigo-400/40 dark:focus:ring-offset-mist-900",
       "disabled:opacity-50 disabled:cursor-not-allowed",
       className,
     )}
@@ -50,11 +53,14 @@ export const MenuContent = ({
   align?: ComponentProps<typeof BaseMenu.Positioner>["align"];
 }): JSX.Element => (
   <BaseMenu.Portal>
-    <BaseMenu.Positioner align={align} className="z-50" side={side} sideOffset={sideOffset}>
+    <BaseMenu.Positioner side={side} sideOffset={sideOffset} align={align}>
       <BaseMenu.Popup
         className={cn(
-          "max-h-(--available-height) min-w-[184px] overflow-y-auto rounded-[11px] p-[5px] outline-hidden",
-          "bg-raised border-overlay shadow-overlay",
+          "max-h-(--available-height) min-w-50 overflow-y-auto rounded-lg py-1",
+          "bg-white dark:bg-mist-900",
+          "shadow-lg dark:shadow-none",
+          "border border-mist-200 dark:border-mist-700",
+          "focus:outline-hidden",
           className,
         )}
       >
@@ -75,12 +81,13 @@ export const MenuItem = ({
 }): JSX.Element => (
   <BaseMenu.Item
     className={cn(
-      "py-[7px] px-2.5 rounded-[7px] text-xs",
+      "py-2 px-3 mx-1 rounded-md",
       "select-none cursor-pointer",
-      "text-fg",
-      "data-highlighted:bg-hover",
-      "data-disabled:text-muted data-disabled:cursor-default",
-      variant === "danger" && "text-bad",
+      "focus:outline-hidden",
+      "text-mist-700 dark:text-mist-300",
+      "data-highlighted:bg-mist-100/50 dark:data-highlighted:bg-mist-800",
+      "data-disabled:text-mist-400 dark:data-disabled:text-mist-600 data-disabled:cursor-default",
+      variant === "danger" && "text-red-500 dark:text-red-400",
       className,
     )}
     disabled={disabled}
@@ -91,5 +98,7 @@ export const MenuItem = ({
 );
 
 export const MenuSeparator = ({ className }: { className?: string }): JSX.Element => (
-  <BaseMenu.Separator className={cn("mx-2 my-1 border-t border-line", className)} />
+  <BaseMenu.Separator
+    className={cn("mx-2 my-1 border-t border-mist-200 dark:border-mist-800", className)}
+  />
 );

@@ -1,31 +1,38 @@
+import type { ActionFunctionArgs } from "react-router";
 import { useLoaderData } from "react-router";
 
-import Callout from "~/components/callout";
-import Link from "~/components/link";
+import Code from "~/components/code";
+import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
-import PageHeader from "~/components/page-header";
+import { getLocale } from "~/i18n/locale.server";
+import { createTranslator } from "~/i18n/messages";
 import { Message, useI18n } from "~/i18n/provider";
-import { authContext, headscaleConfigContext, integrationContext } from "~/server/context";
+import { authContext, headscaleConfigContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
-import { toastClientAction } from "~/utils/toast";
 
 import type { Route } from "./+types/overview";
-import General from "./components/general";
 import ManageDomains from "./components/manage-domains";
 import ManageNS from "./components/manage-ns";
 import ManageRecords from "./components/manage-records";
+import RenameTailnet from "./components/rename-tailnet";
+import ToggleMagic from "./components/toggle-magic";
 import { dnsAction } from "./dns-actions";
 
 // We do not want to expose every config value
 export async function loader({ request, context }: Route.LoaderArgs) {
+  const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const headscaleConfig = context.get(headscaleConfigContext);
 
-  const principal = await auth.requireCapability(request, Capabilities.read_network);
-
-  // Without Headscale's config there's no DNS page, as the hidden tab suggests.
   if (!headscaleConfig.readable()) {
-    throw new Response(null, { status: 404 });
+    throw new Error(t("dns.noConfig"));
+  }
+
+  const principal = await auth.require(request);
+  const check = auth.can(principal, Capabilities.read_network);
+  if (!check) {
+    // Not authorized to view this page
+    throw new Error(t("dns.viewForbidden"));
   }
 
   const writablePermission = auth.can(principal, Capabilities.write_network);
@@ -36,78 +43,49 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     ...dns,
     access: writablePermission,
     writable: headscaleConfig.writable(),
-    hasRecordsFile: headscaleConfig.hasRecordsFile(),
-    recordsWritable: headscaleConfig.recordsWritable(),
-    isAutoApplied: context.get(integrationContext) !== undefined,
   };
 }
 
-export const action = dnsAction;
-
-export const clientAction = toastClientAction;
+export async function action(data: ActionFunctionArgs) {
+  return dnsAction(data);
+}
 
 export default function Page() {
   const { t } = useI18n();
   const data = useLoaderData<typeof loader>();
+
+  const allNs: Record<string, string[]> = {};
+  for (const key of Object.keys(data.splitDns)) {
+    allNs[key] = data.splitDns[key];
+  }
+
+  allNs.global = data.nameservers;
   const isDisabled = data.access === false || data.writable === false;
 
   return (
-    <>
-      <PageHeader
-        description={
-          <Message
-            id="dns.description"
-            values={{
-              docs: (
-                <Link external styled to="https://headscale.net/stable/ref/dns">
-                  {t("dns.docs")}
-                </Link>
-              ),
-            }}
-          />
-        }
-        title={t("dns.title")}
+    <div className="flex max-w-(--breakpoint-lg) flex-col gap-16">
+      {data.writable ? undefined : <Notice>{t("dns.readOnly")}</Notice>}
+      {data.access ? undefined : <Notice>{t("dns.noPermission")}</Notice>}
+      <RenameTailnet isDisabled={isDisabled} name={data.baseDomain} />
+      <ManageNS isDisabled={isDisabled} nameservers={allNs} overrideLocalDns={data.overrideDns} />
+      <ManageRecords isDisabled={isDisabled} records={data.extraRecords} />
+      <ManageDomains
+        isDisabled={isDisabled}
+        magic={data.magicDns ? data.baseDomain : undefined}
+        searchDomains={data.searchDomains}
       />
-      <div className="dns-page">
-        {isDisabled && (
-          <Callout className="mb-6">
-            {data.writable ? t("dns.noPermission") : t("dns.readOnly")}
-          </Callout>
-        )}
-        {!isDisabled && !data.isAutoApplied && (
-          <Callout className="mb-6" variant="warning">
-            <Message
-              id="dns.restartNotice"
-              values={{
-                integration: (
-                  <Link external styled to="https://headplane.net/configuration/integrations">
-                    {t("dns.integration")}
-                  </Link>
-                ),
-              }}
-            />
-          </Callout>
-        )}
-        <General
-          baseDomain={data.baseDomain}
-          isDisabled={isDisabled}
-          isMagicDns={data.magicDns}
-          isOverrideDns={data.overrideDns}
-        />
-        <ManageNS global={data.nameservers} isDisabled={isDisabled} split={data.splitDns} />
-        <ManageRecords
-          hasRecordsFile={data.hasRecordsFile}
-          isDisabled={isDisabled}
-          isReadOnly={!data.recordsWritable}
-          records={data.extraRecords}
-        />
-        <ManageDomains
-          isDisabled={isDisabled}
-          magic={data.magicDns ? data.baseDomain : undefined}
-          searchDomains={data.searchDomains}
-        />
+
+      <div className="flex w-full flex-col sm:w-2/3">
+        <h1 className="mb-4 text-2xl font-medium">{t("dns.magic")}</h1>
+        <p className="mb-4">
+          <Message
+            id="dns.magicDescription"
+            values={{ address: <Code>{t("dns.deviceDomain", { domain: data.baseDomain })}</Code> }}
+          />
+        </p>
+        <ToggleMagic isDisabled={isDisabled} isEnabled={data.magicDns} />
       </div>
-    </>
+    </div>
   );
 }
 

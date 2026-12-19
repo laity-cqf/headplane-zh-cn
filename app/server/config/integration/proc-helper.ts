@@ -64,27 +64,52 @@ export async function findHeadscaleServe(procPath = "/proc"): Promise<number | u
 }
 
 /**
- * Triggers a full restart of the headscale process and waits for it to
- * come back again healthy. Returns true if successful, false otherwise.
+ * Options for signaling the headscale process.
  */
-export async function restartAndWaitHealthy(headscale: Headscale, pid: number): Promise<boolean> {
+export interface SignalHeadscaleOptions {
+  pid: number;
+  signal?: NodeJS.Signals;
+  maxAttempts?: number;
+  retryDelayMs?: number;
+}
+
+/**
+ * Sends a signal to the headscale process and waits for it to become healthy.
+ * @param headscale The Headscale instance to health-check
+ * @param options Options for signaling and waiting
+ * @returns True if headscale became healthy, false otherwise
+ */
+export async function signalAndWaitHealthy(
+  headscale: Headscale,
+  options: SignalHeadscaleOptions,
+): Promise<boolean> {
+  const { pid, signal = "SIGHUP", maxAttempts = 10, retryDelayMs = 1000 } = options;
+
   try {
-    kill(pid, "SIGTERM");
-    log.info("config", "Sent SIGTERM to Headscale (PID %d)", pid);
+    kill(pid, signal);
+    log.info("config", "Sent %s to Headscale (PID %d)", signal, pid);
   } catch (error) {
-    log.error("config", "Failed to send SIGTERM to PID %d: %s", pid, error);
+    log.error("config", "Failed to send %s to PID %d: %s", signal, pid, error);
     return false;
   }
 
-  for (let attempt = 0; attempt < 60; attempt++) {
-    await setTimeout(1000);
-    const current = await findHeadscaleServe();
-    if (current && current !== pid && (await headscale.health().catch(() => false))) {
-      log.info("config", "Headscale is healthy after restart (PID %d)", current);
-      return true;
+  await setTimeout(retryDelayMs);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const healthy = await headscale.health();
+      if (healthy) {
+        log.info("config", "Headscale is healthy after restart");
+        return true;
+      }
+    } catch {
+      // Still restarting
+    }
+
+    if (attempt < maxAttempts) {
+      await setTimeout(retryDelayMs);
     }
   }
 
-  log.error("config", "Headscale did not come back after SIGTERM, is it supervised?");
+  log.error("config", "Headscale did not become healthy after %d attempts", maxAttempts);
   return false;
 }

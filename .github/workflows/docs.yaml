@@ -26,7 +26,7 @@ jobs:
       - run: pnpm i18n:check
       - run: node .github/scripts/fork-release.cjs docs "$RUNNER_TEMP/docs"
       - name: Check documentation types
-        run: cd docs && node ../node_modules/@react-router/dev/bin.cjs typegen && node ../node_modules/typescript/bin/tsc -p tsconfig.json
+        run: node node_modules/typescript/bin/tsc -p docs/tsconfig.json
       - uses: actions/upload-artifact@v4
         with:
           name: bilingual-docs-preview

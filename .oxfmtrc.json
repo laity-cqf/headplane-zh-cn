@@ -3,7 +3,7 @@
   "endOfLine": "lf",
   "experimentalSortImports": {},
   "experimentalTailwindcss": {},
-  "ignorePatterns": ["ui-mockups/**"],
+  "ignorePatterns": [],
   "printWidth": 100,
   "tabWidth": 2,
   "useTabs": false

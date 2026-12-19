@@ -1,99 +1,56 @@
-import { CircleAlert, Lock, SearchX, ServerOff } from "lucide-react";
-import type React from "react";
-import { useRevalidator } from "react-router";
+import { RefreshCw, ServerOff } from "lucide-react";
+import { isRouteErrorResponse, useRevalidator } from "react-router";
 
 import { useI18n } from "~/i18n/provider";
+import { isConnectionError } from "~/server/headscale/api/error-client";
 import cn from "~/utils/cn";
-import { describeError, type ErrorInfo } from "~/utils/describe-error";
 
 import Button from "./button";
-import Link from "./link";
+import { ErrorBanner } from "./error-banner";
 
-const icons: Record<ErrorInfo["kind"], typeof CircleAlert> = {
-  connection: ServerOff,
-  forbidden: Lock,
-  not_found: SearchX,
-  headscale: CircleAlert,
-  unknown: CircleAlert,
-};
-
-interface Props {
+interface PageErrorProps {
   error: unknown;
-  page?: string;
+  page: string;
 }
 
-export default function PageError({ error, page }: Props) {
-  const { locale, t } = useI18n();
-  const pageName = page ?? t("error.thisPage");
+export default function PageError({ error, page }: PageErrorProps) {
+  const { t } = useI18n();
   const { revalidate, state } = useRevalidator();
-  const info = describeError(error, locale);
-  const Icon = icons[info.kind];
+  const pageKeys = {
+    Machines: "nav.machines",
+    Users: "nav.users",
+    "Access Control": "nav.policy",
+    DNS: "nav.dns",
+    Settings: "nav.settings",
+  } as const;
+  const pageName = Object.hasOwn(pageKeys, page)
+    ? t(pageKeys[page as keyof typeof pageKeys])
+    : page;
 
-  const title =
-    info.kind === "connection"
-      ? t("error.loadPage", { page: pageName })
-      : info.kind === "forbidden"
-        ? t("error.accessPage", { page: pageName })
-        : info.title;
+  if (isRouteErrorResponse(error) && isConnectionError(error.data)) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <ServerOff className={cn("h-12 w-12", "text-mist-400 dark:text-mist-500")} />
+        <h2 className="mt-4 text-lg font-semibold">
+          {t("common.pageUnavailable", { page: pageName })}
+        </h2>
+        <p className="mt-1 max-w-sm text-sm text-mist-500 dark:text-mist-400">
+          {t("common.pageUnavailableHint")}
+        </p>
+        <Button
+          className="mt-6"
+          variant="light"
+          onClick={() => revalidate()}
+          disabled={state === "loading"}
+        >
+          <RefreshCw
+            className={cn("mr-2 inline-block h-4 w-4", state === "loading" && "animate-spin")}
+          />
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
 
-  const description = info.kind === "connection" ? t("error.pageConnection") : info.description;
-
-  const canRetry = info.kind !== "forbidden" && info.kind !== "not_found";
-
-  return (
-    <ErrorState description={description} icon={<Icon />} title={title}>
-      {(canRetry || info.kind === "unknown") && (
-        <div className="mt-6 flex items-center gap-4">
-          {canRetry && (
-            <Button onClick={() => revalidate()} pending={state === "loading"}>
-              {t("error.tryAgain")}
-            </Button>
-          )}
-          {info.kind === "unknown" && <ReportLink />}
-        </div>
-      )}
-      {info.details && <ErrorDetails className="[&>summary]:mx-auto" details={info.details} />}
-    </ErrorState>
-  );
-}
-
-interface ErrorStateProps {
-  icon: React.ReactElement;
-  title: string;
-  description?: React.ReactNode;
-  children?: React.ReactNode;
-}
-
-export function ErrorState({ icon, title, description, children }: ErrorStateProps) {
-  return (
-    <div className="ui-error-state">
-      <span className="text-muted [&>svg]:size-8">{icon}</span>
-      <h2 className="mt-4 text-lg font-semibold text-balance">{title}</h2>
-      {description && <p className="text-muted mt-1 max-w-md text-balance">{description}</p>}
-      {children}
-    </div>
-  );
-}
-
-export function ErrorDetails({ details, className }: { details: string; className?: string }) {
-  const { t } = useI18n();
-  return (
-    <details className={cn("mt-6 w-full max-w-lg text-left", className)}>
-      <summary className="text-muted hover:text-fg w-fit cursor-pointer text-sm">
-        {t("error.details")}
-      </summary>
-      <pre className="bg-subtle mt-2 overflow-x-auto rounded-md p-3 font-mono text-xs break-all whitespace-pre-wrap">
-        {details}
-      </pre>
-    </details>
-  );
-}
-
-export function ReportLink() {
-  const { t } = useI18n();
-  return (
-    <Link external styled to="https://github.com/laity-cqf/headplane-zh-cn/issues/new">
-      {t("error.report")}
-    </Link>
-  );
+  return <ErrorBanner className="max-w-2xl" error={error} />;
 }

@@ -5,7 +5,7 @@ on:
       operation:
         description: Recover uploads, verify a release, or add its short image tag
         type: choice
-        options: [verify, recover, short-tag]
+        options: [verify, recover, short-tag, rollback-0.8.4]
         default: verify
       tag:
         description: Existing community Git tag (vX.Y.Z-zh)
@@ -27,6 +27,23 @@ permissions:
   contents: read
 
 jobs:
+  rollback-084:
+    if: github.repository == 'laity-cqf/headplane-zh-cn' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.operation == 'rollback-0.8.4' && inputs.tag == 'v0.8.4-zh'
+    name: Withdraw later images and restore original 0.8.4 aliases
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Clean the explicitly selected image versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/rollback-0.8.4.cjs
+
   prepare:
     name: Validate accepted stable source and archive docs
     if: github.repository == 'laity-cqf/headplane-zh-cn' && github.event_name == 'push'

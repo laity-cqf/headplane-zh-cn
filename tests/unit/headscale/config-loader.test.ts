@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { parse } from "yaml";
 
-import { ConfigError } from "~/server/config/error";
 import { loadHeadscaleConfig } from "~/server/headscale/config-loader";
 
 describe("Headscale config loader", () => {
@@ -149,40 +148,6 @@ describe("Headscale config loader", () => {
     expect(parse(await readFile(path, "utf8")).dns.extra_records).toEqual([
       { name: "yaml", type: "A", value: "2.2.2.2" },
     ]);
-  });
-
-  test("leaves inline YAML records read-only", async () => {
-    const path = join(dir, "config.yaml");
-    const yaml = [
-      "server_url: http://localhost:8080",
-      "dns:",
-      "  extra_records:",
-      "    - name: yaml",
-      "      type: A",
-      "      value: 2.2.2.2",
-    ].join("\n");
-    await writeFile(path, yaml);
-
-    const config = await loadHeadscaleConfig(path);
-    expect(config.writable()).toBe(true);
-    expect(config.recordsWritable()).toBe(false);
-    expect(config.dnsRecords()).toEqual([{ name: "yaml", type: "A", value: "2.2.2.2" }]);
-
-    await expect(config.addDNS({ name: "new", type: "A", value: "3.3.3.3" })).rejects.toThrow();
-    await expect(config.removeDNS({ name: "yaml", type: "A", value: "" })).rejects.toThrow();
-
-    expect(await readFile(path, "utf8")).toBe(yaml);
-  });
-
-  test("a separate DNS records file needs dns.extra_records_path in Headscale", async () => {
-    const path = join(dir, "config.yaml");
-    const recordsPath = join(dir, "extra-records.json");
-    await writeFile(recordsPath, "[]");
-    await writeFile(path, "server_url: http://localhost:8080\n");
-
-    await expect(loadHeadscaleConfig(path, recordsPath)).rejects.toEqual(
-      ConfigError.from("DNS_RECORDS_PATH_UNSET", {}),
-    );
   });
 
   test("reads OIDC restrictions as empty arrays when unset", async () => {

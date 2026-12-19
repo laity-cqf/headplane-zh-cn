@@ -1,7 +1,5 @@
-import type { ActionFunctionArgs } from "react-router";
-import * as v from "valibot";
+import { data } from "react-router";
 
-import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import {
@@ -10,94 +8,198 @@ import {
   headscaleContext,
   integrationContext,
 } from "~/server/context";
-import { ActionError, createAction } from "~/server/web/actions";
 import { Capabilities } from "~/server/web/roles";
-import { invalid, ok, parseValues } from "~/utils/form";
 
-import { restrictionSchemas, restrictionTypes, type RestrictionType } from "./schemas";
+import type { Route } from "./+types/overview";
 
-const configPaths = {
-  domain: { path: "oidc.allowed_domains", key: "allowedDomains" },
-  group: { path: "oidc.allowed_groups", key: "allowedGroups" },
-  user: { path: "oidc.allowed_users", key: "allowedUsers" },
-} as const;
+export async function restrictionAction({ request, context }: Route.ActionArgs) {
+  const t = createTranslator(await getLocale(request));
+  const auth = context.get(authContext);
+  const headscale = context.get(headscaleContext);
+  const headscaleConfig = context.get(headscaleConfigContext);
+  const integration = context.get(integrationContext);
 
-function createRestrictionAction(locale: Locale) {
-  const t = createTranslator(locale);
-  const restrictionValue = restrictionSchemas(locale);
-  const fields = {
-    type: v.picklist(restrictionTypes, t("restrictions.validation.type")),
-    value: v.string(t("validation.required")),
-  };
-  return createAction({
-    locale,
-    validationMessage: t("validation.required"),
-    capability: Capabilities.configure_iam,
-    async setup({ request, context }) {
-      const principal = await context.get(authContext).require(request);
-      const headscale = context.get(headscaleContext);
-      const config = context.get(headscaleConfigContext);
-      const integration = context.get(integrationContext);
-      if (!config.writable()) {
-        throw new ActionError(t("restrictions.error.readOnly"), 403);
+  const principal = await auth.require(request);
+  const check = auth.can(principal, Capabilities.configure_iam);
+
+  if (!check) {
+    throw data(t("restrictions.error.write"), {
+      status: 403,
+    });
+  }
+
+  if (!headscaleConfig.writable()) {
+    throw data(t("restrictions.error.readOnly"), {
+      status: 403,
+    });
+  }
+
+  const formData = await request.formData();
+  const action = formData.get("action_id")?.toString();
+  if (!action) {
+    throw data(t("restrictions.error.action"), {
+      status: 400,
+    });
+  }
+
+  switch (action) {
+    case "add_domain": {
+      const domain = formData.get("domain")?.toString()?.trim();
+      if (!domain) {
+        throw data(t("restrictions.domain.required"), {
+          status: 400,
+        });
       }
 
-      function current(type: RestrictionType) {
-        return config.getOIDCConfig()?.[configPaths[type].key] ?? [];
-      }
+      const domains = [
+        ...new Set([...(headscaleConfig.getOIDCConfig()?.allowedDomains ?? []), domain]),
+      ];
 
-      async function save(type: RestrictionType, values: string[]) {
-        await config.patch([{ path: configPaths[type].path, value: values }]);
-        if (integration && !(await integration.onConfigChange(headscale))) {
-          throw new ActionError(t("restrictions.error.restart"), 502);
-        }
-      }
-
-      return { principal, current, save };
-    },
-    intents: {
-      add: {
-        fields,
-        async handler(input, { current, save }) {
-          const value = parseValues(restrictionValue[input.type], input.value);
-          if (!value.ok) {
-            return invalid({ value: value.errors.form });
-          }
-
-          const values = current(input.type);
-          if (values.includes(value.data)) {
-            return invalid({ value: t(`restrictions.${input.type}.duplicate`) });
-          }
-
-          await save(input.type, [...values, value.data]);
-          return ok(t(`restrictions.${input.type}.added`));
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_domains",
+          value: domains,
         },
-      },
-      remove: {
-        fields,
-        async handler(input, { current, save }) {
-          const values = current(input.type);
-          if (!values.includes(input.value)) {
-            throw new ActionError(t(`restrictions.${input.type}.missing`));
-          }
+      ]);
 
-          await save(
-            input.type,
-            values.filter((value) => value !== input.value),
-          );
-          return ok(t(`restrictions.${input.type}.removed`));
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.domain.added"));
+    }
+
+    case "remove_domain": {
+      const domain = formData.get("domain")?.toString()?.trim();
+      if (!domain) {
+        throw data(t("restrictions.domain.required"), {
+          status: 400,
+        });
+      }
+
+      const storedDomains = headscaleConfig.getOIDCConfig()?.allowedDomains ?? [];
+      if (!storedDomains.includes(domain)) {
+        // Domain not found in the list
+        throw data(t("restrictions.domain.missing", { value: domain }), {
+          status: 400,
+        });
+      }
+
+      // Filter out the domain to remove it from the list
+      const domains = storedDomains.filter((d: string) => d !== domain);
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_domains",
+          value: domains,
         },
-      },
-    },
-  });
+      ]);
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.domain.removed"));
+    }
+
+    case "add_group": {
+      const group = formData.get("group")?.toString()?.trim();
+      if (!group) {
+        throw data(t("restrictions.group.required"), {
+          status: 400,
+        });
+      }
+
+      const groups = [
+        ...new Set([...(headscaleConfig.getOIDCConfig()?.allowedGroups ?? []), group]),
+      ];
+
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_groups",
+          value: groups,
+        },
+      ]);
+
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.group.added"));
+    }
+
+    case "remove_group": {
+      const group = formData.get("group")?.toString()?.trim();
+      if (!group) {
+        throw data(t("restrictions.group.required"), {
+          status: 400,
+        });
+      }
+
+      const storedGroups = headscaleConfig.getOIDCConfig()?.allowedGroups ?? [];
+      if (!storedGroups.includes(group)) {
+        // Group not found in the list
+        throw data(t("restrictions.group.missing", { value: group }), {
+          status: 400,
+        });
+      }
+
+      // Filter out the group to remove it from the list
+      const groups = storedGroups.filter((d: string) => d !== group);
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_groups",
+          value: groups,
+        },
+      ]);
+
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.group.removed"));
+    }
+
+    case "add_user": {
+      const user = formData.get("user")?.toString()?.trim();
+      if (!user) {
+        throw data(t("restrictions.user.required"), {
+          status: 400,
+        });
+      }
+
+      const users = [...new Set([...(headscaleConfig.getOIDCConfig()?.allowedUsers ?? []), user])];
+
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_users",
+          value: users,
+        },
+      ]);
+
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.user.added"));
+    }
+
+    case "remove_user": {
+      const user = formData.get("user")?.toString()?.trim();
+      if (!user) {
+        throw data(t("restrictions.user.required"), {
+          status: 400,
+        });
+      }
+
+      const storedUsers = headscaleConfig.getOIDCConfig()?.allowedUsers ?? [];
+      if (!storedUsers.includes(user)) {
+        // User not found in the list
+        throw data(t("restrictions.user.missing", { value: user }), {
+          status: 400,
+        });
+      }
+
+      // Filter out the user to remove it from the list
+      const users = storedUsers.filter((d: string) => d !== user);
+      await headscaleConfig.patch([
+        {
+          path: "oidc.allowed_users",
+          value: users,
+        },
+      ]);
+
+      integration?.onConfigChange(headscale);
+      return data(t("restrictions.user.removed"));
+    }
+
+    default: {
+      throw data(t("restrictions.error.invalid"), {
+        status: 400,
+      });
+    }
+  }
 }
-
-const localizedActions = {
-  en: createRestrictionAction("en"),
-  "zh-CN": createRestrictionAction("zh-CN"),
-};
-
-export const restrictionAction = Object.assign(
-  async (args: ActionFunctionArgs) => localizedActions[await getLocale(args.request)](args),
-  { intents: localizedActions.en.intents },
-);

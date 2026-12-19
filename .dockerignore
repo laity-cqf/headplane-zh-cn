@@ -9,6 +9,9 @@
 .dockerignore
 .env
 Dockerfile
+
+# Local-only materials; preserve during the 0.8.4 rollback.
 /ydzw
-/.workbuddy/
-/session
+/ui-mockups
+/.workbuddy
+/session/UI-REVIEW-2026-12-18.md

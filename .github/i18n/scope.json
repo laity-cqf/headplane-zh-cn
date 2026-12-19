@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "line": "0.8",
+  "upstreamCommit": "05e3ee33f6d3b347013654c69186791347be8bd9",
+  "complete": true,
+  "completed": [
+    "language preferences",
+    "sign-in and SSO notices",
+    "shared navigation and components",
+    "Machines",
+    "Users and account linking",
+    "Access Control and editors",
+    "DNS",
+    "Settings",
+    "Browser SSH",
+    "complete VitePress documentation",
+    "Docker final amd64/arm64 and real Headscale acceptance"
+  ],
+  "pending": [],
+  "uiFiles": [
+    "app/components/attribute.tsx",
+    "app/components/code-block.tsx",
+    "app/components/dialog.tsx",
+    "app/components/error-banner.tsx",
+    "app/components/input.tsx",
+    "app/components/language-switch.tsx",
+    "app/components/menu.tsx",
+    "app/components/number-input.tsx",
+    "app/components/page-error.tsx",
+    "app/components/select.tsx",
+    "app/components/status-banner.tsx",
+    "app/components/status-circle.tsx",
+    "app/components/tags/ExitNode.tsx",
+    "app/components/tags/Expiry.tsx",
+    "app/components/tags/HeadplaneAgent.tsx",
+    "app/components/tags/Subnet.tsx",
+    "app/components/tags/TailscaleSSH.tsx",
+    "app/components/token-list.tsx",
+    "app/hooks/use-form.ts",
+    "app/i18n/agent.ts",
+    "app/i18n/editor.ts",
+    "app/i18n/ssh.ts",
+    "app/layout/app.tsx",
+    "app/layout/footer.tsx",
+    "app/layout/header.tsx",
+    "app/layout/link-account.tsx",
+    "app/root.tsx",
+    "app/routes/acls/acl-action.ts",
+    "app/routes/acls/acl-loader.ts",
+    "app/routes/acls/components/cm.client.tsx",
+    "app/routes/acls/components/editor-section.tsx",
+    "app/routes/acls/components/extensions-editor.tsx",
+    "app/routes/acls/components/fallback.tsx",
+    "app/routes/acls/components/json-field.tsx",
+    "app/routes/acls/components/rules-editor.tsx",
+    "app/routes/acls/components/subnet-routes.tsx",
+    "app/routes/acls/components/tags-groups-editor.tsx",
+    "app/routes/acls/dialogs/acl-rule.tsx",
+    "app/routes/acls/dialogs/auto-approver.tsx",
+    "app/routes/acls/dialogs/editor-dialog.tsx",
+    "app/routes/acls/dialogs/grant.tsx",
+    "app/routes/acls/dialogs/host.tsx",
+    "app/routes/acls/dialogs/named-list.tsx",
+    "app/routes/acls/dialogs/ssh-rule.tsx",
+    "app/routes/acls/overview.tsx",
+    "app/routes/auth/login/action.ts",
+    "app/routes/auth/login/config-error.tsx",
+    "app/routes/auth/login/logout.tsx",
+    "app/routes/auth/login/oidc-error.tsx",
+    "app/routes/auth/login/page.tsx",
+    "app/routes/dns/components/manage-domains.tsx",
+    "app/routes/dns/components/manage-ns.tsx",
+    "app/routes/dns/components/manage-records.tsx",
+    "app/routes/dns/components/rename-tailnet.tsx",
+    "app/routes/dns/components/toggle-magic.tsx",
+    "app/routes/dns/dialogs/add-ns.tsx",
+    "app/routes/dns/dialogs/add-record.tsx",
+    "app/routes/dns/dns-actions.ts",
+    "app/routes/dns/overview.tsx",
+    "app/routes/home.tsx",
+    "app/routes/machines/components/machine-filters.tsx",
+    "app/routes/machines/components/machine-row.tsx",
+    "app/routes/machines/components/menu.tsx",
+    "app/routes/machines/dialogs/delete.tsx",
+    "app/routes/machines/dialogs/expire.tsx",
+    "app/routes/machines/dialogs/move.tsx",
+    "app/routes/machines/dialogs/new.tsx",
+    "app/routes/machines/dialogs/rename.tsx",
+    "app/routes/machines/dialogs/routes.tsx",
+    "app/routes/machines/dialogs/tags.tsx",
+    "app/routes/machines/machine-actions.ts",
+    "app/routes/machines/machine.tsx",
+    "app/routes/machines/overview.tsx",
+    "app/routes/settings/agent.tsx",
+    "app/routes/settings/auth-keys/actions.ts",
+    "app/routes/settings/auth-keys/auth-key-row.tsx",
+    "app/routes/settings/auth-keys/dialogs/add-auth-key.tsx",
+    "app/routes/settings/auth-keys/dialogs/expire-auth-key.tsx",
+    "app/routes/settings/auth-keys/overview.tsx",
+    "app/routes/settings/auth-requests.tsx",
+    "app/routes/settings/control-actions.ts",
+    "app/routes/settings/control.tsx",
+    "app/routes/settings/overview.tsx",
+    "app/routes/settings/restrictions/actions.ts",
+    "app/routes/settings/restrictions/dialogs/add-domain.tsx",
+    "app/routes/settings/restrictions/dialogs/add-group.tsx",
+    "app/routes/settings/restrictions/dialogs/add-user.tsx",
+    "app/routes/settings/restrictions/overview.tsx",
+    "app/routes/settings/restrictions/table.tsx",
+    "app/routes/ssh/errors.tsx",
+    "app/routes/ssh/ghostty.client.tsx",
+    "app/routes/ssh/page.tsx",
+    "app/routes/ssh/user-prompt.tsx",
+    "app/routes/ssh/wasm.client.ts",
+    "app/routes/ssh/wasm_js.d.ts",
+    "app/routes/users/components/headplane-user-row.tsx",
+    "app/routes/users/components/headscale-user-menu.tsx",
+    "app/routes/users/components/headscale-user-row.tsx",
+    "app/routes/users/components/manage-banner.tsx",
+    "app/routes/users/components/menu.tsx",
+    "app/routes/users/dialogs/create-user.tsx",
+    "app/routes/users/dialogs/delete-user.tsx",
+    "app/routes/users/dialogs/link-user.tsx",
+    "app/routes/users/dialogs/reassign-user.tsx",
+    "app/routes/users/dialogs/rename-user.tsx",
+    "app/routes/users/dialogs/transfer-ownership.tsx",
+    "app/routes/users/dialogs/user-groups.tsx",
+    "app/routes/users/overview.tsx",
+    "app/routes/users/use-native-validation.ts",
+    "app/routes/users/user-actions.ts",
+    "app/utils/acl-policy.ts",
+    "app/utils/host-info.ts",
+    "app/utils/time.ts",
+    "app/utils/user.ts",
+    "docs/.vitepress/config.ts",
+    "docs/.vitepress/theme-labels.ts",
+    "docs/.vitepress/theme/index.ts"
+  ],
+  "documents": [
+    {
+      "english": "docs/CHANGELOG.md",
+      "chinese": "docs/zh-CN/CHANGELOG.md"
+    },
+    {
+      "english": "docs/configuration/common-issues.md",
+      "chinese": "docs/zh-CN/configuration/common-issues.md"
+    },
+    {
+      "english": "docs/configuration/index.md",
+      "chinese": "docs/zh-CN/configuration/index.md"
+    },
+    {
+      "english": "docs/configuration/tls.md",
+      "chinese": "docs/zh-CN/configuration/tls.md"
+    },
+    {
+      "english": "docs/CONTRIBUTING.md",
+      "chinese": "docs/zh-CN/CONTRIBUTING.md"
+    },
+    {
+      "english": "docs/development/architecture.md",
+      "chinese": "docs/zh-CN/development/architecture.md"
+    },
+    {
+      "english": "docs/features/acls.md",
+      "chinese": "docs/zh-CN/features/acls.md"
+    },
+    {
+      "english": "docs/features/agent.md",
+      "chinese": "docs/zh-CN/features/agent.md"
+    },
+    {
+      "english": "docs/features/dns.md",
+      "chinese": "docs/zh-CN/features/dns.md"
+    },
+    {
+      "english": "docs/features/language.md",
+      "chinese": "docs/zh-CN/features/language.md"
+    },
+    {
+      "english": "docs/features/machines-bilingual.md",
+      "chinese": "docs/zh-CN/features/machines-bilingual.md"
+    },
+    {
+      "english": "docs/features/proxy-auth.md",
+      "chinese": "docs/zh-CN/features/proxy-auth.md"
+    },
+    {
+      "english": "docs/features/settings.md",
+      "chinese": "docs/zh-CN/features/settings.md"
+    },
+    {
+      "english": "docs/features/ssh.md",
+      "chinese": "docs/zh-CN/features/ssh.md"
+    },
+    {
+      "english": "docs/features/sso.md",
+      "chinese": "docs/zh-CN/features/sso.md"
+    },
+    {
+      "english": "docs/features/users-bilingual.md",
+      "chinese": "docs/zh-CN/features/users-bilingual.md"
+    },
+    {
+      "english": "docs/index.md",
+      "chinese": "docs/zh-CN/index.md"
+    },
+    {
+      "english": "docs/install/docker.md",
+      "chinese": "docs/zh-CN/install/docker.md"
+    },
+    {
+      "english": "docs/install/index.md",
+      "chinese": "docs/zh-CN/install/index.md"
+    },
+    {
+      "english": "docs/install/limited-mode.md",
+      "chinese": "docs/zh-CN/install/limited-mode.md"
+    },
+    {
+      "english": "docs/install/native-mode.md",
+      "chinese": "docs/zh-CN/install/native-mode.md"
+    },
+    {
+      "english": "docs/introduction.md",
+      "chinese": "docs/zh-CN/introduction.md"
+    },
+    {
+      "english": "docs/Nix.md",
+      "chinese": "docs/zh-CN/Nix.md"
+    },
+    {
+      "english": "docs/NixOS-options.md",
+      "chinese": "docs/zh-CN/NixOS-options.md"
+    },
+    {
+      "english": "docs/SECURITY.md",
+      "chinese": "docs/zh-CN/SECURITY.md"
+    },
+    {
+      "english": "CHANGELOG.md",
+      "chinese": "CHANGELOG.zh-CN.md"
+    },
+    {
+      "english": "README.md",
+      "chinese": "README.zh-CN.md"
+    },
+    {
+      "english": "deploy/README.md",
+      "chinese": "deploy/README.zh-CN.md"
+    },
+    {
+      "english": "docs/features/headscale-029.md",
+      "chinese": "docs/zh-CN/features/headscale-029.md"
+    }
+  ]
+}

@@ -6,29 +6,27 @@ import {
   Scripts,
   ScrollRestoration,
   unstable_useRoute as useRoute,
-  useHref,
 } from "react-router";
 
-import { getLocale, withWebLocale } from "~/i18n/locale.server";
+import { defaultLocale } from "~/i18n/locale";
+import { getLocale } from "~/i18n/locale.server";
 import { translate } from "~/i18n/messages";
 import { LocaleProvider } from "~/i18n/provider";
 import { LiveDataProvider } from "~/utils/live-data";
 import ToastProvider from "~/utils/toast-provider";
 
 import type { Route } from "./+types/root";
-import ErrorPage from "./layout/error-page";
+import { ErrorBanner } from "./components/error-banner";
 
 import "@fontsource-variable/inter/opsz.css";
 import "./tailwind.css";
 import { getColorScheme } from "./utils/color-scheme";
 
-export const middleware: Route.MiddlewareFunction[] = [(_, next) => withWebLocale(next)];
-
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
   { title: "Headplane" },
   {
     name: "description",
-    content: translate(loaderData?.locale ?? "zh-CN", "app.description"),
+    content: translate(loaderData?.locale ?? defaultLocale, "app.description"),
   },
 ];
 
@@ -39,17 +37,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function Layout({ children }: { readonly children: React.ReactNode }) {
   const { loaderData } = useRoute("root");
-  const faviconIco = useHref("/favicon.ico");
-  const faviconSvg = useHref("/favicon.svg");
 
   // LiveDataProvider is wrapped at the top level since dialogs and things
   // that control its state are usually open in portal containers which
   // are not a part of the normal React tree.
   return (
-    <LocaleProvider locale={loaderData?.locale ?? "zh-CN"}>
+    <LocaleProvider locale={loaderData?.locale ?? defaultLocale}>
       <LiveDataProvider>
         <html
-          lang={loaderData?.locale ?? "zh-CN"}
+          lang={loaderData?.locale ?? defaultLocale}
           className={
             loaderData?.colorScheme === "dark"
               ? "dark"
@@ -63,10 +59,9 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
             <meta content="width=device-width, initial-scale=1" name="viewport" />
             <Meta />
             <Links />
-            <link href={faviconIco} rel="icon" sizes="32x32" />
-            <link href={faviconSvg} rel="icon" type="image/svg+xml" />
+            <link href={`${__PREFIX__}/favicon.ico`} rel="icon" />
           </head>
-          <body className="w-full overflow-x-hidden overscroll-none">
+          <body className="w-full overflow-x-hidden overscroll-none dark:bg-mist-900 dark:text-mist-50">
             {children}
             <ToastProvider />
             <ScrollRestoration />
@@ -79,7 +74,11 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  return <ErrorPage error={error} />;
+  return (
+    <div className="flex h-screen w-screen items-center justify-center p-4">
+      <ErrorBanner className="max-w-2xl" error={error} />
+    </div>
+  );
 }
 
 export default function App() {

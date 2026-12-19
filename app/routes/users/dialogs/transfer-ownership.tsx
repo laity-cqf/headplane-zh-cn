@@ -1,4 +1,7 @@
-import ActionDialog from "~/components/action-dialog";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Notice from "~/components/notice";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
 
 interface TransferOwnershipProps {
@@ -16,15 +19,14 @@ export default function TransferOwnership({
 }: TransferOwnershipProps) {
   const { t } = useI18n();
   return (
-    <ActionDialog
-      description={t("users.transferDescription", { name: targetDisplayName })}
-      fields={{ headplane_user_id: targetHeadplaneUserId }}
-      intent="transfer"
-      isDestructive
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("users.transfer")}
-      title={t("users.transferTitle", { name: targetDisplayName })}
-    />
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel variant="destructive">
+        <Title>{t("users.transferTitle", { name: targetDisplayName })}</Title>
+        <Text className="mb-6">{t("users.transferDescription", { name: targetDisplayName })}</Text>
+        <Notice variant="warning">{t("users.transferWarning")}</Notice>
+        <input name="action_id" type="hidden" value="transfer_ownership" />
+        <input name="headplane_user_id" type="hidden" value={targetHeadplaneUserId} />
+      </DialogPanel>
+    </Dialog>
   );
 }

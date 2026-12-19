@@ -80,7 +80,7 @@ export default {
   "control.taildropDescription":
     "启用 Headscale 的 Taildrop 能力。Taildrop 与 Taildrive 是不同功能，此开关不会配置 Taildrive 共享目录。",
   "control.restartNotice":
-    "保存会写入 YAML；已配置平台集成时会重启 Headscale，否则需手动重启。仅打开页面不会修改现有设置。",
+    "保存会写入 YAML；配置 Docker 集成时会重启 Headscale，其他部署（包括稳定分支的进程和 Kubernetes 集成）需手动重启。仅打开页面不会修改现有设置。",
   "control.save": "保存服务器设置",
   "control.saved": "设置已保存，Headscale 平台集成已应用修改。",
   "control.restartRequired": "设置已保存，请手动重启 Headscale 使其生效。",

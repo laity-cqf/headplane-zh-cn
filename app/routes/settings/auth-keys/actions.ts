@@ -1,126 +1,154 @@
-import type { ActionFunctionArgs } from "react-router";
-import * as v from "valibot";
+import { data } from "react-router";
 
-import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { authContext, requestApiContext } from "~/server/context";
-import { ActionError, createAction } from "~/server/web/actions";
-import { ownsHeadscaleUser } from "~/server/web/headscale-identity";
+import { isUserPrincipal } from "~/server/web/auth";
+import { getOidcSubject } from "~/server/web/headscale-identity";
 import { Capabilities } from "~/server/web/roles";
-import { list, ok } from "~/utils/form";
+import type { PreAuthKey } from "~/types";
 
-function createAuthKeysAction(locale: Locale) {
-  const t = createTranslator(locale);
-  const id = v.pipe(v.string(t("validation.required")), v.minLength(1, t("validation.required")));
-  const switchValue = v.pipe(
-    v.optional(v.string(t("validation.invalid")), ""),
-    v.transform((value) => value === "on"),
-  );
+import type { Route } from "./+types/overview";
 
-  // The form submits the raw value of the number input, so anything that isn't
-  // a plain integer (locale grouping, unit suffixes) is malformed. Parsing it
-  // leniently gives an Invalid Date or, for dot-grouping locales, a silently
-  // truncated expiry.
-  const expiryDays = v.pipe(
-    v.string(t("authKeys.validation.wholeDays")),
-    v.trim(),
-    v.regex(/^\d+$/, t("authKeys.validation.wholeDays")),
-    v.transform(Number),
-    v.minValue(1, t("authKeys.validation.minDays")),
-    v.maxValue(365_000, t("authKeys.validation.maxDays")),
-  );
+export async function authKeysAction({ request, context }: Route.ActionArgs) {
+  const t = createTranslator(await getLocale(request));
+  const auth = context.get(authContext);
+  const getRequestApi = context.get(requestApiContext);
 
-  return createAction({
-    locale,
-    validationMessage: t("validation.required"),
-    async setup({ request, context }) {
-      const auth = context.get(authContext);
-      const { principal, api } = await context.get(requestApiContext)(request);
-      const canGenerateAny = auth.can(principal, Capabilities.generate_authkeys);
-      const canGenerateOwn = auth.can(principal, Capabilities.generate_own_authkeys);
-      if (!canGenerateAny && !canGenerateOwn) {
-        throw new ActionError(t("authKeys.error.permission"), 403);
+  const { principal, api } = await getRequestApi(request);
+
+  const canGenerateAny = auth.can(principal, Capabilities.generate_authkeys);
+  const canGenerateOwn = auth.can(principal, Capabilities.generate_own_authkeys);
+
+  if (!canGenerateAny && !canGenerateOwn) {
+    throw data(t("authKeys.error.permission"), {
+      status: 403,
+    });
+  }
+
+  async function checkSelfServiceOwnership(userId: string) {
+    if (canGenerateAny || !canGenerateOwn) return;
+    const [targetUser] = await api.users.list({ id: userId });
+    if (!targetUser) {
+      throw data(t("authKeys.error.user"), { status: 404 });
+    }
+    const targetSubject = getOidcSubject(targetUser);
+    const ownsTarget =
+      isUserPrincipal(principal) &&
+      (principal.user.headscaleUserId === userId || targetSubject === principal.user.subject);
+    if (!ownsTarget) {
+      throw data(t("authKeys.error.own"), {
+        status: 403,
+      });
+    }
+  }
+
+  const formData = await request.formData();
+  const action = formData.get("action_id")?.toString();
+  if (!action) {
+    throw data(t("settings.error.action"), {
+      status: 400,
+    });
+  }
+
+  switch (action) {
+    case "add_preauthkey": {
+      const user = formData.get("user_id")?.toString() || null;
+      const aclTagsRaw = formData.get("acl_tags")?.toString() || "";
+      const aclTags = aclTagsRaw
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0);
+
+      if (!user && aclTags.length === 0) {
+        return data(t("authKeys.error.userOrTag"), {
+          status: 400,
+        });
       }
 
-      async function requireOwnUser(userId: string) {
-        if (canGenerateAny) {
-          return;
-        }
-
-        const [user] = await api.users.list({ id: userId });
-        if (!user || !ownsHeadscaleUser(principal, user)) {
-          throw new ActionError(t("authKeys.error.own"), 403);
-        }
+      if (user) {
+        await checkSelfServiceOwnership(user);
       }
 
-      return { principal, api, canGenerateAny, requireOwnUser };
-    },
-    intents: {
-      create: {
-        fields: {
-          user_id: v.optional(v.string(t("validation.invalid"))),
-          tags: list(v.string(t("validation.invalid")), t("validation.invalid")),
-          expiry: expiryDays,
-          reusable: switchValue,
-          ephemeral: switchValue,
-        },
-        async handler(input, { api, canGenerateAny, requireOwnUser }) {
-          const tags = input.tags.map((tag) => tag.trim()).filter((tag) => tag !== "");
-          const user = input.user_id || null;
-          if (!user && tags.length === 0) {
-            throw new ActionError(t("authKeys.error.userOrTag"));
-          }
+      const expiry = formData.get("expiry")?.toString();
+      if (!expiry) {
+        return data(t("authKeys.error.expiry"), {
+          status: 400,
+        });
+      }
 
-          if (!user && !canGenerateAny) {
-            throw new ActionError(t("authKeys.error.own"), 403);
-          }
+      const reusable = formData.get("reusable")?.toString();
+      if (!reusable) {
+        return data(t("authKeys.error.reusable"), {
+          status: 400,
+        });
+      }
 
-          if (user) {
-            await requireOwnUser(user);
-          }
+      const ephemeral = formData.get("ephemeral")?.toString();
+      if (!ephemeral) {
+        return data(t("authKeys.error.ephemeral"), {
+          status: 400,
+        });
+      }
 
-          const expiration = new Date();
-          expiration.setDate(expiration.getDate() + input.expiry);
+      // The form submits the raw, unformatted value of the number input, so
+      // anything that is not a plain integer (grouping separators from
+      // `Intl.NumberFormat`, unit suffixes, ...) is malformed input. Parsing it
+      // leniently either produces an Invalid Date (500) or, for dot-grouping
+      // locales, a silently truncated expiry.
+      const day = /^\d+$/.test(expiry.trim()) ? Number(expiry.trim()) : Number.NaN;
+      const date = new Date();
+      date.setDate(date.getDate() + day);
 
-          const key = await api.preAuthKeys.create({
-            user,
-            ephemeral: input.ephemeral,
-            reusable: input.reusable,
-            expiration,
-            aclTags: tags.length > 0 ? tags : null,
-          });
+      if (day < 1 || Number.isNaN(date.getTime())) {
+        return data(t("authKeys.error.days"), {
+          status: 400,
+        });
+      }
 
-          return ok(undefined, { key: key.key });
-        },
-      },
-      expire: {
-        fields: { key_id: id, user_id: id },
-        async handler(input, { api, requireOwnUser }) {
-          await requireOwnUser(input.user_id);
+      const key = await api.preAuthKeys.create({
+        user,
+        ephemeral: ephemeral === "on",
+        reusable: reusable === "on",
+        expiration: date,
+        aclTags: aclTags.length > 0 ? aclTags : null,
+      });
 
-          // From 0.28 expiring only names the key, so find it among the keys of
-          // the user just checked rather than trusting the submitted id.
-          const keys = await api.preAuthKeys.listForUser(input.user_id);
-          const key = keys.find((key) => key.id === input.key_id);
-          if (!key) {
-            throw new ActionError(t("authKeys.error.missing"), 404);
-          }
+      return data({ success: true as const, key: key.key });
+    }
 
-          await api.preAuthKeys.expire(key);
-          return ok(t("authKeys.success.expired"));
-        },
-      },
-    },
-  });
+    case "expire_preauthkey": {
+      const keyId = formData.get("key_id")?.toString();
+      const key = formData.get("key")?.toString();
+      if (!keyId || !key) {
+        return data(t("authKeys.error.key"), {
+          status: 400,
+        });
+      }
+
+      const user = formData.get("user_id")?.toString();
+      if (!user) {
+        return data(t("authKeys.error.userId"), {
+          status: 400,
+        });
+      }
+
+      await checkSelfServiceOwnership(user);
+      // `user` here is the Headscale numeric user id (form field is wired
+      // from User.id). Pre-0.28 expire posts a uint64 `user` field, which
+      // the API layer reads from `key.user?.id`. Headscale 0.28+ only
+      // looks at `key.id` (the stable preauthkey id).
+      await api.preAuthKeys.expire({
+        id: keyId,
+        key,
+        user: { id: user },
+      } as unknown as PreAuthKey);
+      return data(t("authKeys.success.expired"));
+    }
+
+    default:
+      return data(t("settings.error.invalidAction"), {
+        status: 400,
+      });
+  }
 }
-
-const localizedActions = {
-  en: createAuthKeysAction("en"),
-  "zh-CN": createAuthKeysAction("zh-CN"),
-};
-
-export const authKeysAction = Object.assign(
-  async (args: ActionFunctionArgs) => localizedActions[await getLocale(args.request)](args),
-  { intents: localizedActions.en.intents },
-);

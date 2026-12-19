@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import Input from "~/components/input";
-import TableList from "~/components/list";
 import Switch from "~/components/switch";
+import TableList from "~/components/table-list";
 import TokenList from "~/components/token-list";
 import { useI18n } from "~/i18n/provider";
 import type { Policy } from "~/utils/acl-policy";
@@ -173,7 +173,6 @@ function ExtensionDialog({
 
   return (
     <EditorDialog
-      submitLabel={t("common.done")}
       description={t(`policy29.${section}Description`)}
       isDisabled={!valid}
       isOpen

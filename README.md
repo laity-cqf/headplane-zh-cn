@@ -1,20 +1,22 @@
 # Headplane zh-CN (unofficial fork)
 
-[Session entry and maintenance history](./session/README.md)
-
-[简体中文](./README.zh-CN.md) · [Bilingual fork setup](./session/MAINTENANCE.md)
+> This fork is pinned to community v0.8.4-zh. Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`. Later frontend rebuild releases are withdrawn; upgrades and new releases are paused.
 
 This is `laity-cqf/headplane-zh-cn`, a community-maintained English and
 Simplified Chinese fork of [tale/headplane](https://github.com/tale/headplane).
 It is not an official Chinese release of Headplane, Headscale, or Tailscale.
 The upstream [MIT license](./LICENSE) and original copyright notices are retained.
-The `main` dashboard and sign-in page use Simplified Chinese. Documentation remains available in English and Simplified Chinese.
-Stable community maintenance release `v0.8.4-zh` adds Headscale 0.29 visual controls for node capabilities, application Grants, policy tests, SSH reauthentication, authentication approvals and lifecycle/HA/client settings, based on upstream 0.8.2. JSON/HuJSON ACL/Grants editing and the subnet gateway list remain available. After publication in GitHub Releases, use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` (amd64/arm64). Grants require Headscale 0.29 or later. Bilingual docs stay in the repository and
-Release snapshots, with local previews and no hosted documentation deployment.
+
+This is the **0.8 release line**. All application modules and the complete VitePress documentation support English and Simplified Chinese. Translation and container acceptance have passed. Community maintenance release `v0.8.4-zh` adds Headscale 0.29 visual controls for node capabilities, application Grants, policy tests, SSH reauthentication, authentication approvals and lifecycle/HA/client settings. JSON/HuJSON ACL/Grants editing and the subnet gateway list remain available. Its upstream base remains 0.8.2; deploy `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` (amd64/arm64) after it is available in GitHub Releases. Grants require Headscale 0.29 or later. See [GitHub Releases](https://github.com/laity-cqf/headplane-zh-cn/releases) for source and documentation snapshots. Bilingual docs stay in the repository and Release snapshots; no hosted documentation site is deployed.
+See [release-line maintenance](./docs/features/language.md) for scope and acceptance status.
+
+[English](./README.md) · [简体中文](./README.zh-CN.md)
+
+本仓库是基于 `tale/headplane` 的**非官方**中英双语维护分支，保留上游 MIT 许可证原文及原作者署名。0.8 界面与文档汉化已完成，翻译及容器验收已通过，正式发布结果以 GitHub Releases 为准，进度见[中文维护说明](./docs/zh-CN/features/language.md)。
 
 Maintenance uses fixed `main` (development) and `stable` (latest stable upstream) branches.
 Community tags such as `v0.8.2-zh` preserve source, documentation and image digests;
-new upstream versions do not require new maintenance branches. See the [fork release guide](./session/MAINTENANCE.md).
+new upstream versions do not require new maintenance branches. See the [fork release guide](./.github/FORK_SETUP.zh-CN.md).
 
 > A feature-complete web UI for [Headscale](https://headscale.net)
 
@@ -50,10 +52,7 @@ These are some of the features that Headplane offers:
 
 ## Deployment
 
-Refer to the [upstream website](https://headplane.net) for installation instructions.
-Read this fork’s [English documentation source](./docs/introduction.mdx), or run
-`pnpm docs:dev` for the full bilingual preview. Published community Releases retain
-versioned documentation snapshots.
+Refer to the [website](https://headplane.net) for detailed installation instructions.
 
 ## Versioning
 
@@ -65,7 +64,7 @@ PR is opened and actively in testing.
 
 Headplane is an open-source project and contributions are welcome! If you have
 any suggestions, bug reports, or feature requests, please open an issue. Also
-refer to the [contributor guidelines](./.github/CONTRIBUTING.md) for more info.
+refer to the [contributor guidelines](./docs/CONTRIBUTING.md) for more info.
 
 ---
 

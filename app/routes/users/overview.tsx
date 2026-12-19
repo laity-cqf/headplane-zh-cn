@@ -1,13 +1,9 @@
 import { createHash } from "node:crypto";
 
-import Callout from "~/components/callout";
-import Link from "~/components/link";
 import PageError from "~/components/page-error";
-import PageHeader from "~/components/page-header";
-import { Table, TableBody, TableHeader } from "~/components/table";
 import { getLocale } from "~/i18n/locale.server";
-import { translate } from "~/i18n/messages";
-import { Message, useI18n } from "~/i18n/provider";
+import { createTranslator } from "~/i18n/messages";
+import { useI18n } from "~/i18n/provider";
 import {
   appConfigContext,
   authContext,
@@ -21,14 +17,14 @@ import { Capabilities, Roles } from "~/server/web/roles";
 import type { Role } from "~/server/web/roles";
 import type { Machine, User } from "~/types";
 import { groupsForUser, parsePolicy } from "~/utils/acl-policy";
+import cn from "~/utils/cn";
 import log from "~/utils/log";
-import { toastClientAction } from "~/utils/toast";
 import { getUserDisplayName } from "~/utils/user";
 
 import type { Route } from "./+types/overview";
 import HeadplaneUserRow from "./components/headplane-user-row";
 import HeadscaleUserRow from "./components/headscale-user-row";
-import CreateUser from "./dialogs/create-user";
+import ManageBanner from "./components/manage-banner";
 import { userAction } from "./user-actions";
 
 export interface HeadplaneUserData {
@@ -54,14 +50,20 @@ export interface UnlinkedHeadscaleUser extends User {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const locale = await getLocale(request);
+  const t = createTranslator(locale);
   const auth = context.get(authContext);
   const config = context.get(appConfigContext);
   const getRequestApi = context.get(requestApiContext);
   const headscaleConfig = context.get(headscaleConfigContext);
   const headscaleLiveStore = context.get(headscaleLiveStoreContext);
 
-  const principal = await auth.requireCapability(request, Capabilities.read_users);
-  const writablePermission = auth.can(principal, Capabilities.write_users);
+  const principal = await auth.require(request);
+  const check = await auth.can(principal, Capabilities.read_users);
+  if (!check) {
+    throw new Error(t("users.error.viewForbidden"));
+  }
+
+  const writablePermission = await auth.can(principal, Capabilities.write_users);
 
   // Primary data: Headplane users from the database (always available)
   const hpUsers = await auth.listUsers();
@@ -103,7 +105,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     }
   } catch (error) {
     log.warn("api", "Failed to fetch Headscale API data: %s", String(error));
-    apiError = translate(locale, "users.error.apiUnavailable");
+    apiError = t("users.error.apiUnavailable");
   }
 
   const useGravatar = config.oidc?.profile_picture_source === "gravatar";
@@ -188,121 +190,105 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export const action = userAction;
 
-export const clientAction = toastClientAction;
-
 export default function Page({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
     <>
-      <PageHeader
-        actions={
-          <CreateUser isDisabled={!loaderData.writable} isOidc={loaderData.oidc !== undefined} />
-        }
-        description={
-          loaderData.oidc ? (
-            <Message
-              id="users.oidcDescription"
-              values={{
-                provider: (
-                  <Link external styled to={loaderData.oidc.issuer}>
-                    {t("users.oidcProvider")}
-                  </Link>
-                ),
-              }}
-            />
-          ) : (
-            <Message
-              id="users.localDescription"
-              values={{
-                setup: (
-                  <Link external styled to="https://headscale.net/stable/ref/oidc">
-                    {t("users.setupOidc")}
-                  </Link>
-                ),
-              }}
-            />
-          )
-        }
-        title={t("users.title")}
-      />
+      <h1 className="mb-1.5 text-2xl font-medium">{t("users.title")}</h1>
+      <p className="text-md mb-8">{t("users.description")}</p>
+      <ManageBanner isDisabled={!loaderData.writable} oidc={loaderData.oidc} />
 
       {loaderData.apiError && (
-        <Callout className="mb-6" variant="error">
-          {loaderData.apiError}
-        </Callout>
+        <div
+          className={cn(
+            "mb-6 flex items-start gap-3 rounded-lg border p-4",
+            "border-red-200 bg-red-50 text-red-800",
+            "dark:border-red-800 dark:bg-red-950 dark:text-red-200",
+          )}
+        >
+          <p className="text-sm">{loaderData.apiError}</p>
+        </div>
       )}
 
-      <section className="ui-panel">
-        <h2 className="ui-panel-head font-semibold">
-          {t("users.headplane")}{" "}
-          <span className="text-muted text-xs font-normal">{loaderData.headplaneUsers.length}</span>
-        </h2>
+      <section>
+        <h2 className="mb-3 text-lg font-medium">{t("users.headplane")}</h2>
         {loaderData.headplaneUsers.length === 0 ? (
-          <p className="ui-panel-empty">{t("users.empty")}</p>
+          <p className="text-sm text-mist-600 dark:text-mist-300">{t("users.empty")}</p>
         ) : (
-          <Table>
-            <thead>
-              <tr>
-                <TableHeader>{t("users.user")}</TableHeader>
-                <TableHeader>{t("users.role")}</TableHeader>
-                <TableHeader>{t("users.lastLogin")}</TableHeader>
-                <TableHeader>{t("users.lastSeen")}</TableHeader>
-                <TableHeader className="w-12">
-                  <span className="sr-only">{t("common.actions")}</span>
-                </TableHeader>
-              </tr>
-            </thead>
-            <TableBody>
-              {loaderData.headplaneUsers.map((user) => (
-                <HeadplaneUserRow
-                  canEditGroups={loaderData.canEditGroups}
-                  isSelf={user.id === loaderData.currentUserId}
-                  isOwner={loaderData.isOwner}
-                  key={user.id}
-                  headscaleUsers={loaderData.headscaleUsersForLink}
-                  policyGroups={loaderData.policyGroups}
-                  policyHasComments={loaderData.policyHasComments}
-                  user={user}
-                />
-              ))}
-            </TableBody>
-          </Table>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] table-auto rounded-lg">
+              <thead className="text-mist-600 dark:text-mist-300">
+                <tr className="px-0.5 text-left">
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.user")}</th>
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.role")}</th>
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.lastLogin")}</th>
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.status")}</th>
+                  <th className="w-12 pb-2">
+                    <span className="sr-only">{t("users.actions")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                className={cn(
+                  "divide-y divide-mist-100 dark:divide-mist-800 align-top",
+                  "border-t border-mist-100 dark:border-mist-800",
+                )}
+              >
+                {loaderData.headplaneUsers.map((user) => (
+                  <HeadplaneUserRow
+                    canEditGroups={loaderData.canEditGroups}
+                    isSelf={user.id === loaderData.currentUserId}
+                    isOwner={loaderData.isOwner}
+                    key={user.id}
+                    headscaleUsers={loaderData.headscaleUsersForLink}
+                    policyGroups={loaderData.policyGroups}
+                    policyHasComments={loaderData.policyHasComments}
+                    user={user}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
       {!loaderData.apiError && loaderData.unlinkedHeadscaleUsers.length > 0 && (
-        <section className="ui-panel mt-4">
-          <h2 className="ui-panel-head font-semibold">
-            {t("users.unlinked")}{" "}
-            <span className="text-muted text-xs font-normal">
-              {loaderData.unlinkedHeadscaleUsers.length}
-            </span>
-          </h2>
-          <p className="text-muted px-4 py-3 text-xs">{t("users.unlinkedDescription")}</p>
-          <Table>
-            <thead>
-              <tr>
-                <TableHeader>{t("users.user")}</TableHeader>
-                <TableHeader>{t("users.created")}</TableHeader>
-                <TableHeader>{t("users.lastSeen")}</TableHeader>
-                <TableHeader className="w-12">
-                  <span className="sr-only">{t("common.actions")}</span>
-                </TableHeader>
-              </tr>
-            </thead>
-            <TableBody>
-              {loaderData.unlinkedHeadscaleUsers.map((user) => (
-                <HeadscaleUserRow
-                  canEditGroups={loaderData.canEditGroups}
-                  key={user.id}
-                  policyGroups={loaderData.policyGroups}
-                  policyHasComments={loaderData.policyHasComments}
-                  user={user}
-                  writable={loaderData.writable}
-                />
-              ))}
-            </TableBody>
-          </Table>
+        <section className="mt-10">
+          <h2 className="mb-1 text-lg font-medium">{t("users.unlinked")}</h2>
+          <p className="mb-3 text-sm text-mist-600 dark:text-mist-300">
+            {t("users.unlinkedDescription")}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] table-auto rounded-lg">
+              <thead className="text-mist-600 dark:text-mist-300">
+                <tr className="px-0.5 text-left">
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.user")}</th>
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.created")}</th>
+                  <th className="pb-2 text-xs font-bold uppercase">{t("users.status")}</th>
+                  <th className="w-12 pb-2">
+                    <span className="sr-only">{t("users.actions")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                className={cn(
+                  "divide-y divide-mist-100 dark:divide-mist-800 align-top",
+                  "border-t border-mist-100 dark:border-mist-800",
+                )}
+              >
+                {loaderData.unlinkedHeadscaleUsers.map((user) => (
+                  <HeadscaleUserRow
+                    canEditGroups={loaderData.canEditGroups}
+                    key={user.id}
+                    policyGroups={loaderData.policyGroups}
+                    policyHasComments={loaderData.policyHasComments}
+                    user={user}
+                    writable={loaderData.writable}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </>
@@ -310,5 +296,6 @@ export default function Page({ loaderData }: Route.ComponentProps) {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  return <PageError error={error} page="users" />;
+  const { t } = useI18n();
+  return <PageError error={error} page={t("nav.users")} />;
 }

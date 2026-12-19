@@ -6,7 +6,7 @@ import type { Headscale } from "~/server/headscale/api";
 import log from "~/utils/log";
 
 import { Integration } from "./abstract";
-import { findHeadscaleServe, restartAndWaitHealthy } from "./proc-helper";
+import { findHeadscaleServe, signalAndWaitHealthy } from "./proc-helper";
 
 const configSchema = {
   full: type({
@@ -19,6 +19,8 @@ const configSchema = {
 };
 
 export default class ProcIntegration extends Integration<typeof configSchema.full.infer> {
+  private pid: number | undefined;
+
   get name() {
     return "Native Linux (/proc)";
   }
@@ -40,7 +42,8 @@ export default class ProcIntegration extends Integration<typeof configSchema.ful
         return false;
       }
 
-      log.info("config", "Found headscale serve (PID %d)", result);
+      this.pid = result;
+      log.info("config", "Found headscale serve (PID %d)", this.pid);
       return true;
     } catch (error) {
       log.error("config", "Failed to scan /proc: %s", error);
@@ -49,12 +52,13 @@ export default class ProcIntegration extends Integration<typeof configSchema.ful
   }
 
   async onConfigChange(headscale: Headscale) {
-    const pid = await findHeadscaleServe();
-    if (!pid) {
-      log.error("config", "Could not find headscale serve process");
-      return false;
+    if (!this.pid) {
+      return;
     }
 
-    return restartAndWaitHealthy(headscale, pid);
+    await signalAndWaitHealthy(headscale, {
+      pid: this.pid,
+      signal: "SIGHUP",
+    });
   }
 }

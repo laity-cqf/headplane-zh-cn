@@ -1,6 +1,5 @@
-import { createCn } from "cn/engine";
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-import tables from "./cn-tables";
-
-const cn = createCn(tables);
+const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 export default cn;

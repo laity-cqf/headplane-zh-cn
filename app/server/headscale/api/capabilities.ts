@@ -49,12 +49,7 @@ export interface Capabilities {
    * Disabling of key expiry was introduced in 0.29.0.
    */
   readonly keyExpiryCanBeDisabled: boolean;
-
-  /**
-   * The policy accepts a `grants` section. Older Headscale rejects
-   * the whole policy with `unknown field "grants"`. Introduced in
-   * 0.29.0.
-   */
+  /** Network grants and via router tags are supported from Headscale 0.29. */
   readonly policySupportsGrants: boolean;
   readonly policyCanBeChecked: boolean;
   readonly authRequestsCanBeDecided: boolean;
@@ -65,13 +60,13 @@ export interface Capabilities {
 export function capabilitiesFor(version: ServerVersion): Capabilities {
   return {
     preAuthKeysHaveStableIds: gte(version, "0.28.0"),
-    policyCanBeChecked: gte(version, "0.29.0"),
-    authRequestsCanBeDecided: gte(version, "0.29.0"),
-    sshAcceptEnvWorks: gte(version, "0.29.7"),
     nodeTagsAreFlat: gte(version, "0.28.0"),
     nodeOwnerIsImmutable: gte(version, "0.28.0"),
     registerKeyIncludesAuthReqPrefix: gte(version, "0.29.0"),
     keyExpiryCanBeDisabled: gte(version, "0.29.0"),
     policySupportsGrants: gte(version, "0.29.0"),
+    policyCanBeChecked: gte(version, "0.29.0"),
+    authRequestsCanBeDecided: gte(version, "0.29.0"),
+    sshAcceptEnvWorks: gte(version, "0.29.7"),
   };
 }

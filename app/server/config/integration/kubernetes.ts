@@ -9,7 +9,7 @@ import type { Headscale } from "~/server/headscale/api";
 import log from "~/utils/log";
 
 import { Integration } from "./abstract";
-import { findHeadscaleServe, restartAndWaitHealthy } from "./proc-helper";
+import { findHeadscaleServe, signalAndWaitHealthy } from "./proc-helper";
 
 // https://github.com/kubernetes-client/javascript/blob/055b83c6504dfd1b2a2d081efd974163c6cbb808/src/config.ts#L40
 const svcRoot = "/var/run/secrets/kubernetes.io/serviceaccount";
@@ -32,6 +32,8 @@ const configSchema = {
 };
 
 export default class KubernetesIntegration extends Integration<typeof configSchema.full.infer> {
+  private pid: number | undefined;
+
   get name() {
     return "Kubernetes (k8s)";
   }
@@ -143,7 +145,8 @@ export default class KubernetesIntegration extends Integration<typeof configSche
         return false;
       }
 
-      log.info("config", "Found headscale serve (PID %d)", result);
+      this.pid = result;
+      log.info("config", "Found headscale serve (PID %d)", this.pid);
       return true;
     } catch (error) {
       log.error("config", "Failed to scan /proc: %s", error);
@@ -152,12 +155,13 @@ export default class KubernetesIntegration extends Integration<typeof configSche
   }
 
   async onConfigChange(headscale: Headscale) {
-    const pid = await findHeadscaleServe();
-    if (!pid) {
-      log.error("config", "Could not find headscale serve process");
-      return false;
+    if (!this.pid) {
+      return;
     }
 
-    return restartAndWaitHealthy(headscale, pid);
+    await signalAndWaitHealthy(headscale, {
+      pid: this.pid,
+      signal: "SIGHUP",
+    });
   }
 }

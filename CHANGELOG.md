@@ -2,32 +2,17 @@
 
 ## Upgrading
 
-- Change community container image references to `ghcr.io/laity-cqf/headplane-zh-cn`, retaining the existing version tag or digest. The GitHub account has been renamed; the published image contents and application data are unchanged.
+- Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
 
-- DNS records are only read from and written to the file in Headscale's `dns.extra_records_path`. Records listed inline under `dns.extra_records` show as read-only, so move them into the file to keep editing them.
-- The `proc` and `kubernetes` integrations now restart Headscale instead of reloading it, so Headscale needs a supervisor that brings it back: systemd with `Restart=always`, which Headscale's own unit and the NixOS module already set, or the kubelet.
-- Enabling more than one integration now turns them all off, with an error in the log. Keep one.
-- After signing in with single sign-on, only owners, admins and IT admins can pick which Headscale user their account links to. Everyone else links automatically or is linked from the **Users** page.
-- Builds no longer read `__INTERNAL_PREFIX`. If a build used it to serve Headplane somewhere other than `/admin`, set `server.base_path` to that path instead.
+- Change community container image references to `ghcr.io/laity-cqf/headplane-zh-cn`, retaining the existing version tag or digest. The GitHub account has been renamed; the published image contents and application data are unchanged.
 
 ## Changes
 
-- The community frontend is independently maintained from the upstream UI. Upstream releases continue to provide server/API and functional changes; required capabilities are ported into community pages while the rebuilt page structure, navigation, styling and Simplified Chinese interface remain project-owned.
-- Management pages now use the finalized prototype's tables, tabs, cards, device details, DNS and settings layouts, registration drawer, sign-in and account linking, member setup guide and SSH workspace. Settings opens the first permitted settings page while Auth keys retains its existing URL. Machine lists show status and available SSH actions, Browser SSH uses the signed-in shell, and device registration is on Auth keys. Mobile layouts and dark mode share the same visual components.
+- Manage Headscale 0.29 node capabilities, randomized ports, application grants, network/SSH tests, authentication decisions and server lifecycle/HA/client defaults from bilingual web forms. Validate drafts on Headscale without saving; SSH environment forwarding is offered from 0.29.7. Community maintenance release 0.8.4 packages these additions on the same upstream 0.8.2 base; the existing v0.8.3 image is unchanged.
 
-- The dashboard and sign-in page on `main` now use Simplified Chinese. Machines shows 20 rows by default and can show all results.
-- Overview respects the configured base path and reports Headscale health and expiring pre-auth keys within the signed-in account’s scope.
-- Subnet routes only shows auto approvers to policy readers. Edits check for intervening changes and preserve other rules and comments.
+- Community maintenance version 0.8.3 packages the JSON/HuJSON ACL and Grants editors and subnet gateway list, based on upstream 0.8.2. The source and release manifest retain the actual upstream version; full image tags remain immutable.
 
-- Maintenance now starts from session/ with a task index and ongoing history. Duplicate guides and stale progress reports have been consolidated, and private deployment files are excluded from Git and Docker builds.
-
-- A bilingual maintenance and session handoff manual now records the released source, branch differences, upgrade and translation steps, build acceptance, publication gates and recovery procedures.
-
-- Headscale 0.29 web controls now cover node capabilities, randomized ports, application grants, network/SSH tests, authentication decisions and server lifecycle/HA/client defaults, with English and Chinese forms and validation without saving. SSH environment forwarding requires 0.29.7. Stable community maintenance release 0.8.4 packages these additions on upstream 0.8.2; image v0.8.3 is unchanged.
-
-- Community maintenance releases can record an independent patch version and bilingual notes while retaining the real upstream source and package version. Version 0.8.3 packages the stable ACL/Grants compatibility update based on upstream 0.8.2.
-
-- Access Control now groups subnet gateways by prefix, shows Headscale's reported primary and links to route approvals. Explicit empty access rules are preserved when editing the policy.
+- Access Control now lists subnet gateways and Headscale's reported primary by prefix, and supports Grants, optional via tags and automatic route approvers in English and Simplified Chinese. Editing preserves explicit empty access rules and application capabilities; older Headscale versions reject unsupported Grants before saving.
 
 - Community automation is consolidated into five workflows. Docker releases use short `vX.Y.Z` tags and publish only the final amd64/arm64 image. Release titles show only the tag; source uses GitHub’s built-in archives, while bilingual docs, image digests and checksums remain attached.
 
@@ -35,97 +20,46 @@
 - Full community image tags use `vX.Y.Z`; `latest` remains available after publication. Documentation is kept as bilingual source and Release snapshots, with local previews and CI build artifacts instead of hosted deployment.
 - Community maintenance now uses fixed main/stable branches and vX.Y.Z-zh release tags. Published source, bilingual docs and image digests remain attached to each immutable release; full image versions are not overwritten.
 
-- The community-maintained localization fork is now named `headplane-zh-cn`. Repository links and future image and documentation destinations use the new name; upstream licensing and attribution are retained, and this is not an official Chinese release.
-- Translation checks now flag missing messages, hardcoded interface text and documentation changes that need Chinese review. The dismissible callout's close action now follows the selected language for screen readers.
-- The documentation site now offers English and Simplified Chinese pages, navigation, search, release history and upgrade notes. Language switching keeps the current page, query and section, including when opening a link in a new tab.
-- The bilingual fork now translates Browser SSH prompts, connection status, compatibility notices, sign-in notices and error pages into Simplified Chinese, with bilingual troubleshooting documentation. Language changes preserve the existing SSH session and original diagnostics.
-- The bilingual fork now translates Settings, auth keys, OIDC sign-in restrictions, Agent status, validation and action results into Simplified Chinese, with bilingual usage documentation and original diagnostic details preserved.
-- The bilingual fork now translates DNS settings, nameservers, split DNS, search domains, records, validation and action results into Simplified Chinese, with bilingual usage documentation.
-- The bilingual fork now translates Access Control rules, tags, groups, policy editors, syntax diagnostics and save results into Simplified Chinese, with bilingual usage documentation.
-- The bilingual fork now translates user management, account linking, roles, ownership transfer, groups and the member device connection guide into Simplified Chinese, with bilingual usage documentation.
-- The bilingual fork now translates the Machines list, details, filters, dialogs, validation and action results into Simplified Chinese. Headscale diagnostics keep their original text alongside a translated explanation.
-- The bilingual fork can switch between English and Simplified Chinese on the sign-in page and dashboard. The choice is saved per browser. Sign-in and SSO notices, shared navigation, dates and relative times are translated; the remaining pages and documentation are still in progress.
-- Fork maintainers can check for upstream updates and translation work in GitHub pull requests, publish images under their own GHCR namespace, and configure separate Cloudflare Pages documentation sites.
-- Headplane can be served under a path other than `/admin` by setting `server.base_path`, without building it from source (closes [#637](https://github.com/tale/headplane/issues/637)).
-- Headplane has a new color palette built from its logo: warm greys, black primary buttons, and a muted blue that marks links, focus, and the current page. Dark mode now separates the page, menus, and dialogs by shade so overlays stand out, and secondary text is easier to read in both themes (via [#651](https://github.com/tale/headplane/issues/651)).
-- Dialogs can now be closed by clicking outside them, except the ones that confirm a destructive action like removing a machine.
-- The navigation bar is slimmer, and on small screens the pages now live in a menu instead of a second row of tabs.
-- The navigation bar stays at the top while you scroll. With a mouse or trackpad, the page scrollbar is now a thin overlay that fades in while scrolling, so pages no longer shift sideways when they become long enough to scroll.
-- The machines list is easier to scan: each machine shows its status next to its name, its tags and badges on one line, and both of its addresses. Badges only use color when something needs attention, like an expired key, a key expiring within a week, or routes waiting for approval. Click an address to copy it (via [#654](https://github.com/tale/headplane/issues/654)).
-- With the Headplane agent enabled, the machines list marks clients running an older Tailscale release than the latest stable one. Headplane checks pkgs.tailscale.com for the latest version once a day in the background.
-- The machine page uses the same layout as DNS and Settings, with its details split into Routing, Machine, Addresses, and Connectivity sections instead of boxed cards. Addresses, domains, and the node key copy when clicked.
-- The Users page matches the new machines list: each user shows their avatar, email, and groups on one line, along with when their machines were last seen. **Add user** now sits in the page header, and users whose profile picture fails to load get an initial instead of a broken image.
-- The DNS page is reorganized: the tailnet name, Magic DNS, and the local DNS override sit together under **General**, and each section has its heading and add button in a column beside its list. Split DNS nameservers now sit in the same list as global ones, marked with the domain they answer for, and nameservers can be reordered the same way as search domains.
-- Settings has a sidebar for **Auth keys**, **Sign-in restrictions**, and **Agent** instead of a page of links, and `/settings` opens auth keys directly. Auth keys are listed in a table, newest first, with filters like the machines list. Sign-in restrictions and the agent status use the same layout as the DNS page.
-- The agent page shows more of what the agent is doing: how many times in a row a sync has failed, how often it syncs, when its process started, its own machine and Tailscale version, and which machines were missing from the last sync and how old their details are.
-- The sign-in page is redesigned: the form sits on one side and an animated tailnet on the other, with machines coming and going and passing packets between them. Single sign-on sits above the API key field, sign-in errors are shorter and appear under the field, and the signed-out and single sign-on error pages share the same layout.
-- Accounts that sign in with single sign-on keep trying to link to a matching Headscale user (same subject or email) after sign-in, not only during it. With single sign-on set up on Headscale too, an account links by itself once its first device signs in.
-- Only admins can pick which Headscale user their account links to, on a page shown once after signing in that they can skip. Previously anyone signing in for the first time could claim any unlinked Headscale user, and with it that user's machines and auth keys wherever their role allowed. Everyone else is linked automatically or by an admin from the Users page.
-- People without dashboard access get a new home page that walks through installing Tailscale and connecting it to this network, and shows whether their account is linked yet. It updates live, so it notices as soon as their first device signs in.
-- Error pages are redesigned. Inside the app, an error keeps the navigation bar and explains what went wrong in a sentence, with raw details tucked under **Details** and a **Try again** button where retrying can help. Errors that stop the app from loading, and unknown addresses, use the sign-in layout.
-- The routes dialog and the lists in the tags, groups, auth key, and policy rule dialogs use the same rows as the DNS and Settings pages, with a **Remove** button on each entry instead of an X.
-- Pre-auth keys are called auth keys everywhere in Headplane, matching Tailscale. **Generate Pre-auth Key** in the **Add machine** menu is now **Create auth key**.
-- Browser SSH's username prompt, offline machine page, and error pages use the sign-in layout, with shorter error messages that link straight to the matching troubleshooting section.
-- Open pages notice within a few seconds when Headscale goes down or comes back, and update on their own. The "Can't reach Headscale" banner and error pages clear without a reload.
-- When the Headscale configuration is writable but no integration is set up to restart Headscale, the DNS and sign-in restrictions pages now say that changes only take effect once Headscale restarts.
-- The **Rules** tab on the Access Control page can now edit grants and auto approvers. Grants set ports and protocols separately from the destination, can route traffic through tagged subnet routers or exit nodes with `via`, and keep app capabilities as written. Grants need Headscale 0.29 or newer. Auto approvers cover both subnet routes and exit nodes.
-- The Access Control file editor now formats HuJSON, preserves comments while formatting, and shows syntax errors before an invalid policy can be saved.
+- The community-maintained 0.8 fork now supports English and Simplified Chinese for DNS, Settings and Browser SSH, plus the complete VitePress documentation, navigation, search and historical changelog. Language changes preserve form drafts and SSH sessions. Docker runtime and publication acceptance remain pending; no image, release or documentation deployment is enabled by this change.
+
+- The community-maintained 0.8 fork now supports English and Simplified Chinese for Access Control, its five visual editors, policy files, diff and search controls, validation and diagnostics, with a bilingual guide. Switching languages preserves drafts, and policy fields, unknown actions, permissions and supported Headscale versions retain their original behavior. Full localization and publication acceptance remain incomplete.
+
+- The community-maintained 0.8 fork now supports English and Simplified Chinese for users, roles, ownership transfer, account linking, policy groups and the member download page, with localized form validation and a bilingual guide. Original authentication, permissions, form fields and Headscale support are preserved; full localization and publication acceptance remain incomplete.
+- The community-maintained 0.8 fork now offers English and Simplified Chinese machine lists, details, filters, management dialogs, validation and action notices, badges, dates and an accompanying bilingual guide. Device values, permissions and Headscale compatibility checks retain their original behavior; the rest of the release-line localization is still in progress.
+- The community-maintained localization fork is now named `headplane-zh-cn`. Repository links use the new name, and the README identifies this as an unofficial fork with the upstream MIT license and attribution retained. Localization and publication acceptance remain incomplete.
+- This fork's 0.8 release line can switch English and Simplified Chinese for sign-in, SSO notices, shared navigation and common controls. Other pages and the full documentation are still being adapted; publication remains disabled until adaptation and acceptance are complete.
 
 ## Fixes
-
-- The overview now fills the space beside the sidebar and matches the prototype's card spacing, indigo logo and shortcuts. The health bar includes the connected Headscale version, primary buttons use indigo, and sign-in uses a centered card.
 
 - Community repository links, image examples, upstream notifications and release automation now use the renamed GitHub account `laity-cqf`. Verification still checks the original owner and checksums recorded in immutable historical releases.
 
 - Container release checks now select the requested platform from multi-architecture images and verify the architecture of the running Node process. If image upload succeeds but verification fails, a recovery workflow can verify and publish the original artifacts without rebuilding images or changing version tags.
 
-- Documentation builds on Windows now use URL separators when prerendering nested pages.
-- Saving from the Rules or Tags & Groups tabs no longer drops the comma from text like `,}` or `,]` inside a policy value.
-- Live updates work again right after signing in. Previously the machines list and other pages only refreshed on their own after a full page reload.
-- Changes to DNS settings and sign-in restrictions now actually apply with the `proc` and `kubernetes` integrations. Both sent `SIGHUP`, which only makes Headscale reload its ACL policy. They now stop Headscale with `SIGTERM` and wait for systemd or Kubernetes to restart it, so Headscale needs a supervisor that restarts it.
-- If Headscale doesn't come back after a change, Headplane now shows an error instead of reporting success.
-- Enabling two integrations at once is now caught at startup. Previously Headplane only refused when all three were on, and otherwise silently picked Docker.
-- The cookie that tracked SSO state was not signed. It is now signed with `server.cookie_secret` and cleared once SSO succeeds (closes [#659](https://github.com/tale/headplane/issues/659)).
-- Profile pictures from OIDC now correctly update on each sign-in. If the provider stops sending pictures, Headplane removes the picture instead of leaving a potentially broken image behind.
-- Browser SSH correctly handles full-screen programs like `btop` and `htop` where it may have previously rendered layouts incorrectly.
+- Read-only DNS settings now disable the local DNS override switch.
+
+- Select fields now expose their translated labels to assistive technology, including the SSH policy action selector.
+
+- User rows and OIDC deletion notices no longer nest paragraphs, avoiding invalid HTML and member-list hydration errors.
+- Custom form validation messages are visible to users and assistive technology, and machine menu buttons retain their accessible names in both languages.
+
+# 0.8.2 (October 22, 2026)
+
+This release contains an important security update for Headplane that protects against the [compromised eMudhra intermediate CAs](https://emudhra.com/en/post/certificate-security-incident) with Node.js 24.22.1 and Go 1.27.3. Any native installations should also upgrade to these versions and rebuild the agent.
+
+## Fixes
+
+- Docker images now ship Node.js 24.22.1 and an agent built on Go 1.27.3 (fixes [GHSA-jhh3-g853-mxjc](https://github.com/tale/headplane/security/advisories/GHSA-jhh3-g853-mxjc), reported by [@trouze](https://github.com/trouze)).
 - A machine's page now requires permission to view machines, like the machines list. Previously anyone signed in could open it by its address.
-- The auth keys page only shows people with self-service keys (like auditors and viewers) their own keys. Previously it sent every user's keys to anyone signed in, in full on Headscale 0.27, even when the page itself said they had no access. Self-service users also can no longer create tag-only keys or expire someone else's key by submitting the form directly.
-- Syncing the agent now requires permission to view machines, like the agent page itself. Previously anyone signed in could trigger a sync.
-- Enabling key expiry on a machine no longer signs it out on the spot. Its key now expires in 180 days, matching Tailscale. On Headscale 0.29, where machines added with an auth key start with key expiry off, this affected every machine the first time expiry was turned on.
-- Signing in ignores spaces and line breaks pasted around an API key. A key with stray characters inside it is reported as invalid instead of "Couldn't reach Headscale."
-- Errors on the machine page and in Settings no longer replace the whole app with an error message. The navigation bar and the Settings sidebar stay so you can move on.
-- The agent page loads while Headscale is unreachable, showing the agent's sync status without the machine details.
-- An unexpected error during a background agent sync no longer crashes Headplane.
-- Fixed the error page crashing on errors that bundle several failures together.
-- The logo in the navigation bar now follows the theme picked in Headplane instead of the system theme.
-- Fields with an error keep their red border while focused instead of turning blue.
-- Browser SSH no longer connects as a Headscale user that's already linked to someone else's account just because the email matches. An unlinked account now links the same way it does everywhere else first.
 - The agent no longer creates a new auth key everytime it starts, which caused duplicate machines to be registered on Headscale 0.28.
   - The agent now reuses its existing key and will delete leftover machines on Headscale if it detects a duplicate.
   - Restart resiliency and crash recovery have been improved. There is now a 20 second heartbeat to catch an unresponsive agent.
   - Headplane now rejects an agent work directory it can't write to.
-- If the agent's machine is deleted while Headplane is stopped, the agent registers again on the next start instead of waiting for a login that never comes.
-- Creating or renaming a user to a name that's already taken now says so, instead of showing a database error from Headscale.
-- Linking an account to a Headscale user that no longer exists now shows an error instead of saving a broken link.
-- Changing the owner's role or transferring ownership to yourself now explains why it can't be done, instead of asking to try again.
-- Removing the last global nameserver while local DNS is overridden, or turning the override on without a global nameserver, no longer saves a config Headscale refuses to start with. Headplane now explains what to change first.
-- Removing or reordering a nameserver, search domain or DNS record that changed in another tab now says so, instead of restarting Headscale for nothing.
-- Turning off key expiry on Headscale 0.27 or 0.28 no longer signs the machine out. Headplane now explains that this needs Headscale 0.29 or newer.
-- Acting on a machine that was deleted elsewhere now says the machine no longer exists.
-- The ACL page no longer shows an empty, editable policy when Headscale can't load it. With Headscale's default file-mode configuration it now shows the policy as read-only, and other errors are reported instead of offering to overwrite the policy.
-- Browser SSH shows why a session couldn't open, such as SSH rules that don't allow the chosen user, instead of a spinner that never ends. A session that stalls while connecting now gives up after 30 seconds.
-- Browser SSH works with SSH rules that use the `check` action on Headscale 0.29. The page links to the sign-in Headscale asks for, and the session opens once it's done (closes [#591](https://github.com/tale/headplane/issues/591)).
-- Browser SSH no longer opens a second SSH session right after the first one connects.
-- Browser SSH no longer says it isn't available when Headplane can't reach its own public address, as happens behind some reverse proxies. The page checks for its files when it loads them instead.
+
+---
 
 # 0.8.1 (October 16, 2026)
 
 This release fixes actions failing with "Bad Request" or "Unexpected Server Error" when Headplane runs behind a reverse proxy that terminates HTTPS. If you made proxy rules rewriting the `Origin` header as a workaround, it's safe to remove them now.
-
-## Upgrading
-
-- Single sign-on stays off until `server.base_url` is set to Headplane's public URL.
-- Proxy rules that rewrite the `Origin` header, added as a workaround for 0.8.0, can be removed.
 
 ## Fixes
 
@@ -139,9 +73,7 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 
 # 0.8.0 (October 13, 2026)
 
-## Upgrading
-
-- Building from source needs Go 1.27.1 or newer.
+Building Headplane from source now requires Go 1.27.1 or newer.
 
 ## Changes
 
@@ -186,16 +118,6 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 ---
 
 # 0.7.0
-
-## Upgrading
-
-- Headplane needs Headscale 0.27.0 or newer.
-- The agent needs Headscale 0.28 and `headscale.api_key`, and creates its own pre-auth key. Remove `integration.agent.pre_authkey` and `integration.agent.cache_path`.
-- `oidc.headscale_api_key` is now `headscale.api_key`. The old option still works, but is deprecated.
-- Logs are JSON, one object per line. Update anything that parses them.
-- Accounts are linked to Headscale users. Single sign-on accounts link by subject or email when they sign in. Accounts that don't match need linking by hand before they can create their own auth keys or use Browser SSH.
-
-## Changes
 
 - Switched to structured JSON logging (closes [#279](https://github.com/tale/headplane/issues/279)).
 - Added suggestions to pick existing tags to the machine tag dialog (closes [#560](https://github.com/tale/headplane/issues/560)).
@@ -284,15 +206,6 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 
 # 0.6.2 (February 26, 2026)
 
-## Upgrading
-
-- `oidc.redirect_uri` is replaced by `server.base_url`. Headplane logs the value to use when it finds the old option.
-- PKCE is opt-in. If the identity provider requires it, set `oidc.use_pkce: true`.
-- Environment variables are always read, so remove `HEADPLANE_LOAD_ENV_OVERRIDES`. `.env` files are no longer loaded.
-- Remove `oidc.strict_validation`. It has no effect.
-
-## Changes
-
 - **Added support for Headscale 0.28.0** including all API and data model changes.
 - Added search and sortable columns to the machines list page (closes [#351](https://github.com/tale/headplane/issues/351)).
 - Added support for Headscale 0.27.0 and 0.27.1
@@ -339,13 +252,6 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 
 # 0.6.1 (October 12, 2025)
 
-## Upgrading
-
-- Headplane keeps a database, `hp_persist.db`, in `server.data_path`. The directory has to be persistent and writable, such as a Docker volume. Existing users migrate on their own.
-- The Docker image has no shell. For debugging, use the matching `-shell` tag, such as `ghcr.io/tale/headplane:0.6.1-shell`.
-
-## Changes
-
 - **Headplane now supports connecting to machines via SSH in the web browser.**
   - This is an experimental feature and requires the `integration.agent` section to be set up in the config file.
   - This is built on top of a Go binary that runs in WebAssembly, using Xterm.js for the terminal interface.
@@ -378,12 +284,6 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 
 # 0.6.0 (May 25, 2025)
 
-## Upgrading
-
-- Headplane needs Headscale 0.26.0 or newer.
-
-## Changes
-
 - Headplane 0.6.0 now requires **Headscale 0.26.0** or newer.
   - Breaking API changes with routes and pre auth keys are now supported (closes [#204](https://github.com/tale/headplane/issues/204)).
   - Older versions of Headscale will not work with Headplane.
@@ -405,7 +305,7 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 - Support Docker container discovery through labels (via [#194](https://github.com/tale/headplane/pull/194)).
 - AAAA records are now supported on the DNS page (closes [#189](https://github.com/tale/headplane/issues/189)).
 - Add support for `dns.extra_records_path` in the Headscale config (closes [#144](https://github.com/tale/headplane/issues/144)).
-- Tighten `proc` integration logic by checking for the `headscale serve` command (via [#195](https://github.com/tale/headplane/pull/195)).
+- Tighten `proc` integration logic by checking for the `headscale serve` command (via #[195](https://github.com/tale/headplane/pull/195)).
 - Strip newlines in the OIDC `client_secret_path` file if provided (closes [#199](https://github.com/tale/headplane/issues/199)).
 
 ---
@@ -442,12 +342,6 @@ This release fixes actions failing with "Bad Request" or "Unexpected Server Erro
 ---
 
 # 0.5.6 (April 2, 2025)
-
-## Upgrading
-
-- Single sign-on accounts get roles. New accounts start as members with no dashboard access, and the first person to sign in becomes the owner, so sign in right after upgrading to claim the owner account.
-
-## Changes
 
 ### IMPORTANT
 
@@ -520,16 +414,10 @@ If there are no users, the first user will be given an `owner` role which cannot
 
 > This release is a major overhaul and contains a significant breaking change.
 > We now use a config file for all settings instead of environment variables.
-> Please see [config.example.yaml](https://github.com/tale/headplane/blob/main/config.example.yaml) for the new format.
-
-## Upgrading
-
-- Settings moved from environment variables to a config file. Start from [config.example.yaml](https://github.com/tale/headplane/blob/main/config.example.yaml). Settings that used to be shared with Headscale, such as `public_url` and `oidc`, are now separate.
-
-## Changes
+> Please see [config.example.yaml](/config.example.yaml) for the new format.
 
 - Completely redesigned the UI from the ground up for accessibility and performance.
-- Switched to a config-file setup (this introduces breaking changes, see [config.example.yaml](https://github.com/tale/headplane/blob/main/config.example.yaml) for the new format).
+- Switched to a config-file setup (this introduces breaking changes, see [config.example.yaml](/config.example.yaml) for the new format).
 - If the config is read-only, the options are still visible, just disabled (fixes [#48](https://github.com/tale/headplane/issues/48))
 - Added support for Headscale 0.25.0 (this drops support for any older versions).
 - Fixed issues where renaming, deleting, and changing node owners via users was not possible (fixes [#91](https://github.com/tale/headplane/issues/91))

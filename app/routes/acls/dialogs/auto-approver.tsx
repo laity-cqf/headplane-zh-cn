@@ -51,7 +51,6 @@ export default function AutoApproverDialog({
       isOpen={isOpen}
       onSubmit={() => onSave(isExitNode ? null : trimmedRoute, draft)}
       setIsOpen={setIsOpen}
-      submitLabel={t(isNew ? "acls.addApprovers" : "acls.updateApprovers")}
       title={t(isNew ? "acls.newApprover" : "acls.editApprover")}
     >
       {isNew ? (

@@ -1,230 +1,209 @@
-import type { ActionFunctionArgs } from "react-router";
-import * as v from "valibot";
+import { data } from "react-router";
 
-import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import {
-  authContext,
-  headscaleContext,
-  headscaleLiveStoreContext,
-  requestApiContext,
-} from "~/server/context";
-import type { HeadscaleClient } from "~/server/headscale/api";
+import { authContext, headscaleLiveStoreContext, requestApiContext } from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
 import { usersResource } from "~/server/headscale/live-store";
-import { ActionError, createAction } from "~/server/web/actions";
-import { type AuthService, isUserPrincipal } from "~/server/web/auth";
-import { Capabilities, Roles, type Role } from "~/server/web/roles";
+import { isUserPrincipal } from "~/server/web/auth";
+import { Capabilities } from "~/server/web/roles";
+import type { Role } from "~/server/web/roles";
 import { isValidGroupName, parsePolicy, serializePolicy, setUserGroups } from "~/utils/acl-policy";
-import { invalid, list, ok } from "~/utils/form";
+import { validateUsername } from "~/utils/user";
 
-import { usernameSchema } from "./schemas";
+import type { Route } from "./+types/overview";
 
-function createUserAction(locale: Locale) {
+export async function userAction({ request, context }: Route.ActionArgs) {
+  const locale = await getLocale(request);
   const t = createTranslator(locale);
-  const id = v.pipe(v.string(t("users.validation.id")), v.minLength(1, t("users.validation.id")));
-  const username = usernameSchema(locale);
-  const optionalText = v.pipe(
-    v.optional(v.string(t("users.validation.text")), ""),
-    v.trim(),
-    v.transform((value) => value || undefined),
-  );
+  const auth = context.get(authContext);
+  const getRequestApi = context.get(requestApiContext);
+  const headscaleLiveStore = context.get(headscaleLiveStoreContext);
 
-  const assignableRoles = Object.keys(Roles).filter((role) => role !== "owner") as Exclude<
-    Role,
-    "owner"
-  >[];
-
-  return createAction({
-    locale,
-    validationMessage: t("validation.required"),
-    capability: Capabilities.write_users,
-    async setup({ request, context }) {
-      const { principal, api } = await context.get(requestApiContext)(request);
-      const liveStore = context.get(headscaleLiveStoreContext);
-
-      return {
-        principal,
-        api,
-        auth: context.get(authContext),
-        headscale: context.get(headscaleContext),
-        refresh: () => liveStore.refresh(usersResource, api),
-      };
-    },
-    intents: {
-      create: {
-        fields: { name: username, display_name: optionalText, email: optionalText },
-        async handler(input, { api, refresh }) {
-          await requireFreeName(api, input.name);
-          await api.users.create({
-            name: input.name,
-            displayName: input.display_name,
-            email: input.email,
-          });
-          await refresh();
-          return ok(t("users.success.created"));
-        },
-      },
-      delete: {
-        fields: { headscale_user_id: id },
-        async handler(input, { api, auth, refresh }) {
-          await api.users.delete(input.headscale_user_id);
-          for (const user of await auth.listUsers()) {
-            if (user.headscale_user_id === input.headscale_user_id) {
-              await auth.unlinkHeadscaleUser(user.id);
-            }
-          }
-
-          await refresh();
-          return ok(t("users.success.deleted"));
-        },
-      },
-      rename: {
-        fields: { headscale_user_id: id, name: username },
-        async handler(input, { api, refresh }) {
-          const users = await api.users.list({ id: input.headscale_user_id });
-          const user = users.find((user) => user.id === input.headscale_user_id);
-          if (!user) {
-            throw new ActionError(t("users.error.notFound"), 404);
-          }
-
-          if (user.provider === "oidc") {
-            throw new ActionError(t("users.error.oidcRename"), 403);
-          }
-
-          await requireFreeName(api, input.name);
-          await api.users.rename(user.id, input.name);
-          await refresh();
-          return ok(t("users.success.renamed"));
-        },
-      },
-      reassign: {
-        fields: {
-          headplane_user_id: id,
-          role: v.picklist(assignableRoles, t("users.validation.role")),
-        },
-        async handler(input, { auth }) {
-          const user = await requireHeadplaneUser(auth, input.headplane_user_id);
-          if (user.role === "owner") {
-            throw new ActionError(t("users.error.ownerRole"), 403);
-          }
-
-          if (!(await auth.reassignUser(user.id, input.role))) {
-            throw new ActionError(t("users.error.reassign"), 500);
-          }
-
-          return ok(t("users.success.roleChanged"));
-        },
-      },
-      transfer: {
-        fields: { headplane_user_id: id },
-        async handler(input, { auth, principal }) {
-          if (!isUserPrincipal(principal) || principal.user.role !== "owner") {
-            throw new ActionError(t("users.error.ownerOnly"), 403);
-          }
-
-          const target = await requireHeadplaneUser(auth, input.headplane_user_id);
-          if (target.id === principal.user.id) {
-            throw new ActionError(t("users.error.alreadyOwner"));
-          }
-
-          if (!(await auth.transferOwnership(principal.user.id, input.headplane_user_id))) {
-            throw new ActionError(t("users.error.transfer"), 500);
-          }
-
-          return ok(t("users.success.transferred"));
-        },
-      },
-      link: {
-        fields: {
-          headplane_user_id: id,
-          headscale_user_id: v.pipe(
-            v.string(t("users.validation.headscaleUser")),
-            v.minLength(1, t("users.validation.headscaleUser")),
-          ),
-        },
-        async handler(input, { api, auth }) {
-          const user = await requireHeadplaneUser(auth, input.headplane_user_id);
-          const [headscaleUser] = await api.users.list({ id: input.headscale_user_id });
-          if (headscaleUser?.id !== input.headscale_user_id) {
-            throw new ActionError(t("users.error.headscaleNotFound"), 404);
-          }
-
-          if (!(await auth.linkHeadscaleUser(user.id, headscaleUser.id))) {
-            throw new ActionError(t("users.error.claimed"), 409);
-          }
-
-          return ok(t("users.success.linked"));
-        },
-      },
-      update_groups: {
-        // Group membership lives in the policy, so `write_policy` is needed too.
-        capability: Capabilities.write_policy,
-        fields: {
-          user_name: id,
-          groups: list(v.string(t("users.validation.text")), t("users.validation.text")),
-        },
-        async handler(input, { api, headscale }) {
-          const groups = input.groups.map((group) => group.trim()).filter((group) => group !== "");
-          const invalidGroups = groups.filter((group) => !isValidGroupName(group));
-          if (invalidGroups.length > 0) {
-            return invalid({
-              form: t("users.error.invalidGroups", { groups: invalidGroups.join(", ") }),
-            });
-          }
-
-          return headscale.withPolicyWrite(async () => {
-            const { policy } = await api.policy.get();
-            const parsed = parsePolicy(policy);
-            if (!parsed.ok) {
-              throw new ActionError(t("users.error.policyParse", { error: parsed.error }));
-            }
-
-            try {
-              await api.policy.set(
-                serializePolicy(setUserGroups(parsed.policy, input.user_name, groups)),
-              );
-            } catch (error) {
-              // Headscale refuses policy writes in `file` mode. The UI hides group
-              // editing then, but a stale page can still get here.
-              if (isDataWithApiError(error) && error.data.rawData.includes("update is disabled")) {
-                throw new ActionError(t("users.error.policyReadOnly"), 403);
-              }
-
-              throw error;
-            }
-
-            return ok(t("users.success.groupsUpdated"));
-          });
-        },
-      },
-    },
-  });
-
-  async function requireFreeName(api: HeadscaleClient, name: string) {
-    const [existing] = await api.users.list({ name });
-    if (existing?.name === name) {
-      throw new ActionError(t("users.error.duplicateName", { name }), 409);
-    }
+  const principal = await auth.require(request);
+  const check = await auth.can(principal, Capabilities.write_users);
+  if (!check) {
+    throw data(t("users.error.writeForbidden"), {
+      status: 403,
+    });
   }
 
-  async function requireHeadplaneUser(auth: AuthService, id: string) {
-    const user = (await auth.listUsers()).find((user) => user.id === id);
-    if (!user) {
-      throw new ActionError(t("users.error.notFound"), 404);
-    }
+  const formData = await request.formData();
+  const action = formData.get("action_id")?.toString();
+  if (!action) {
+    throw data(t("users.error.missingAction"), {
+      status: 404,
+    });
+  }
 
-    return user;
+  const { api } = await getRequestApi(request);
+  switch (action) {
+    case "create_user": {
+      const name = formData.get("username")?.toString();
+      const displayName = formData.get("display_name")?.toString();
+      const email = formData.get("email")?.toString();
+
+      if (!name) {
+        throw data(t("users.error.missingUsername"), {
+          status: 400,
+        });
+      }
+
+      const nameError = validateUsername(name, locale);
+      if (nameError) {
+        throw data(nameError, { status: 400 });
+      }
+
+      await api.users.create({ name, email, displayName });
+      await headscaleLiveStore.refresh(usersResource, api);
+      return { message: t("users.success.created") };
+    }
+    case "delete_user": {
+      const headscaleUserId = formData.get("headscale_user_id")?.toString();
+      if (!headscaleUserId) {
+        throw data(t("users.error.missingHeadscaleId"), {
+          status: 400,
+        });
+      }
+
+      await api.users.delete(headscaleUserId);
+      for (const user of await auth.listUsers()) {
+        if (user.headscale_user_id === headscaleUserId) {
+          await auth.unlinkHeadscaleUser(user.id);
+        }
+      }
+
+      await headscaleLiveStore.refresh(usersResource, api);
+      return { message: t("users.success.deleted") };
+    }
+    case "rename_user": {
+      const headscaleUserId = formData.get("headscale_user_id")?.toString();
+      const newName = formData.get("new_name")?.toString();
+      if (!headscaleUserId || !newName) {
+        return data({ success: false }, 400);
+      }
+
+      const newNameError = validateUsername(newName, locale);
+      if (newNameError) {
+        throw data(newNameError, { status: 400 });
+      }
+
+      const users = await api.users.list({ id: headscaleUserId });
+      const user = users.find((user) => user.id === headscaleUserId);
+      if (!user) {
+        throw data(t("users.error.notFound", { id: headscaleUserId }), { status: 400 });
+      }
+
+      if (user.provider === "oidc") {
+        // OIDC users cannot be renamed via this endpoint, return an error
+        throw data(t("users.error.oidcRename"), {
+          status: 403,
+        });
+      }
+
+      await api.users.rename(headscaleUserId, newName);
+      await headscaleLiveStore.refresh(usersResource, api);
+      return { message: t("users.success.renamed") };
+    }
+    case "reassign_user": {
+      const headplaneUserId = formData.get("headplane_user_id")?.toString();
+      const newRole = formData.get("new_role")?.toString();
+      if (!headplaneUserId || !newRole) {
+        throw data(t("users.error.missingRoleFields"), {
+          status: 400,
+        });
+      }
+
+      const result = await auth.reassignUser(headplaneUserId, newRole as Role);
+      if (!result) {
+        throw data(t("users.error.reassign"), { status: 500 });
+      }
+
+      return { message: t("users.success.roleChanged") };
+    }
+    case "transfer_ownership": {
+      if (!isUserPrincipal(principal) || principal.user.role !== "owner") {
+        throw data(t("users.error.ownerOnly"), { status: 403 });
+      }
+
+      const headplaneUserId = formData.get("headplane_user_id")?.toString();
+      if (!headplaneUserId) {
+        throw data(t("users.error.missingHeadplaneId"), { status: 400 });
+      }
+
+      const result = await auth.transferOwnership(principal.user.id, headplaneUserId);
+      if (!result) {
+        throw data(t("users.error.transfer"), { status: 500 });
+      }
+
+      return { message: t("users.success.transferred") };
+    }
+    case "link_user": {
+      const headplaneUserId = formData.get("headplane_user_id")?.toString();
+      const headscaleUserId = formData.get("headscale_user_id")?.toString();
+      if (!headplaneUserId || !headscaleUserId) {
+        throw data(t("users.error.missingLinkFields"), {
+          status: 400,
+        });
+      }
+
+      const linked = await auth.linkHeadscaleUser(headplaneUserId, headscaleUserId);
+      if (!linked) {
+        throw data(t("users.error.claimed"), { status: 409 });
+      }
+
+      return { message: t("users.success.linked") };
+    }
+    case "update_user_groups": {
+      // Group membership lives in the policy, so `write_policy` is needed too.
+      if (!auth.can(principal, Capabilities.write_policy)) {
+        throw data(t("users.error.policyForbidden"), { status: 403 });
+      }
+
+      const userName = formData.get("user_name")?.toString();
+      if (!userName) {
+        throw data(t("users.error.missingPolicyUser"), { status: 400 });
+      }
+
+      const groups = (formData.get("groups")?.toString() ?? "")
+        .split(",")
+        .map((group) => group.trim())
+        .filter((group) => group.length > 0);
+
+      const invalid = groups.filter((group) => !isValidGroupName(group));
+      if (invalid.length > 0) {
+        return data({ error: t("users.error.invalidGroups", { groups: invalid.join(", ") }) }, 400);
+      }
+
+      const { policy } = await api.policy.get();
+      const parsed = parsePolicy(policy);
+      if (!parsed.ok) {
+        return data({ error: t("users.error.policyParse", { error: parsed.error }) }, 400);
+      }
+
+      try {
+        await api.policy.set(serializePolicy(setUserGroups(parsed.policy, userName, groups)));
+      } catch (error) {
+        // Headscale refuses the write in `file` mode. The UI hides the action
+        // then, but a stale page can still reach this point.
+        const message = isDataWithApiError(error) ? error.data.rawData : String(error);
+        if (message.includes("update is disabled")) {
+          return data(
+            {
+              error: t("users.error.policyReadOnly"),
+            },
+            403,
+          );
+        }
+
+        return data({ error: t("users.error.policyUpdate", { error: message }) }, 500);
+      }
+
+      return { message: t("users.success.groupsUpdated") };
+    }
+    default:
+      throw data(t("users.error.invalidAction"), {
+        status: 400,
+      });
   }
 }
-
-const localizedActions = {
-  en: createUserAction("en"),
-  "zh-CN": createUserAction("zh-CN"),
-};
-
-export const userAction = Object.assign(
-  async (args: ActionFunctionArgs) => localizedActions[await getLocale(args.request)](args),
-  { intents: localizedActions.en.intents },
-);

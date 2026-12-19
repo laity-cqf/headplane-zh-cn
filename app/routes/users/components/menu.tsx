@@ -38,6 +38,10 @@ export default function UserMenu({
   const [modal, setModal] = useState<Modal>(null);
 
   const isLinked = currentLink !== undefined;
+  const disabledKeys: string[] = [];
+  if (!isLinked) {
+    disabledKeys.push("reassign");
+  }
 
   // Filter linkable users: unclaimed, or the one currently linked to this user
   const linkableUsers = headscaleUsers.filter((u) => !u.claimed || u.id === currentLink);
@@ -104,13 +108,15 @@ export default function UserMenu({
       )}
 
       <Menu>
-        <MenuTrigger className="text-muted hover:bg-hover hover:text-fg size-7 rounded-md">
-          <span className="sr-only">{t("common.actions")}</span>
-          <Ellipsis className="size-4" />
+        <MenuTrigger
+          aria-label={t("users.manageNamed", { name: displayName })}
+          className="w-10 rounded-full bg-transparent p-1 py-0.5 hover:bg-mist-100 dark:hover:bg-mist-800"
+        >
+          <Ellipsis className="h-5" />
         </MenuTrigger>
         <MenuContent>
           <MenuItem
-            disabled={!isLinked || user.role === "owner"}
+            disabled={disabledKeys.includes("reassign")}
             onClick={() => setModal("reassign")}
           >
             {t("users.changeRole")}

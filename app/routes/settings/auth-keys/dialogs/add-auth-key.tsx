@@ -1,19 +1,21 @@
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFetcher } from "react-router";
 
-import ActionDialog from "~/components/action-dialog";
 import Button from "~/components/button";
-import Callout from "~/components/callout";
 import CodeBlock from "~/components/code-block";
-import { DialogDescription, DialogTitle } from "~/components/dialog";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Input from "~/components/input";
 import Link from "~/components/link";
 import NumberInput from "~/components/number-input";
 import Select from "~/components/select";
-import { SwitchField } from "~/components/switch";
-import TokenList from "~/components/token-list";
-import { Message, useI18n } from "~/i18n/provider";
+import Switch from "~/components/switch";
+import Text from "~/components/text";
+import Title from "~/components/title";
+import { useI18n } from "~/i18n/provider";
 import type { User } from "~/types";
 import { getUserDisplayName, sortUsersByDisplayName } from "~/utils/user";
+
+import { useNativeValidation } from "../../../users/use-native-validation";
 
 interface AddAuthKeyProps {
   users: User[];
@@ -54,132 +56,168 @@ export default function AddAuthKey({
   currentHeadscaleUserId,
   currentSubject,
 }: AddAuthKeyProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const validation = useNativeValidation();
+  const fetcher = useFetcher();
+  const submittingRef = useRef(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [reusable, setReusable] = useState(false);
+  const [ephemeral, setEphemeral] = useState(false);
+  const [tagOnly, setTagOnly] = useState(false);
   const currentUser = selfServiceOnly
     ? findCurrentUser(users, currentHeadscaleUserId, currentSubject)
-    : undefined;
+    : null;
+  const availableUsers =
+    selfServiceOnly && currentUser ? [currentUser] : sortUsersByDisplayName(users);
+  const [userId, setUserId] = useState<string | null>(availableUsers[0]?.id);
+  const [tags, setTags] = useState("");
+
+  const createdKey = fetcher.data?.success ? fetcher.data.key : null;
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data) {
+      submittingRef.current = false;
+    }
+  }, [fetcher.data, fetcher.state]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setReusable(false);
+      setEphemeral(false);
+      setTagOnly(false);
+      setUserId(availableUsers[0]?.id);
+      setTags("");
+      fetcher.data = undefined;
+    }
+  }, [isOpen]);
+
+  const parsedTags = tags
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0)
+    .map((t) => (t.startsWith("tag:") ? t : `tag:${t}`));
+
+  const canSubmit = tagOnly ? parsedTags.length > 0 : userId != null;
 
   return (
-    <ActionDialog
-      description={t("authKeys.createDescription")}
-      intent="create"
-      isDisabled={selfServiceOnly && !currentUser}
-      submitLabel={t("authKeys.create")}
-      success={({ key }) => (
-        <>
-          <DialogTitle>{t("authKeys.createdTitle")}</DialogTitle>
-          <DialogDescription>{t("authKeys.copyNow")}</DialogDescription>
-          <CodeBlock>{key}</CodeBlock>
-          <p className="text-muted">{t("authKeys.register")}</p>
-          <CodeBlock>{`tailscale up --login-server=${url} --authkey ${key}`}</CodeBlock>
-        </>
-      )}
-      title={t("authKeys.createTitle")}
-      trigger={
-        <Button variant="primary">
-          <Plus className="size-3.5" />
-          {t("authKeys.create")}
-        </Button>
-      }
-    >
-      <AuthKeyFields currentUser={currentUser} selfServiceOnly={selfServiceOnly} users={users} />
-    </ActionDialog>
-  );
-}
-
-interface AuthKeyFieldsProps {
-  users: User[];
-  selfServiceOnly: boolean;
-  currentUser?: User;
-}
-
-// Kept separate so its state resets each time the dialog opens.
-function AuthKeyFields({ users, selfServiceOnly, currentUser }: AuthKeyFieldsProps) {
-  const { locale, t } = useI18n();
-  const [isTagOnly, setIsTagOnly] = useState(false);
-  const [tags, setTags] = useState<string[]>([]);
-
-  if (selfServiceOnly && !currentUser) {
-    return <Callout variant="warning">{t("authKeys.notLinked")}</Callout>;
-  }
-
-  return (
-    <>
-      {!selfServiceOnly && (
-        <SwitchField
-          checked={isTagOnly}
-          description={t("authKeys.tagOnlyDescription")}
-          label={t("authKeys.tagOnly")}
-          onCheckedChange={setIsTagOnly}
-        />
-      )}
-      {!isTagOnly &&
-        (currentUser ? (
-          <>
-            <input name="user_id" type="hidden" value={currentUser.id} />
-            <Select
-              description={t("authKeys.ownUser")}
-              disabled
-              items={[{ value: currentUser.id, label: getUserDisplayName(currentUser, locale) }]}
-              label={t("authKeys.user")}
-              value={currentUser.id}
-            />
-          </>
-        ) : (
-          <Select
-            defaultValue={sortUsersByDisplayName(users)[0]?.id ?? null}
-            description={t("authKeys.userDescription")}
-            items={sortUsersByDisplayName(users).map((user) => ({
-              value: user.id,
-              label: getUserDisplayName(user, locale),
-            }))}
-            label={t("authKeys.user")}
-            name="user_id"
-            placeholder={t("authKeys.selectUser")}
-            required
-          />
-        ))}
-      {tags.map((tag) => (
-        <input key={tag} name="tags" type="hidden" value={tag} />
-      ))}
-      <TokenList
-        emptyText={t(isTagOnly ? "authKeys.addTag" : "authKeys.noTags")}
-        label={t("authKeys.tags")}
-        normalize={(value) => (value.startsWith("tag:") ? value : `tag:${value}`)}
-        onChange={setTags}
-        placeholder="tag:server"
-        validate={(value) => /^tag:\S+$/.test(value)}
-        values={tags}
-      />
-      <NumberInput
-        defaultValue={90}
-        label={t("authKeys.expiryDays")}
-        max={365_000}
-        min={1}
-        name="expiry"
-        required
-      />
-      <SwitchField
-        description={t("authKeys.reusableDescription")}
-        label={t("authKeys.reusable")}
-        name="reusable"
-      />
-      <SwitchField
-        description={
-          <Message
-            id="authKeys.ephemeralDescription"
-            values={{
-              docs: (
-                <Link external styled to="https://tailscale.com/kb/1111/ephemeral-nodes">
-                  {t("common.docs")}
-                </Link>
-              ),
-            }}
-          />
+    <Dialog
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open && submittingRef.current) {
+          return;
         }
-        label={t("authKeys.ephemeral")}
-        name="ephemeral"
-      />
-    </>
+        setIsOpen(open);
+      }}
+    >
+      <Button className="my-4" onClick={() => setIsOpen(true)}>
+        {t("authKeys.create")}
+      </Button>
+      {createdKey ? (
+        <DialogPanel variant="unactionable">
+          <Title>{t("authKeys.createdTitle")}</Title>
+          <Text>{t("authKeys.copyNow")}</Text>
+          <CodeBlock className="mt-4">{createdKey}</CodeBlock>
+          <Text className="mt-4 text-sm">{t("authKeys.register")}</Text>
+          <CodeBlock className="mt-1">
+            {`tailscale up --login-server=${url} --authkey ${createdKey}`}
+          </CodeBlock>
+        </DialogPanel>
+      ) : (
+        <DialogPanel
+          onSubmit={(event) => {
+            event.preventDefault();
+            submittingRef.current = true;
+            const form = new FormData(event.currentTarget as HTMLFormElement);
+            form.set("action_id", "add_preauthkey");
+            form.set("user_id", tagOnly ? "" : (userId?.toString() ?? ""));
+            form.set("reusable", reusable ? "on" : "off");
+            form.set("ephemeral", ephemeral ? "on" : "off");
+            form.set("acl_tags", parsedTags.join(","));
+            fetcher.submit(form, { method: "POST" });
+          }}
+          isDisabled={fetcher.state !== "idle" || !canSubmit}
+        >
+          <Title>{t("authKeys.generate")}</Title>
+
+          {!selfServiceOnly && (
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <Text className="font-semibold">{t("authKeys.tagOnly")}</Text>
+                <Text className="text-sm">{t("authKeys.tagDescription")}</Text>
+              </div>
+              <Switch
+                defaultChecked={tagOnly}
+                label={t("authKeys.tagOnly")}
+                onCheckedChange={() => setTagOnly(!tagOnly)}
+              />
+            </div>
+          )}
+
+          {!tagOnly && (
+            <Select
+              className="mb-2"
+              description={selfServiceOnly ? t("authKeys.own") : t("authKeys.userDescription")}
+              disabled={selfServiceOnly}
+              required
+              label={t("authKeys.user")}
+              onValueChange={(value) => setUserId(value)}
+              placeholder={t("authKeys.selectUser")}
+              value={userId}
+              items={availableUsers.map((user) => ({
+                value: user.id,
+                label: getUserDisplayName(user, locale),
+              }))}
+            />
+          )}
+
+          <Input
+            className="mb-2"
+            description={t("authKeys.tagsDescription")}
+            {...validation.field("acl_tags", "validation.required")}
+            required={tagOnly}
+            label={t("authKeys.tags")}
+            onChange={(value) => setTags(value)}
+            placeholder="server, prod"
+            value={tags}
+          />
+          <NumberInput
+            defaultValue={90}
+            description={t("authKeys.expiryDescription")}
+            required
+            label={t("authKeys.expiry")}
+            max={365_000}
+            min={1}
+            name="expiry"
+          />
+          <div className="mt-6 flex items-center justify-between gap-2">
+            <div>
+              <Text className="font-semibold">{t("authKeys.reusable")}</Text>
+              <Text className="text-sm">{t("authKeys.reusableDescription")}</Text>
+            </div>
+            <Switch
+              defaultChecked={reusable}
+              label={t("authKeys.reusable")}
+              onCheckedChange={() => setReusable(!reusable)}
+            />
+          </div>
+          <div className="mt-6 flex items-center justify-between gap-2">
+            <div>
+              <Text className="font-semibold">{t("authKeys.ephemeral")}</Text>
+              <Text className="text-sm">
+                {t("authKeys.ephemeralDescription")}{" "}
+                <Link external styled to="https://tailscale.com/kb/1111/ephemeral-nodes">
+                  {t("common.learnMore")}
+                </Link>
+              </Text>
+            </div>
+            <Switch
+              defaultChecked={ephemeral}
+              label={t("authKeys.ephemeral")}
+              onCheckedChange={() => setEphemeral(!ephemeral)}
+            />
+          </div>
+        </DialogPanel>
+      )}
+    </Dialog>
   );
 }

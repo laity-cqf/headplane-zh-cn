@@ -62,7 +62,6 @@ export default function GrantDialog({
         if (app) onSave({ ...draft, extra: withAppCapabilities(draft.extra, app) });
       }}
       setIsOpen={setIsOpen}
-      submitLabel={t(grant ? "acls.updateGrant" : "acls.addGrant")}
       title={t(grant ? "acls.editGrant" : "acls.newGrant")}
     >
       <TokenList

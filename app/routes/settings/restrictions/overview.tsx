@@ -1,29 +1,36 @@
 import { data } from "react-router";
 
-import Callout from "~/components/callout";
 import Link from "~/components/link";
-import PageError from "~/components/page-error";
-import PageHeader from "~/components/page-header";
+import Notice from "~/components/notice";
 import { getLocale } from "~/i18n/locale.server";
-import { translate } from "~/i18n/messages";
-import { Message, useI18n } from "~/i18n/provider";
-import { authContext, headscaleConfigContext, integrationContext } from "~/server/context";
+import { createTranslator } from "~/i18n/messages";
+import { useI18n } from "~/i18n/provider";
+import { authContext, headscaleConfigContext } from "~/server/context";
 import { Capabilities } from "~/server/web/roles";
-import { toastClientAction } from "~/utils/toast";
 
 import type { Route } from "./+types/overview";
 import { restrictionAction } from "./actions";
-import RestrictionSection from "./restriction-section";
+import AddDomain from "./dialogs/add-domain";
+import AddGroup from "./dialogs/add-group";
+import AddUser from "./dialogs/add-user";
+import RestrictionTable from "./table";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
+  const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const headscaleConfig = context.get(headscaleConfigContext);
 
-  const principal = await auth.requireCapability(request, Capabilities.read_users);
+  const principal = await auth.require(request);
+  const check = auth.can(principal, Capabilities.read_users);
+  if (!check) {
+    throw data(t("restrictions.error.view"), {
+      status: 403,
+    });
+  }
 
   const oidc = headscaleConfig.getOIDCConfig();
   if (!oidc) {
-    throw data(translate(await getLocale(request), "restrictions.notConfigured"), {
+    throw data(t("restrictions.error.oidc"), {
       status: 501,
     });
   }
@@ -36,68 +43,50 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       users: [...new Set(oidc.allowedUsers)],
     },
     writable: headscaleConfig.writable(),
-    isAutoApplied: context.get(integrationContext) !== undefined,
   };
 }
 
 export const action = restrictionAction;
-export const clientAction = toastClientAction;
 
-export default function Page({
-  loaderData: { access, writable, isAutoApplied, settings },
-}: Route.ComponentProps) {
+export default function Page({ loaderData: { access, writable, settings } }: Route.ComponentProps) {
   const { t } = useI18n();
-  const isDisabled = !writable || !access;
+  const isDisabled = writable ? !access : true;
 
   return (
-    <div className="ui-panel ui-restrictions">
-      <PageHeader
-        isSubpage
-        description={
-          <Message
-            id="restrictions.description"
-            values={{
-              docs: (
-                <Link
-                  external
-                  styled
-                  to="https://headscale.net/stable/ref/oidc/#basic-configuration"
-                >
-                  {t("common.docs")}
-                </Link>
-              ),
-            }}
-          />
-        }
-        title={t("restrictions.title")}
-      />
-      {isDisabled && (
-        <Callout className="mb-6">
-          {access ? t("restrictions.readOnly") : t("restrictions.noPermission")}
-        </Callout>
-      )}
-      {!isDisabled && !isAutoApplied && (
-        <Callout className="mb-6" variant="warning">
-          <Message
-            id="restrictions.restartNotice"
-            values={{
-              integration: (
-                <Link external styled to="https://headplane.net/configuration/integrations">
-                  {t("restrictions.integration")}
-                </Link>
-              ),
-            }}
-          />
-        </Callout>
-      )}
-      <RestrictionSection isDisabled={isDisabled} type="domain" values={settings.domains} />
-      <RestrictionSection isDisabled={isDisabled} type="group" values={settings.groups} />
-      <RestrictionSection isDisabled={isDisabled} type="user" values={settings.users} />
+    <div className="flex max-w-(--breakpoint-lg) flex-col gap-4">
+      <div className="flex w-full flex-col sm:w-2/3">
+        <p className="text-md mb-4">
+          <Link className="font-medium" to="/settings">
+            {t("settings.title")}
+          </Link>
+          <span className="mx-2">/</span> {t("restrictions.title")}
+        </p>
+        {!access ? (
+          <Notice title={t("restrictions.restricted")} variant="warning">
+            {t("restrictions.noPermission")}
+          </Notice>
+        ) : !writable ? (
+          <Notice title={t("restrictions.locked")} variant="error">
+            {t("restrictions.readOnly")}
+          </Notice>
+        ) : undefined}
+        <h1 className="mt-4 mb-2 text-2xl font-medium">{t("restrictions.title")}</h1>
+        <p>
+          {t("restrictions.description")}{" "}
+          <Link external styled to="https://headscale.net/stable/ref/oidc/#basic-configuration">
+            {t("common.learnMore")}
+          </Link>
+        </p>
+      </div>
+      <RestrictionTable isDisabled={isDisabled} type="domain" values={settings.domains}>
+        <AddDomain domains={settings.domains} isDisabled={isDisabled} />
+      </RestrictionTable>
+      <RestrictionTable isDisabled={isDisabled} type="group" values={settings.groups}>
+        <AddGroup groups={settings.groups} isDisabled={isDisabled} />
+      </RestrictionTable>
+      <RestrictionTable isDisabled={isDisabled} type="user" values={settings.users}>
+        <AddUser isDisabled={isDisabled} users={settings.users} />
+      </RestrictionTable>
     </div>
   );
-}
-
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const { t } = useI18n();
-  return <PageError error={error} page={t("restrictions.page")} />;
 }

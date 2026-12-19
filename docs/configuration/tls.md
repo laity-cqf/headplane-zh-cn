@@ -1,23 +1,31 @@
----
-title: TLS & certificates
-description: Serve Headplane over HTTPS and trust private certificate authorities.
----
+# TLS & Certificates
 
-# TLS & certificates
+::: info Image source
+Examples use upstream published images. The community bilingual stable image is available as `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.2`. See [Language and maintenance](/features/language).
+:::
 
-## Custom certificate authorities
+Everything Headplane does with TLS lives on this page: terminating HTTPS
+in-process, trusting private certificate authorities for outbound
+connections, and the interactions with cookies and the bundled Docker
+healthcheck.
 
-When Headscale, the OIDC provider or anything else Headplane connects to uses a
-certificate from a private or self-signed CA, point Node.js's
-`NODE_EXTRA_CA_CERTS` at a PEM bundle of the CA certificates:
+## Custom Certificate Authorities
+
+If you front any of the services Headplane talks to — your Headscale server,
+your OIDC provider, an HTTPS Docker daemon, etc. — with a private or
+self-signed certificate authority, Headplane needs to trust that CA. The
+cleanest way to do that is the standard Node.js `NODE_EXTRA_CA_CERTS`
+environment variable, which is honoured for **every** outbound TLS
+connection in the process (OIDC discovery, Headscale API, Docker, anything
+else that uses `fetch` or `https`).
+
+Provide it as a path to a PEM-encoded bundle of one or more CA certificates:
 
 ```bash
 NODE_EXTRA_CA_CERTS=/etc/headplane/extra-cas.pem
 ```
 
-It applies to every outbound connection, and adds to the system's trusted CAs
-rather than replacing them, so public certificates keep working. In Docker,
-mount the bundle and set the variable:
+In Docker, bind-mount the bundle and pass the variable through:
 
 ```yaml
 services:
@@ -31,15 +39,20 @@ services:
       - "./headplane-data:/var/lib/headplane"
 ```
 
-`headscale.tls_cert_path` is narrower: Headplane's connection to Headscale then
-trusts only that certificate, and nothing from the system store. Use it to pin
-Headscale to one certificate. To add a CA, `NODE_EXTRA_CA_CERTS` is the better
-fit.
+The bundle is added **on top of** the system trust store, so public
+certificates (Let's Encrypt, ZeroSSL, etc.) keep working.
 
-## TLS termination
+> `headscale.tls_cert_path` is a narrower knob that pins Headscale's API
+> connection to exactly one certificate, bypassing the rest of the trust
+> store. It still has its place if you want Headplane to refuse anything
+> other than that specific cert for Headscale, but `NODE_EXTRA_CA_CERTS` is
+> the right tool whenever you simply want to add a CA to the trusted set.
 
-Headplane can serve HTTPS itself when both `server.tls_cert_path` and
-`server.tls_key_path` point to readable PEM files:
+## TLS Termination
+
+Headplane can terminate TLS itself when both `server.tls_cert_path` and
+`server.tls_key_path` are set in the configuration file. Both must point to
+PEM-encoded files that Headplane can read.
 
 ```yaml
 server:
@@ -48,12 +61,24 @@ server:
   tls_key_path: "/var/lib/headplane/tls/privkey.pem"
 ```
 
-It serves HTTP/1.1 only. For HTTP/2 or HTTP/3, put a
-[reverse proxy](/configuration/reverse-proxy) in front instead.
+When TLS is configured Headplane serves HTTPS/1.1 on `server.port`. HTTP/2
+and HTTP/3 are intentionally not supported in-process — terminate those at a
+reverse proxy (e.g. Caddy or Traefik) and forward to Headplane over HTTP/1.1
+if you need them today.
 
-With TLS on, `server.cookie_secure` is always `true`, and Headplane logs a
-warning if the config sets it to `false`. The Docker healthcheck needs no
-changes.
+`server.cookie_secure` is forced to `true` whenever TLS is enabled (browsers
+refuse `Secure`-less cookies over HTTPS); a warning is logged if your config
+had it set to `false`.
 
-This suits a single machine without a proxy. When Headscale sits behind a proxy
-anyway, terminating TLS there lets both share one certificate.
+For most deployments we still recommend terminating TLS at a reverse proxy
+(see [Reverse Proxying](./#reverse-proxying)) so you can share certificates
+with Headscale and other services. Built-in TLS is meant for the simpler
+"Headplane on a single box" scenarios.
+
+## Healthcheck
+
+The bundled Docker healthcheck picks up the right scheme and port
+automatically — Headplane writes its loopback URL to `/tmp/headplane-listen`
+when it starts, and the healthcheck reads it from there. So flipping TLS on
+or off requires no healthcheck-specific configuration; everything just
+works.

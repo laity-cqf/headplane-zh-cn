@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import Dialog, { DialogPanel } from "~/components/dialog";
 import Input from "~/components/input";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import TokenList from "~/components/token-list";
 import { useI18n } from "~/i18n/provider";
 import { isValidGroupName, isValidTagName } from "~/utils/acl-policy";
-
-import EditorDialog from "./editor-dialog";
 
 export type NamedListKind = "group" | "tag";
 
@@ -47,7 +48,14 @@ export default function NamedListDialog({
   const { t } = useI18n();
   const copy = COPY[kind];
   const [draftName, setDraftName] = useState(name ?? copy.prefix);
-  const [draftMembers, setDraftMembers] = useState<string[]>(() => [...(members ?? [])]);
+  const [draftMembers, setDraftMembers] = useState<string[]>(members ?? []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDraftName(name ?? copy.prefix);
+      setDraftMembers(members ? [...members] : []);
+    }
+  }, [isOpen, name, members, copy.prefix]);
 
   const trimmedName = draftName.trim();
   const isDuplicate = trimmedName !== name && existingNames.includes(trimmedName);
@@ -58,32 +66,35 @@ export default function NamedListDialog({
   const showNameError = !isPristine && nameIsInvalid;
 
   return (
-    <EditorDialog
-      description={t(`acls.${kind}.hint`)}
-      isDisabled={nameIsInvalid}
-      isOpen={isOpen}
-      onSubmit={() => onSave(trimmedName, draftMembers)}
-      setIsOpen={setIsOpen}
-      submitLabel={t(name ? `acls.${kind}.update` : `acls.${kind}.add`)}
-      title={name ? t(`acls.${kind}.edit`, { name }) : t(`acls.${kind}.new`)}
-    >
-      <Input
-        errorMessage={t(isDuplicate ? `acls.${kind}.duplicate` : `acls.${kind}.hint`)}
-        invalid={showNameError}
-        label={t("acls.name")}
-        onChange={setDraftName}
-        placeholder={`${copy.prefix}example`}
-        value={draftName}
-      />
-      <TokenList
-        description={t(`acls.${kind}.membersDescription`)}
-        emptyText={t(`acls.${kind}.empty`)}
-        label={t(`acls.${kind}.members`)}
-        onChange={setDraftMembers}
-        placeholder={copy.placeholder}
-        suggestions={suggestions}
-        values={draftMembers}
-      />
-    </EditorDialog>
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel
+        isDisabled={nameIsInvalid}
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave(trimmedName, draftMembers);
+          setIsOpen(false);
+        }}
+      >
+        <Title>{name ? t(`acls.${kind}.edit`, { name }) : t(`acls.${kind}.new`)}</Title>
+        <Text>{t(`acls.${kind}.hint`)}</Text>
+        <Input
+          errorMessage={t(isDuplicate ? `acls.${kind}.duplicate` : `acls.${kind}.hint`)}
+          invalid={showNameError}
+          label={t("acls.name")}
+          onChange={setDraftName}
+          placeholder={`${copy.prefix}example`}
+          value={draftName}
+        />
+        <TokenList
+          description={t(`acls.${kind}.membersDescription`)}
+          emptyText={t(`acls.${kind}.empty`)}
+          label={t(`acls.${kind}.members`)}
+          onChange={setDraftMembers}
+          placeholder={copy.placeholder}
+          suggestions={suggestions}
+          values={draftMembers}
+        />
+      </DialogPanel>
+    </Dialog>
   );
 }

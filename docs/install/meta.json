@@ -1,5 +1,0 @@
-{
-  "title": "Installation",
-  "collapsible": false,
-  "pages": ["docker", "native-mode", "nix"]
-}

@@ -1,15 +1,22 @@
 import React from "react";
 
+import Text from "~/components/text";
+import Title from "~/components/title";
 import cn from "~/utils/cn";
 
-function Card(props: React.HTMLProps<HTMLDivElement>) {
+interface Props extends React.HTMLProps<HTMLDivElement> {
+  variant?: "raised" | "flat";
+}
+
+function Card({ variant = "raised", ...props }: Props) {
   return (
     <div
       {...props}
       className={cn(
-        "ui-panel w-full p-[17px]",
-        "bg-surface",
-        "border border-line",
+        "w-full max-w-md rounded-lg p-5",
+        "bg-mist-50/50 dark:bg-mist-950/50",
+        variant === "flat" ? "shadow-none" : "shadow",
+        "border border-mist-200 dark:border-mist-800",
         props.className,
       )}
     >
@@ -18,4 +25,4 @@ function Card(props: React.HTMLProps<HTMLDivElement>) {
   );
 }
 
-export default Card;
+export default Object.assign(Card, { Title, Text });

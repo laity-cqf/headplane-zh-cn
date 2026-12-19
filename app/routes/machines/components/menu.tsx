@@ -1,6 +1,6 @@
-import { ChevronDown, Ellipsis, SquareTerminal } from "lucide-react";
+import { Cog, Ellipsis, SquareTerminal } from "lucide-react";
 import { useState } from "react";
-import { useHref } from "react-router";
+import { useSubmit } from "react-router";
 
 import Button from "~/components/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "~/components/menu";
@@ -11,7 +11,6 @@ import { isNoExpiry, type PopulatedNode } from "~/utils/node-info";
 
 import Delete from "../dialogs/delete";
 import Expire from "../dialogs/expire";
-import KeyExpiry from "../dialogs/key-expiry";
 import Move from "../dialogs/move";
 import Rename from "../dialogs/rename";
 import Routes from "../dialogs/routes";
@@ -29,7 +28,7 @@ interface MenuProps {
   supportsDisablingKeyExpiry: boolean;
 }
 
-type Modal = "rename" | "expire" | "remove" | "routes" | "move" | "tags" | "key-expiry" | null;
+type Modal = "rename" | "expire" | "remove" | "routes" | "move" | "tags" | null;
 
 export default function MachineMenu({
   node,
@@ -43,12 +42,12 @@ export default function MachineMenu({
   supportsDisablingKeyExpiry,
 }: MenuProps) {
   const { t } = useI18n();
+  const submit = useSubmit();
   const [modal, setModal] = useState<Modal>(null);
-  const sshUrl = useHref(`/ssh/${node.givenName}`);
   const supportsTailscaleSSH = node.hostInfo?.sshHostKeys && node.hostInfo?.sshHostKeys.length > 0;
 
   return (
-    <div className="flex items-center justify-end gap-1.5">
+    <div className="flex shrink-0 items-center justify-end gap-1.5 px-4">
       {modal === "remove" && (
         <Delete
           isOpen={modal === "remove"}
@@ -87,15 +86,6 @@ export default function MachineMenu({
           }}
         />
       )}
-      {modal === "key-expiry" && (
-        <KeyExpiry
-          isOpen
-          machine={node}
-          setIsOpen={(isOpen) => {
-            if (!isOpen) setModal(null);
-          }}
-        />
-      )}
       {modal === "tags" && (
         <Tags
           existingTags={existingTags}
@@ -120,24 +110,36 @@ export default function MachineMenu({
       {supportsTailscaleSSH ? (
         isFullButton ? (
           <Button
+            className="flex items-center gap-x-2"
             onClick={() => {
               // We need to use JS to open the SSH URL
               // in a new WINDOW since href can only
               // do a new TAB.
-              window.open(sshUrl, "_blank", "noopener,noreferrer,width=800,height=600");
+              window.open(
+                `${__PREFIX__}/ssh/${node.givenName}`,
+                "_blank",
+                "noopener,noreferrer,width=800,height=600",
+              );
             }}
-            variant="primary"
+            variant="heavy"
           >
-            <SquareTerminal className="size-3.5" />
-            SSH
+            <SquareTerminal className="h-5" />
+            <p>SSH</p>
           </Button>
         ) : (
           <Button
-            className={cn("border-line-strong bg-surface hover:bg-hover")}
-            size="sm"
-
+            className={cn(
+              "py-0.5 rounded-lg",
+              "opacity-0 pointer-events-none group-hover:opacity-100",
+              "group-hover:pointer-events-auto",
+            )}
+            variant="light"
             onClick={() => {
-              window.open(sshUrl, "_blank", "noopener,noreferrer,width=800,height=600");
+              window.open(
+                `${__PREFIX__}/ssh/${node.givenName}`,
+                "_blank",
+                "noopener,noreferrer,width=800,height=600",
+              );
             }}
           >
             SSH
@@ -146,28 +148,37 @@ export default function MachineMenu({
       ) : undefined}
       <Menu disabled={isDisabled}>
         <MenuTrigger
+          aria-label={t("machines.manageNamed", { name: node.givenName })}
           className={
             isFullButton
-              ? "border-line-strong bg-surface hover:bg-hover h-8 gap-x-1.5 rounded-md border px-3 text-sm font-medium"
-              : "text-muted hover:bg-hover hover:text-fg size-7 rounded-md"
+              ? "gap-x-2 rounded-md border border-mist-200 bg-white px-3.5 py-2 text-sm font-medium whitespace-nowrap hover:bg-mist-50 dark:border-mist-700 dark:bg-mist-800/50 dark:hover:bg-mist-700/50"
+              : "w-10 rounded-full bg-transparent p-1 hover:bg-mist-100 dark:hover:bg-mist-800"
           }
         >
           {isFullButton ? (
             <>
-              {t("machines.manage")}
-              <ChevronDown className="size-3.5" />
+              <Cog className="h-5" />
+              <p>{t("machines.settings")}</p>
             </>
           ) : (
-            <Ellipsis
-              aria-label={t("machines.manageNamed", { name: node.givenName })}
-              className="size-4"
-            />
+            <Ellipsis className="h-5" />
           )}
         </MenuTrigger>
         <MenuContent>
           <MenuItem onClick={() => setModal("rename")}>{t("machines.editName")}</MenuItem>
           {supportsDisablingKeyExpiry && (
-            <MenuItem onClick={() => setModal("key-expiry")}>
+            <MenuItem
+              onClick={() =>
+                submit(
+                  {
+                    action_id: "toggle_expiry",
+                    node_id: node.id,
+                    disableExpiry: !isNoExpiry(node.expiry),
+                  },
+                  { method: "post" },
+                )
+              }
+            >
               {t(isNoExpiry(node.expiry) ? "machines.enableExpiry" : "machines.disableExpiry")}
             </MenuItem>
           )}

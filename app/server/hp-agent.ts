@@ -20,14 +20,10 @@ export interface AgentManager {
   lastSync(): {
     syncedAt: Date | null;
     nodeCount: number;
-    syncedKeys: string[];
-    intervalMs: number;
     consecutiveErrors: number;
-    startedAt?: Date;
     error?: string;
     authUrl?: string;
   };
-  lastUpdated(nodeKeys: string[]): Promise<Record<string, Date>>;
   agentNodeKey(): string | undefined;
   triggerSync(): Promise<void>;
   dispose(): Promise<void>;
@@ -42,8 +38,6 @@ interface AgentOutput {
 interface SyncState {
   syncedAt: Date | null;
   nodeCount: number;
-  syncedKeys: string[];
-  startedAt?: Date;
   selfKey?: string;
   error?: string;
   authUrl?: string;
@@ -136,7 +130,6 @@ export async function createAgentManager(
   const state: SyncState = {
     syncedAt: null,
     nodeCount: 0,
-    syncedKeys: [],
   };
 
   let proc: ChildProcess | null = null;
@@ -202,20 +195,8 @@ export async function createAgentManager(
 
       // tsnet prints an auth URL when it falls back to interactive login.
       const authMatch = text.match(
-        /To start this tsnet server, restart with TS_AUTHKEY set, or go to: (https?:\/\/\S+)/,
+        /To start this tsnet server, restart with TS_AUTHKEY set, or go to: (https:\/\/\S+)/,
       );
-
-      // Headscale no longer knows the saved identity, so register a new one.
-      if (authMatch && !authKey) {
-        if (!stopping.has(child)) {
-          log.warn("agent", "Headscale doesn't know the agent's saved node, re-registering it");
-          needsAuthKey = true;
-          pendingResync = true;
-          void stopProcess(child);
-        }
-        return;
-      }
-
       if (authMatch) {
         state.authUrl = authMatch[1];
         log.warn("agent", "Agent is waiting for interactive approval; visit: %s", state.authUrl);
@@ -265,7 +246,6 @@ export async function createAgentManager(
       }
 
       proc = null;
-      state.startedAt = undefined;
       responseHandler?.("");
       responseHandler = null;
 
@@ -275,7 +255,6 @@ export async function createAgentManager(
     });
 
     proc = child;
-    state.startedAt = new Date();
     return child;
   }
 
@@ -445,11 +424,6 @@ export async function createAgentManager(
       }
 
       if (!line) {
-        // Stopped to re-register, which the queued resync does.
-        if (needsAuthKey) {
-          return;
-        }
-
         throw new Error("Agent process closed unexpectedly");
       }
 
@@ -527,7 +501,6 @@ export async function createAgentManager(
 
       state.syncedAt = new Date();
       state.nodeCount = keys.length;
-      state.syncedKeys = keys;
       state.selfKey = output.self || undefined;
       state.error = undefined;
 
@@ -581,28 +554,10 @@ export async function createAgentManager(
       return {
         syncedAt: state.syncedAt,
         nodeCount: state.nodeCount,
-        syncedKeys: state.syncedKeys,
-        intervalMs: cacheTtl,
         consecutiveErrors,
-        startedAt: state.startedAt,
         error: state.error,
         authUrl: state.authUrl,
       };
-    },
-
-    async lastUpdated(nodeKeys) {
-      if (nodeKeys.length === 0) {
-        return {};
-      }
-
-      const results = await db
-        .select({ id: hostInfo.host_id, updatedAt: hostInfo.updated_at })
-        .from(hostInfo)
-        .where(inArray(hostInfo.host_id, nodeKeys));
-
-      return Object.fromEntries(
-        results.flatMap((r) => (r.updatedAt ? [[r.id, r.updatedAt]] : [])),
-      ) as Record<string, Date>;
     },
 
     agentNodeKey() {

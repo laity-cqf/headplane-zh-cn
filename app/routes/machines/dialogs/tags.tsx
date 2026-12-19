@@ -1,12 +1,17 @@
-import { useState } from "react";
+import { AlertTriangle, Plus, TagsIcon, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFetcher } from "react-router";
 
-import ActionDialog from "~/components/action-dialog";
-import Callout from "~/components/callout";
-import Code from "~/components/code";
+import Button from "~/components/button";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Input from "~/components/input";
 import Link from "~/components/link";
-import TokenList from "~/components/token-list";
-import { Message, useI18n } from "~/i18n/provider";
+import TableList from "~/components/table-list";
+import Text from "~/components/text";
+import Title from "~/components/title";
+import { useI18n, Message } from "~/i18n/provider";
 import type { Machine } from "~/types";
+import cn from "~/utils/cn";
 
 interface TagsProps {
   machine: Machine;
@@ -19,63 +24,172 @@ interface TagsProps {
 
 export default function Tags({ machine, isOpen, setIsOpen, existingTags, policyTags }: TagsProps) {
   const { t } = useI18n();
+  const fetcher = useFetcher();
+  const submittingRef = useRef(false);
   const [tags, setTags] = useState([...machine.tags]);
-  const undeclaredTags =
-    policyTags === undefined ? [] : tags.filter((tag) => !policyTags.includes(tag));
-  const isUnchanged =
-    tags.length === machine.tags.length && tags.every((tag) => machine.tags.includes(tag));
+  const [tag, setTag] = useState("tag:");
+  const tagOptions = useMemo(
+    () => (existingTags ?? []).filter((existingTag) => !tags.includes(existingTag)),
+    [existingTags, tags],
+  );
+  const tagIsInvalid = useMemo(
+    () => tag.length === 0 || !tag.startsWith("tag:") || tags.includes(tag),
+    [tag, tags],
+  );
+  const undeclaredTags = useMemo(
+    () => (policyTags === undefined ? [] : tags.filter((entry) => !policyTags.includes(entry))),
+    [policyTags, tags],
+  );
+
+  const error = fetcher.data && !fetcher.data.success ? fetcher.data.error : null;
+
+  useEffect(() => {
+    if (fetcher.data?.success) {
+      submittingRef.current = false;
+      setIsOpen(false);
+    }
+
+    if (fetcher.state === "idle" && fetcher.data && !fetcher.data.success) {
+      submittingRef.current = false;
+    }
+  }, [fetcher.data, fetcher.state]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTags([...machine.tags]);
+    }
+  }, [isOpen]);
 
   return (
-    <ActionDialog
-      description={
-        <>
-          {t("machines.tagsDescription")}{" "}
-          <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
-            {t("common.docs")}
-          </Link>
-        </>
-      }
-      fields={{ node_id: machine.id }}
-      intent="update_tags"
-      isDisabled={isUnchanged}
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("machines.saveTags")}
-      title={t("machines.tagsTitle", { name: machine.givenName })}
+    <Dialog
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open && submittingRef.current) {
+          return;
+        }
+        setIsOpen(open);
+      }}
     >
-      {tags.map((tag) => (
-        <input key={tag} name="tags" type="hidden" value={tag} />
-      ))}
-      <TokenList
-        emptyText={t("machines.noTags")}
-        label={t("machines.tags")}
-        normalize={(value) => (value.startsWith("tag:") ? value : `tag:${value}`)}
-        onChange={setTags}
-        placeholder="tag:server"
-        suggestions={existingTags}
-        validate={(value) => /^tag:\S+$/.test(value)}
-        values={tags}
-      />
-      {undeclaredTags.length > 0 && (
-        <Callout variant="warning">
+      <DialogPanel
+        onSubmit={(event) => {
+          event.preventDefault();
+          submittingRef.current = true;
+          const form = new FormData();
+          form.set("action_id", "update_tags");
+          form.set("node_id", machine.id);
+          form.set("tags", tags.filter((t) => t !== "").join(","));
+          fetcher.submit(form, { method: "POST" });
+        }}
+        isDisabled={fetcher.state !== "idle"}
+      >
+        <Title>{t("machines.tagsTitle", { name: machine.givenName })}</Title>
+        <Text>
           <Message
-            id={
-              undeclaredTags.length === 1
-                ? "machines.undeclaredTag.one"
-                : "machines.undeclaredTag.other"
-            }
+            id="machines.tagsDescription"
             values={{
-              tags: undeclaredTags.join(", "),
-              setting: <Code>tagOwners</Code>,
               link: (
-                <Link styled to="/acls">
-                  {t("nav.policy")}
+                <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
+                  {t("machines.tailscaleDocs")}
                 </Link>
               ),
             }}
           />
-        </Callout>
-      )}
-    </ActionDialog>
+        </Text>
+        {error ? (
+          <p className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+            {error}
+          </p>
+        ) : null}
+        <TableList className="mt-4">
+          {tags.length === 0 ? (
+            <TableList.Item className="flex flex-col items-center gap-2.5 py-4 opacity-70">
+              <TagsIcon />
+              <p className="font-semibold">{t("machines.noTags")}</p>
+            </TableList.Item>
+          ) : (
+            tags.map((item) => (
+              <TableList.Item className="font-mono" id={item} key={item}>
+                <span className="flex items-center gap-1.5">
+                  {item}
+                  {undeclaredTags.includes(item) ? (
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                  ) : null}
+                </span>
+                <Button
+                  aria-label={t("common.removeNamed", { name: item })}
+                  className="rounded-md p-0.5"
+                  onClick={() => {
+                    setTags(tags.filter((tag) => tag !== item));
+                  }}
+                  type="button"
+                >
+                  <X className="p-1" />
+                </Button>
+              </TableList.Item>
+            ))
+          )}
+        </TableList>
+
+        <div className="mt-2 flex items-center gap-2">
+          <Input
+            className="w-full"
+            value={tag}
+            onChange={setTag}
+            invalid={tag.length > 0 && tagIsInvalid}
+            placeholder="tag:example"
+            label={t("machines.addTag")}
+            labelHidden
+          />
+          <Button
+            aria-label={t("machines.addTag")}
+            className={cn("rounded-md p-1", tagIsInvalid && "opacity-50 cursor-not-allowed")}
+            disabled={tagIsInvalid}
+            onClick={() => {
+              setTags([...tags, tag]);
+              setTag("tag:");
+            }}
+            type="button"
+          >
+            <Plus className="p-1" size={30} />
+          </Button>
+        </div>
+        {tagOptions.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {tagOptions.map((option) => (
+              <Button
+                className="px-2 py-1 font-mono text-xs"
+                key={option}
+                onClick={() => setTags([...tags, option])}
+                type="button"
+                variant="ghost"
+              >
+                {option}
+              </Button>
+            ))}
+          </div>
+        ) : null}
+        {undeclaredTags.length > 0 ? (
+          <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+            <Message
+              id={
+                undeclaredTags.length === 1
+                  ? "machines.undeclaredTag.one"
+                  : "machines.undeclaredTag.other"
+              }
+              values={{
+                tags: undeclaredTags.join(", "),
+                setting: <code className="font-mono">tagOwners</code>,
+                link: (
+                  <Link styled to="/acls">
+                    {t("nav.policy")}
+                  </Link>
+                ),
+              }}
+            />
+          </p>
+        ) : null}
+        <p className="mt-2 text-sm opacity-50">{t("machines.tagsHint")}</p>
+      </DialogPanel>
+    </Dialog>
   );
 }

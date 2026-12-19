@@ -11,6 +11,7 @@ const reasons = {
 } as const;
 
 const errors = {
+  "Headscale didn't delete a node in time": "agent.error.deleteNodeTimeout",
   "The agent manager has been shut down": "agent.error.stopped",
   "Another agent manager is still using the work dir": "agent.error.workDir",
   "Agent process closed unexpectedly": "agent.error.closed",

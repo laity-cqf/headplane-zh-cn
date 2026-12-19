@@ -1,95 +1,137 @@
-import ActionDialog from "~/components/action-dialog";
-import Callout from "~/components/callout";
-import Chip from "~/components/chip";
+import { Info } from "lucide-react";
+import { Form, useSubmit } from "react-router";
+
+import Button from "~/components/button";
 import Link from "~/components/link";
-import Section, { RemoveButton, Row, RowList } from "~/components/section";
-import { Message, useI18n } from "~/i18n/provider";
+import Switch from "~/components/switch";
+import TableList from "~/components/table-list";
+import Tooltip from "~/components/tooltip";
+import { useI18n } from "~/i18n/provider";
+import cn from "~/utils/cn";
 
 import AddNS from "../dialogs/add-ns";
-import { useReorder } from "./reorder";
 
 interface Props {
-  global: string[];
-  split: Record<string, string[]>;
+  nameservers: Record<string, string[]>;
+  overrideLocalDns: boolean;
   isDisabled: boolean;
 }
 
-export default function ManageNS({ global, split, isDisabled }: Props) {
+export default function ManageNS({ nameservers, isDisabled, overrideLocalDns }: Props) {
   const { t } = useI18n();
-  const reorder = useReorder("move_ns", "nameserver");
+  return (
+    <div className="flex w-full flex-col sm:w-2/3">
+      <h1 className="mb-4 text-2xl font-medium">{t("dns.nameservers")}</h1>
+      <p>
+        {t("dns.nameserversDescription")}{" "}
+        <Link external styled to="https://tailscale.com/kb/1054/dns">
+          {t("common.learnMore")}
+        </Link>
+      </p>
+      <div className="mt-4">
+        {Object.keys(nameservers).map((key) => (
+          <NameserverList
+            isDisabled={isDisabled}
+            isGlobal={key === "global"}
+            key={key}
+            name={key}
+            nameservers={nameservers}
+            overrideLocalDns={overrideLocalDns}
+          />
+        ))}
 
-  // Global servers come first, then each split domain's servers. Order only
-  // matters within a list, so each one moves on its own.
-  const groups = [
-    { domain: undefined, list: reorder.order(global, { split_domain: "" }) },
-    ...Object.entries(split).map(([domain, list]) => ({
-      domain,
-      list: reorder.order(list, { split_domain: domain }),
-    })),
-  ];
-  const rows = groups.flatMap(({ domain, list }) =>
-    list.map((ns, index) => ({ ns, domain, list, index })),
+        {isDisabled ? undefined : <AddNS nameservers={nameservers} />}
+      </div>
+    </div>
   );
+}
+
+interface ListProps {
+  isGlobal: boolean;
+  isDisabled: boolean;
+  nameservers: Record<string, string[]>;
+  overrideLocalDns: boolean;
+  name: string;
+}
+
+function NameserverList({ isGlobal, isDisabled, nameservers, overrideLocalDns, name }: ListProps) {
+  const { t } = useI18n();
+  const list = isGlobal ? nameservers.global : nameservers[name];
+  const submit = useSubmit();
+
+  if (list.length === 0) {
+    return null;
+  }
 
   return (
-    <Section
-      action={isDisabled ? undefined : <AddNS />}
-      description={
-        <Message
-          id="dns.nameserversDescription"
-          values={{
-            docs: (
-              <Link external styled to="https://tailscale.com/kb/1054/dns">
-                {t("dns.docs")}
-              </Link>
-            ),
-          }}
-        />
-      }
-      title={t("dns.nameservers")}
-    >
-      {reorder.error && (
-        <Callout className="mb-3" variant="error">
-          {reorder.error}
-        </Callout>
-      )}
-      {rows.length === 0 ? (
-        <p className="text-muted py-2.5 text-sm">{t("dns.noNameservers")}</p>
-      ) : (
-        <RowList>
-          {rows.map(({ ns, domain, list, index }) => (
-            <Row
-              action={
-                <div className="flex items-center gap-1">
-                  {!isDisabled &&
-                    list.length > 1 &&
-                    reorder.controls(list, index, { split_domain: domain ?? "" })}
-                  <ActionDialog
-                    description={
-                      domain
-                        ? t("dns.removeSplitDescription", { domain })
-                        : t("dns.removeGlobalDescription")
-                    }
-                    fields={domain ? { nameserver: ns, split_domain: domain } : { nameserver: ns }}
-                    intent="remove_ns"
-                    isDestructive
-                    submitLabel={t("common.remove")}
-                    title={t("dns.removeNameserver", { nameserver: ns })}
-                    trigger={<RemoveButton disabled={isDisabled} />}
-                  />
-                </div>
-              }
-              className="group/row"
-              key={`${domain ?? ""}/${ns}`}
-            >
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs break-all">{ns}</span>
-                {domain && <Chip text={domain} />}
-              </span>
-            </Row>
-          ))}
-        </RowList>
-      )}
-    </Section>
+    <div className="mb-8">
+      <div className="mb-2 flex items-center justify-between">
+        {isGlobal ? (
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-md font-medium opacity-80">{t("dns.globalNs")}</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <Tooltip
+                content={
+                  <>
+                    {t("dns.overrideDescription")}{" "}
+                    <Link external styled to="https://tailscale.com/kb/1054/dns#global-nameservers">
+                      {t("common.learnMore")}
+                    </Link>
+                  </>
+                }
+              >
+                <Info className="size-4" />
+              </Tooltip>
+              <p>{t("dns.override")}</p>
+              <Switch
+                className="h-[15px] w-[23px] p-0.5"
+                defaultChecked={overrideLocalDns}
+                disabled={isDisabled}
+                label={t("dns.overrideLabel")}
+                name="override_dns"
+                onCheckedChange={(v) => {
+                  submit(
+                    {
+                      action_id: "override_dns",
+                      override_dns: v ? "true" : "false",
+                    },
+                    {
+                      method: "POST",
+                    },
+                  );
+                }}
+                switchClassName="h-[9px] w-[9px]"
+              />
+            </div>
+          </div>
+        ) : (
+          <h2 className="text-md font-medium opacity-80">{name}</h2>
+        )}
+      </div>
+      <TableList>
+        {list.length > 0
+          ? list.map((ns) => (
+              <TableList.Item key={ns}>
+                <p className="font-mono text-sm">{ns}</p>
+                <Form method="POST">
+                  <input name="action_id" type="hidden" value="remove_ns" />
+                  <input name="ns" type="hidden" value={ns} />
+                  <input name="split_name" type="hidden" value={isGlobal ? "global" : name} />
+                  <Button
+                    className={cn(
+                      "shrink-0 whitespace-nowrap px-2 py-1 rounded-md",
+                      "text-red-500 dark:text-red-400",
+                    )}
+                    disabled={isDisabled}
+                    type="submit"
+                  >
+                    {t("common.remove")}
+                  </Button>
+                </Form>
+              </TableList.Item>
+            ))
+          : undefined}
+      </TableList>
+    </div>
   );
 }

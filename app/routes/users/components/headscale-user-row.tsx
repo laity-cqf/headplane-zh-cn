@@ -1,11 +1,12 @@
-import Avatar from "~/components/avatar";
-import { TableCell } from "~/components/table";
+import { CircleUser } from "lucide-react";
+
+import Chip from "~/components/chip";
+import StatusCircle from "~/components/status-circle";
 import { useI18n } from "~/i18n/provider";
-import { formatDateTime, formatTimeDelta } from "~/utils/time";
+import cn from "~/utils/cn";
 
 import type { UnlinkedHeadscaleUser } from "../overview";
 import HeadscaleUserMenu from "./headscale-user-menu";
-import MachinesSeen from "./machines-seen";
 
 interface HeadscaleUserRowProps {
   user: UnlinkedHeadscaleUser;
@@ -22,39 +23,59 @@ export default function HeadscaleUserRow({
   policyGroups,
   policyHasComments,
 }: HeadscaleUserRowProps) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
+  const isOnline = user.machines.some((machine) => machine.online);
+  const lastSeen = user.machines.reduce(
+    (acc, machine) => Math.max(acc, new Date(machine.lastSeen).getTime()),
+    0,
+  );
   const displayName = user.displayName || user.name;
   const displayUsername =
     user.displayName && user.displayName !== user.name ? user.name : undefined;
 
   return (
-    <tr className="group">
-      <TableCell>
-        <div className="flex items-start gap-3">
-          <Avatar name={displayName} src={user.profilePicUrl} />
-          <div className="min-w-0">
-            <p className="font-medium">{displayName}</p>
-            <div className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              {displayUsername && <span>{displayUsername}</span>}
-              {user.email && <span>{user.email}</span>}
-              {user.groups.map((group) => (
-                <span className="font-mono" key={group}>
-                  {group}
-                </span>
-              ))}
-            </div>
+    <tr className="group hover:bg-mist-50 dark:hover:bg-mist-950" key={user.id}>
+      <td className="py-2 pl-0.5">
+        <div className="flex items-center">
+          {user.profilePicUrl ? (
+            <img alt={displayName} className="h-10 w-10 rounded-full" src={user.profilePicUrl} />
+          ) : (
+            <CircleUser className="h-10 w-10" />
+          )}
+          <div className="ml-4">
+            <p className="leading-snug font-semibold">{displayName}</p>
+            {displayUsername && <p className="text-sm opacity-50">{displayUsername}</p>}
+            {user.email && <p className="text-sm opacity-50">{user.email}</p>}
+            {user.groups.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {user.groups.map((group) => (
+                  <Chip className="font-mono" key={group} text={group} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </TableCell>
-      <TableCell className="text-muted whitespace-nowrap">
-        <span suppressHydrationWarning title={formatDateTime(new Date(user.createdAt), locale)}>
-          {formatTimeDelta(new Date(user.createdAt), locale)}
-        </span>
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        <MachinesSeen machines={user.machines} />
-      </TableCell>
-      <TableCell className="w-12 text-right align-middle">
+      </td>
+      <td className="py-2 pl-0.5">
+        <p className="text-sm text-mist-600 dark:text-mist-300" suppressHydrationWarning>
+          {new Date(user.createdAt).toLocaleDateString(locale)}
+        </p>
+      </td>
+      <td className="py-2 pl-0.5">
+        {user.machines.length > 0 ? (
+          <span
+            className={cn("flex items-center gap-x-1 text-sm", "text-mist-600 dark:text-mist-300")}
+          >
+            <StatusCircle className="h-4 w-4" isOnline={isOnline} />
+            <p suppressHydrationWarning>
+              {isOnline ? t("users.connected") : new Date(lastSeen).toLocaleString(locale)}
+            </p>
+          </span>
+        ) : (
+          <p className="text-sm text-mist-600 dark:text-mist-300">{t("users.noMachines")}</p>
+        )}
+      </td>
+      <td className="py-2 pr-0.5">
         {writable ? (
           <HeadscaleUserMenu
             canEditGroups={canEditGroups}
@@ -63,7 +84,7 @@ export default function HeadscaleUserRow({
             user={user}
           />
         ) : null}
-      </TableCell>
+      </td>
     </tr>
   );
 }

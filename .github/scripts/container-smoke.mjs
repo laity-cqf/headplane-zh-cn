@@ -3,15 +3,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-
-const require = createRequire(import.meta.url);
-const { readHeadscaleVersions } = require("./headscale-matrix.cjs");
 
 const docker = (...args) =>
   execFileSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -22,7 +18,16 @@ if (!image || !/^linux\/(amd64|arm64)$/.test(platform ?? ""))
 const mainHarness = existsSync("tests/harness/versions.ts");
 const versionFile = mainHarness ? "tests/harness/versions.ts" : "tests/integration/setup/env.ts";
 const text = readFileSync(versionFile, "utf8");
-const versions = readHeadscaleVersions(text, mainHarness ? "HEADSCALE_VERSIONS" : "HS_VERSIONS");
+const declaration = text.match(
+  new RegExp(
+    `export const ${mainHarness ? "HEADSCALE_VERSIONS" : "HS_VERSIONS"} = (\\[[^\\]]+\\]) as const;`,
+  ),
+);
+if (!declaration)
+  throw new Error("Cannot read canonical Headscale version matrix; update the harness adapter");
+const versions = JSON.parse(declaration[1]);
+if (!versions.length || !versions.every((v) => /^\d+\.\d+\.\d+$/.test(v)))
+  throw new Error("Invalid Headscale versions");
 const { startHeadscale } = await import(
   pathToFileURL(
     resolve(
@@ -135,41 +140,22 @@ for (const version of versions) {
     }
     assert.ok(ready, "Headplane and real Headscale health must pass");
     docker("exec", name, "/bin/hp_healthcheck");
-    const fixedChinese =
-      JSON.parse(readFileSync(".github/fork-release.json", "utf8")).interfaceLocale === "zh-CN";
-    // Check the declared interface language under both browser preferences.
-    const titles = fixedChinese
+    // Each upstream line keeps its own sign-in UI and wording.
+    const titles = mainHarness
       ? [
-          ["en", "登录 Headplane"],
+          ["en", "Sign in to Headplane"],
           ["zh-CN", "登录 Headplane"],
         ]
-      : mainHarness
-        ? [
-            ["en", "Sign in to Headplane"],
-            ["zh-CN", "登录 Headplane"],
-          ]
-        : [
-            ["en", "Welcome to Headplane"],
-            ["zh-CN", "欢迎使用 Headplane"],
-          ];
+      : [
+          ["en", "Welcome to Headplane"],
+          ["zh-CN", "欢迎使用 Headplane"],
+        ];
     for (const [locale, title] of titles) {
       const response = await fetch(`${base}/login`, { headers: { "Accept-Language": locale } });
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.ok(html.includes(title), `Missing ${locale} login title`);
-      assert.ok(
-        html.includes(`lang="${fixedChinese ? "zh-CN" : locale}"`),
-        `Incorrect HTML language for ${locale}`,
-      );
-    }
-    if (!mainHarness) {
-      for (const page of ["/overview", "/subnet-routes"]) {
-        const anonymous = await fetch(`${base}${page}`, { redirect: "manual" });
-        assert.ok(
-          [302, 303, 401, 403].includes(anonymous.status),
-          `Signed-out access to ${page} must be refused`,
-        );
-      }
+      assert.ok(html.includes(`lang="${locale}"`), `Incorrect ${locale} HTML language`);
     }
     const login = await fetch(`${base}/login`, {
       method: "POST",
@@ -189,33 +175,6 @@ for (const version of versions) {
       headers: { Cookie: cookies, "Accept-Language": "zh-CN" },
     });
     assert.equal(machines.status, 200, "Authenticated Machines page must load");
-    if (!mainHarness) {
-      for (const [locale, overview, routes] of [
-        [
-          "en",
-          fixedChinese ? "tailnet 运行状态一览" : "A quick look at your tailnet",
-          fixedChinese ? "子网路由" : "Subnet routes",
-        ],
-        ["zh-CN", "tailnet 运行状态一览", "子网路由"],
-      ]) {
-        for (const [page, title] of [
-          ["/overview", overview],
-          ["/subnet-routes", routes],
-        ]) {
-          const response = await fetch(`${base}${page}`, {
-            redirect: "manual",
-            headers: { Cookie: cookies, "Accept-Language": locale },
-          });
-          assert.equal(response.status, 200, `Authenticated ${page} must load`);
-          const html = await response.text();
-          assert.ok(html.includes(title), `Missing ${locale} content on ${page}`);
-          assert.ok(
-            html.includes(`lang="${fixedChinese ? "zh-CN" : locale}"`),
-            `Incorrect ${locale} HTML language on ${page}`,
-          );
-        }
-      }
-    }
     console.log(
       `${platform} ${image}: Headscale ${version}, healthcheck, EN/中文 sign-in and authenticated Machines passed`,
     );

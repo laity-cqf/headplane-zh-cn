@@ -1,4 +1,8 @@
-import ActionDialog from "~/components/action-dialog";
+import { useNavigate } from "react-router";
+
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
 import type { Machine } from "~/types";
 
@@ -10,16 +14,16 @@ interface DeleteProps {
 
 export default function Delete({ machine, isOpen, setIsOpen }: DeleteProps) {
   const { t } = useI18n();
+  const navigate = useNavigate();
+
   return (
-    <ActionDialog
-      description={t("machines.removeDescription")}
-      fields={{ node_id: machine.id }}
-      intent="delete"
-      isDestructive
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("common.remove")}
-      title={t("machines.removeTitle", { name: machine.givenName })}
-    />
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel onSubmit={() => navigate("/machines")} variant="destructive">
+        <Title>{t("machines.removeTitle", { name: machine.givenName })}</Title>
+        <Text>{t("machines.removeDescription")}</Text>
+        <input name="action_id" type="hidden" value="delete" />
+        <input name="node_id" type="hidden" value={machine.id} />
+      </DialogPanel>
+    </Dialog>
   );
 }

@@ -10,11 +10,14 @@ node_modules
 /public/hp_ssh.wasm
 /public/wasm_exec.js
 
-/docs/build/
-/docs/.react-router/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+/docs/.vitepress/.temp/
 /.direnv
-/app/utils/cn-tables.ts
 /vendor
+
+# Local-only materials; preserve during the 0.8.4 rollback.
 /ydzw
-/.workbuddy/
-/ui-mockups/
+/ui-mockups
+/.workbuddy
+/session/UI-REVIEW-2026-12-18.md

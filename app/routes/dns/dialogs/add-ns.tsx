@@ -1,56 +1,113 @@
-import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type } from "arktype";
+import { Split } from "lucide-react";
 
-import ActionDialog from "~/components/action-dialog";
 import Button from "~/components/button";
+import Chip from "~/components/chip";
+import Dialog, { DialogPanel } from "~/components/dialog";
 import Input from "~/components/input";
-import { SwitchField } from "~/components/switch";
+import Switch from "~/components/switch";
+import Text from "~/components/text";
+import Title from "~/components/title";
+import Tooltip from "~/components/tooltip";
+import { useForm } from "~/hooks/use-form";
 import { useI18n } from "~/i18n/provider";
-import { fieldValidator } from "~/utils/form";
+import cn from "~/utils/cn";
 
-import { dnsSchemas } from "../schemas";
+const nsSchema = type({
+  ns: "string.ip",
+  split_name: "string > 0",
+});
 
-export default function AddNameserver() {
-  const { locale, t } = useI18n();
-  const validateNameserver = useMemo(() => fieldValidator(dnsSchemas(locale).nameserver), [locale]);
-  const [isSplit, setIsSplit] = useState(false);
+interface Props {
+  nameservers: Record<string, string[]>;
+}
+
+export default function AddNameserver({ nameservers }: Props) {
+  const { t } = useI18n();
+  const form = useForm({
+    schema: nsSchema,
+    localizeError: (name, error) =>
+      t(
+        error === "validation.required"
+          ? "validation.required"
+          : error === "dns.duplicateNs"
+            ? "dns.duplicateNs"
+            : name === "ns"
+              ? "dns.validation.ns"
+              : "validation.required",
+      ),
+    defaultValues: { split_name: "global" },
+    validate: (values) => {
+      const ns = values.ns as string;
+      const domain = values.split_name as string;
+      if (!ns) return undefined;
+
+      const isSplit = domain !== "global";
+      const isDuplicate = isSplit
+        ? nameservers[domain]?.includes(ns)
+        : Object.values(nameservers).some((nsList) => nsList.includes(ns));
+
+      if (isDuplicate) {
+        return { ns: "dns.duplicateNs" };
+      }
+
+      return undefined;
+    },
+  });
+  const split = (form.values.split_name as string) !== "global";
 
   return (
-    <ActionDialog
-      intent="add_ns"
-      onOpenChange={(isOpen) => isOpen && setIsSplit(false)}
-      submitLabel={t("dns.addNameserver")}
-      title={t("dns.addNameserver")}
-      trigger={
-        <Button>
-          <Plus className="size-3.5" />
-          {t("dns.addNameserver")}
-        </Button>
-      }
-    >
-      <Input
-        description={t("dns.nameserverDescription")}
-        label={t("dns.nameserver")}
-        name="nameserver"
-        placeholder="1.2.3.4"
-        required
-        validate={validateNameserver}
-      />
-      <SwitchField
-        checked={isSplit}
-        description={t("dns.splitDescription")}
-        label={t("dns.restrictDomain")}
-        onCheckedChange={setIsSplit}
-      />
-      {isSplit && (
+    <Dialog onOpenChange={(isOpen) => !isOpen && form.reset()}>
+      <Button>{t("dns.addNs")}</Button>
+      <DialogPanel>
+        <Title className="mb-4">{t("dns.addNs")}</Title>
+        <input name="action_id" type="hidden" value="add_ns" />
         <Input
-          description={t("dns.splitDomainDescription")}
-          label={t("dns.domain")}
-          name="split_domain"
-          placeholder="example.com"
+          {...form.field("ns")}
+
+          description={t("dns.nsDescription")}
           required
+          label={t("dns.nameservers")}
+          placeholder="1.2.3.4"
         />
-      )}
-    </ActionDialog>
+        <div className="mt-8 flex items-center justify-between">
+          <div className="block">
+            <div className="inline-flex items-center gap-2">
+              <Text className="font-semibold">{t("dns.restrictDomain")}</Text>
+              <Tooltip content={t("dns.splitTooltip")}>
+                <Chip
+                  className={cn("inline-flex items-center")}
+                  leftIcon={<Split className="mr-0.5 h-3 w-3" />}
+                  text={t("dns.split")}
+                />
+              </Tooltip>
+            </div>
+            <Text className="text-sm">{t("dns.splitDescription")}</Text>
+          </div>
+          <Switch
+            label={t("dns.split")}
+            checked={split}
+            onCheckedChange={(checked) => {
+              form.setValue("split_name", checked ? "" : "global");
+            }}
+          />
+        </div>
+        {split ? (
+          <>
+            <Text className="mt-8 font-semibold">{t("dns.domain")}</Text>
+            <Input
+              {...form.field("split_name")}
+
+              required
+              label={t("dns.domain")}
+              placeholder="example.com"
+            />
+            <Text className="text-sm">{t("dns.splitDomainDescription")}</Text>
+          </>
+        ) : (
+          <input name="split_name" type="hidden" value="global" />
+        )}
+      </DialogPanel>
+    </Dialog>
   );
 }

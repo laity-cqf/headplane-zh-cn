@@ -1,10 +1,10 @@
 import { useRevalidator } from "react-router";
 
 import Button from "~/components/button";
-import Callout from "~/components/callout";
 import Chip from "~/components/chip";
 import Link from "~/components/link";
-import List from "~/components/list";
+import Notice from "~/components/notice";
+import TableList from "~/components/table-list";
 import { useI18n } from "~/i18n/provider";
 import type { SubnetRouteGroup } from "~/utils/subnet-routes";
 
@@ -32,11 +32,11 @@ export default function SubnetRoutes({
           {t("acls.refreshRoutes")}
         </Button>
       </div>
-      <Callout title={t("acls.haTitle")}>{t("acls.haDescription")}</Callout>
+      <Notice title={t("acls.haTitle")}>{t("acls.haDescription")}</Notice>
       {!loaded ? (
-        <Callout title={t("acls.routesUnavailable")} variant="warning">
+        <Notice title={t("acls.routesUnavailable")} variant="warning">
           {t("acls.routesRetry")}
-        </Callout>
+        </Notice>
       ) : routes.length === 0 ? (
         <p className="py-6 text-center text-sm opacity-70">{t("acls.noSubnetRoutes")}</p>
       ) : (
@@ -46,9 +46,9 @@ export default function SubnetRoutes({
               <h3 className="font-mono font-medium break-all">{group.prefix}</h3>
               <Chip text={t("acls.routeCandidates", { count: group.candidates })} />
             </div>
-            <List>
+            <TableList>
               {group.routers.map((router) => (
-                <List.Item className="flex-wrap gap-3" key={router.id}>
+                <TableList.Item className="flex-wrap gap-3" key={router.id}>
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span className="font-medium break-all">{router.name}</span>
                     {router.primary ? <Chip text={t("acls.primaryRouter")} /> : null}
@@ -64,14 +64,14 @@ export default function SubnetRoutes({
                     ))}
                   </div>
                   <Link
-                    className="text-accent shrink-0 text-sm hover:underline"
+                    className="shrink-0 text-sm text-blue-500 hover:underline"
                     to={`/machines/${encodeURIComponent(router.id)}`}
                   >
                     {t("acls.manageRouter")}
                   </Link>
-                </List.Item>
+                </TableList.Item>
               ))}
-            </List>
+            </TableList>
           </section>
         ))
       )}

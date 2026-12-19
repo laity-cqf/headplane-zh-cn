@@ -4,6 +4,17 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：回退至 0.8.4 并撤回后续版本
+
+- **授权与范围**：维护者明确要求撤销失败的页面重构，产品代码恢复至 v0.8.4-zh，停止后续版本；本次允许删除指定的 0.8.5～0.8.9 发布资产。
+- **代码**：main、stable 恢复标签 28b94da361b005b1d8bca7d42ac0f3c1f4192a07 的应用、测试、依赖、文档与五工作流。保留提交历史，另作恢复提交；main 保持 development，两分支关闭 publicationReady。
+- **备份**：原有 6 项本机改动保存在 Git stash；完整 refs／stash bundle、会话原文及发布清单位于仓库外 E:/code/headplane-backups/rollback-0.8.4-20261219-141324。ignored 原型与生产目录保持原位，不上传。
+- **已完成发布撤回**：删除 v0.8.5-zh 至 v0.8.9-zh 的 GitHub Releases 和远端标签；原 v0.8.4-zh 恢复为 Latest，保留其标签、附件和镜像原件；更早版本保留。Upstream sync 已暂停。
+- **进行中**：容器版本清理、latest／0.8 别名恢复、本地与远端检查。最终验证结果将在本条补充。
+- **长期决定**：当前产品停留 0.8.4；恢复原界面和语言切换。无新指示不继续原型重构、不自动升级、不新发版本。两份手册已同步。
+- **部署**：未操作生产、Headscale 数据库或数据卷。
+- **English**: Restored both branches to the original community 0.8.4 product, withdrew 0.8.5–0.8.9 GitHub releases and tags, selected 0.8.4 as Latest, and suspended upstream automation. Local changes and Git objects are backed up outside the repository. Container cleanup and validation are being completed; no production deployment.
+
 ## 2026-12-19：提交社区前端代码至 main
 
 - **范围**：在开发分支 `main` 提交社区定稿原型对应的前端、服务端功能、翻译、双语文档和维护规则；不创建版本标签、不发布镜像。stable 的 v0.8.9-zh 正式版保持不变。

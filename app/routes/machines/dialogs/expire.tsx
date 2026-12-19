@@ -1,4 +1,6 @@
-import ActionDialog from "~/components/action-dialog";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
 import type { Machine } from "~/types";
 
@@ -11,15 +13,13 @@ interface ExpireProps {
 export default function Expire({ machine, isOpen, setIsOpen }: ExpireProps) {
   const { t } = useI18n();
   return (
-    <ActionDialog
-      description={t("machines.expireDescription")}
-      fields={{ node_id: machine.id }}
-      intent="expire"
-      isDestructive
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("machines.expire")}
-      title={t("machines.expireTitle", { name: machine.givenName })}
-    />
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel variant="destructive">
+        <Title>{t("machines.expireTitle", { name: machine.givenName })}</Title>
+        <Text>{t("machines.expireDescription")}</Text>
+        <input name="action_id" type="hidden" value="expire" />
+        <input name="node_id" type="hidden" value={machine.id} />
+      </DialogPanel>
+    </Dialog>
   );
 }

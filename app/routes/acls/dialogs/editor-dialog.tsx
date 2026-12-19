@@ -1,58 +1,43 @@
-import type React from "react";
+import type { ReactNode } from "react";
 
-import Button from "~/components/button";
-import {
-  Dialog,
-  DialogActions,
-  DialogClose,
-  DialogDescription,
-  DialogTitle,
-} from "~/components/dialog";
-import { useI18n } from "~/i18n/provider";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Text from "~/components/text";
+import Title from "~/components/title";
 
 interface EditorDialogProps {
   title: string;
-  description: React.ReactNode;
-  submitLabel: string;
+  description: ReactNode;
   isOpen: boolean;
-  setIsOpen: (isOpen: boolean) => void;
+  setIsOpen: (open: boolean) => void;
   isDisabled?: boolean;
   onSubmit: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-// Edits the policy draft in the browser. Nothing is sent until the page saves.
 export default function EditorDialog({
   title,
   description,
-  submitLabel,
   isOpen,
   setIsOpen,
   isDisabled,
   onSubmit,
   children,
 }: EditorDialogProps) {
-  const { t } = useI18n();
   return (
-    <Dialog onOpenChange={setIsOpen} open={isOpen}>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogDescription>{description}</DialogDescription>
-      <form
-        className="flex flex-col gap-4"
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel
+        isDisabled={isDisabled}
         onSubmit={(event) => {
           event.preventDefault();
+          if (isDisabled) return;
           onSubmit();
           setIsOpen(false);
         }}
       >
+        <Title>{title}</Title>
+        <Text>{description}</Text>
         {children}
-        <DialogActions>
-          <DialogClose render={<Button>{t("common.cancel")}</Button>} />
-          <Button disabled={isDisabled} type="submit" variant="primary">
-            {submitLabel}
-          </Button>
-        </DialogActions>
-      </form>
+      </DialogPanel>
     </Dialog>
   );
 }

@@ -66,9 +66,11 @@ export default function HeadscaleUserMenu({
       )}
 
       <Menu>
-        <MenuTrigger className="text-muted hover:bg-hover hover:text-fg size-7 rounded-md">
-          <span className="sr-only">{t("common.actions")}</span>
-          <Ellipsis className="size-4" />
+        <MenuTrigger
+          aria-label={t("users.manageNamed", { name: user.displayName || user.name })}
+          className="w-10 rounded-full bg-transparent p-1 py-0.5 hover:bg-mist-100 dark:hover:bg-mist-800"
+        >
+          <Ellipsis className="h-5" />
         </MenuTrigger>
         <MenuContent>
           {canRename && <MenuItem onClick={() => setModal("rename")}>{t("users.rename")}</MenuItem>}

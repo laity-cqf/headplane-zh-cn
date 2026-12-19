@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 
 import { eq, lt, sql } from "drizzle-orm";
 import { NodeSQLiteDatabase } from "drizzle-orm/node-sqlite";
-import { createCookie, data } from "react-router";
+import { createCookie } from "react-router";
 import { ulid } from "ulidx";
 
 import type { Machine } from "~/types";
@@ -66,7 +66,6 @@ export interface AuthServiceOptions {
   db: NodeSQLiteDatabase;
   cookie: {
     name: string;
-    path: string;
     secure: boolean;
     maxAge: number;
     domain?: string;
@@ -76,7 +75,6 @@ export interface AuthServiceOptions {
 export interface AuthService {
   registerRequestClientAddress(request: Request, address: string | undefined): void;
   require(request: Request): Promise<Principal>;
-  requireCapability(request: Request, capabilities: Capabilities): Promise<Principal>;
   can(principal: Principal, capabilities: Capabilities): boolean;
   canManageNode(principal: Principal, node: Machine): boolean;
   getHeadscaleApiKey(principal: Principal): string;
@@ -258,6 +256,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
   async function encodeCookie(payload: CookiePayload, maxAge: number): Promise<string> {
     const cookie = createCookie(opts.cookie.name, {
       ...opts.cookie,
+      path: __PREFIX__,
       maxAge,
     });
 
@@ -272,7 +271,10 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
       throw new Error("No session cookie found");
     }
 
-    const cookie = createCookie(opts.cookie.name, opts.cookie);
+    const cookie = createCookie(opts.cookie.name, {
+      ...opts.cookie,
+      path: __PREFIX__,
+    });
 
     const raw = (await cookie.parse(cookieHeader)) as string | null;
     if (!raw) {
@@ -490,20 +492,6 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
     return promise;
   }
 
-  async function requireCapability(
-    request: Request,
-    capabilities: Capabilities,
-  ): Promise<Principal> {
-    const principal = await require(request);
-    if (!can(principal, capabilities)) {
-      throw data("You don't have permission to do this. Ask your administrator for access.", {
-        status: 403,
-      });
-    }
-
-    return principal;
-  }
-
   function can(principal: Principal, capabilities: Capabilities): boolean {
     if (principal.kind === "api_key") {
       return true;
@@ -584,7 +572,10 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
       }
     }
 
-    const cookie = createCookie(opts.cookie.name, opts.cookie);
+    const cookie = createCookie(opts.cookie.name, {
+      ...opts.cookie,
+      path: __PREFIX__,
+    });
 
     return cookie.serialize("", { expires: new Date(0) });
   }
@@ -603,7 +594,7 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
         .set({
           name: profile?.name,
           email: profile?.email,
-          picture: profile?.picture ?? null,
+          picture: profile?.picture,
           ...(syncedRole && existing.role !== "owner"
             ? { role: syncedRole, caps: capsForRole(syncedRole) }
             : {}),
@@ -785,7 +776,6 @@ export function createAuthService(opts: AuthServiceOptions): AuthService {
   return {
     registerRequestClientAddress,
     require: require,
-    requireCapability,
     can,
     canManageNode,
     getHeadscaleApiKey,

@@ -1,126 +1,164 @@
-import type { ActionFunctionArgs } from "react-router";
-import * as v from "valibot";
+import { data } from "react-router";
 
-import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
 import { authContext, headscaleContext, requestApiContext } from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
-import { ActionError, createAction } from "~/server/web/actions";
 import { Capabilities } from "~/server/web/roles";
 import { parsePolicy } from "~/utils/acl-policy";
-import { invalid, ok } from "~/utils/form";
 import { hasPolicyExtensions } from "~/utils/policy-extensions";
 
-import { readPolicyForUpdate } from "./policy-write.server";
+import type { Route } from "./+types/overview";
 
-// Headscale prefixes policy parse errors with one of these, for HuJSON syntax
-// and for the policy structure respectively.
-const parseErrorPrefixes = ["parsing HuJSON:", "parsing policy from bytes:"];
+// We only check capabilities here and assume it is writable
+// If it isn't, it'll gracefully error anyways, since this means some
+// fishy client manipulation is happening.
+export async function aclAction({ request, context }: Route.ActionArgs) {
+  const t = createTranslator(await getLocale(request));
+  const auth = context.get(authContext);
+  const getRequestApi = context.get(requestApiContext);
 
-function createAclAction(locale: Locale) {
-  const t = createTranslator(locale);
-  return createAction({
-    locale,
-    validationMessage: t("validation.required"),
-    capability: Capabilities.write_policy,
-    async setup({ request, context }) {
-      const principal = await context.get(authContext).require(request);
-      const { api } = await context.get(requestApiContext)(request);
-      const headscale = context.get(headscaleContext);
-      return { principal, api, headscale, capabilities: headscale.capabilities };
-    },
-    intents: {
-      save: {
-        fields: {
-          revision: v.optional(v.pipe(v.string(), v.minLength(1))),
-          policy: v.pipe(
-            v.string(t("acls.validation.policy")),
-            v.check((value) => value.trim().length > 0, t("acls.error.empty")),
-          ),
-        },
-        async handler(input, { api, capabilities, headscale }) {
-          const parsed = parsePolicy(input.policy, locale);
-          if (!parsed.ok) {
-            return invalid({ form: t("acls.error.syntax", { error: parsed.error }) });
-          }
+  const principal = await auth.require(request);
+  const check = auth.can(principal, Capabilities.write_policy);
+  if (!check) {
+    throw data(t("acls.error.writeForbidden"), {
+      status: 403,
+    });
+  }
 
-          // Older Headscale only says `unknown field "grants"`.
-          const hasGrants = parsed.policy.keyOrder.includes("grants");
-          if (
-            (hasGrants || hasPolicyExtensions(parsed.policy)) &&
-            !capabilities.policySupportsGrants
-          ) {
-            throw new ActionError(t("acls.error.grantsVersion"));
-          }
-
-          try {
-            await headscale.withPolicyWrite(async () => {
-              // Older clients can still submit the original save form.
-              if (input.revision) await readPolicyForUpdate(api, input.revision, locale);
-              await api.policy.set(input.policy);
-            });
-          } catch (error) {
-            if (!isDataWithApiError(error)) {
-              throw error;
-            }
-
-            if (error.data.rawData.includes("update is disabled")) {
-              throw new ActionError(t("acls.error.readOnly"), 403);
-            }
-
-            const message = error.data.data?.message;
-            const prefix = parseErrorPrefixes.find(
-              (prefix) => typeof message === "string" && message.includes(prefix),
-            );
-            if (typeof message === "string" && prefix) {
-              const detail = message.slice(message.indexOf(prefix) + prefix.length).trim();
-              return invalid({
-                form:
-                  locale === "en"
-                    ? t("acls.error.syntax", { error: detail })
-                    : t("acls.error.upstreamSyntax", {
-                        status: error.data.statusCode,
-                        error: message,
-                      }),
-              });
-            }
-
-            throw error;
-          }
-
-          return ok(t("acls.success.saved"));
-        },
+  // Try to write to the ACL policy via the API or via config file (TODO).
+  const formData = await request.formData();
+  const policyData = formData.get("policy")?.toString();
+  const checking = formData.get("action_id") === "check";
+  if (!policyData) {
+    throw data(t("acls.error.missingPolicy"), {
+      status: 400,
+    });
+  }
+  if (checking && !context.get(headscaleContext).capabilities.policyCanBeChecked) {
+    return data(
+      {
+        success: false as const,
+        error: t("policy29.version"),
+        errorDetail: t("policy29.version"),
+        policy: undefined,
+        updatedAt: undefined,
       },
-      check: {
-        fields: { policy: v.pipe(v.string(), v.minLength(1)) },
-        async handler(input, { api, capabilities }) {
-          if (!capabilities.policyCanBeChecked) throw new ActionError(t("policy29.version"));
-          const parsed = parsePolicy(input.policy, locale);
-          if (!parsed.ok) return invalid({ form: t("acls.error.syntax", { error: parsed.error }) });
-          try {
-            await api.policy.check(input.policy);
-          } catch (error) {
-            if (isDataWithApiError(error) && error.data.statusCode === 400) {
-              return invalid({
-                form: `${t("policy29.rejected")}\n${error.data.data?.message ?? error.data.rawData}`,
-              });
-            }
-            throw error;
-          }
-          return ok(t("policy29.checked"));
+      400,
+    );
+  }
+
+  // Older Headscale versions must not silently ignore grants from the raw editor.
+  if (!context.get(headscaleContext).capabilities.policySupportsGrants) {
+    const parsed = parsePolicy(policyData);
+    if (
+      parsed.ok &&
+      (parsed.policy.keyOrder.includes("grants") || hasPolicyExtensions(parsed.policy))
+    ) {
+      return data(
+        {
+          success: false as const,
+          error: t("acls.error.grantsUnsupported"),
+          errorDetail: t("policy29.version"),
+          policy: undefined,
+          updatedAt: undefined,
         },
-      },
-    },
-  });
+        400,
+      );
+    }
+  }
+
+  const { api } = await getRequestApi(request);
+  try {
+    if (checking) {
+      await api.policy.check(policyData);
+      return data({
+        success: true as const,
+        operation: "check" as const,
+        error: undefined,
+        errorDetail: undefined,
+        policy: policyData,
+        updatedAt: undefined,
+      });
+    }
+    const { policy, updatedAt } = await api.policy.set(policyData);
+    return data({
+      success: true as const,
+      operation: "save" as const,
+      error: undefined,
+      errorDetail: undefined,
+      policy,
+      updatedAt,
+    });
+  } catch (error) {
+    if (isDataWithApiError(error)) {
+      const rawData = error.data.rawData;
+      // https://github.com/juanfont/headscale/blob/c4600346f9c29b514dc9725ac103efb9d0381f23/hscontrol/types/policy.go#L11
+      if (rawData.includes("update is disabled")) {
+        throw data(t("acls.error.notWritable"), { status: 403 });
+      }
+
+      const message =
+        error.data.data != null &&
+        "message" in error.data.data &&
+        typeof error.data.data.message === "string"
+          ? error.data.data.message
+          : undefined;
+
+      if (message == null) {
+        throw error;
+      }
+
+      // Policy parse errors carry one of two prefixes (HuJSON syntax vs.
+      // structural unmarshal). Headscale 0.27.0+ uses these forms; older
+      // releases are no longer supported.
+      if (message.includes("parsing HuJSON:")) {
+        const cutIndex = message.indexOf("parsing HuJSON:");
+        const trimmed = cutIndex > -1 ? message.slice(cutIndex + 16).trim() : message;
+
+        return data(
+          {
+            success: false as const,
+            error: t("acls.error.syntax", { error: trimmed }),
+            errorDetail: trimmed,
+            policy: undefined,
+            updatedAt: undefined,
+          },
+          400,
+        );
+      }
+
+      if (message.includes("parsing policy from bytes:")) {
+        const cutIndex = message.indexOf("parsing policy from bytes:");
+        const trimmed = cutIndex > -1 ? message.slice(cutIndex + 26).trim() : message;
+
+        return data(
+          {
+            success: false as const,
+            error: t("acls.error.syntax", { error: trimmed }),
+            errorDetail: trimmed,
+            policy: undefined,
+            updatedAt: undefined,
+          },
+          400,
+        );
+      }
+      // SetPolicy reports failed assertions as HTTP 500; CheckPolicy uses 400.
+      if (error.data.statusCode === 400 || message.includes("test(s) failed")) {
+        return data(
+          {
+            success: false as const,
+            error: t("policy29.rejected"),
+            errorDetail: message,
+            policy: undefined,
+            updatedAt: undefined,
+          },
+          400,
+        );
+      }
+    }
+
+    // Otherwise, this is a Headscale error that we can just propagate.
+    throw error;
+  }
 }
-
-const localizedActions = {
-  en: createAclAction("en"),
-  "zh-CN": createAclAction("zh-CN"),
-};
-
-export const aclAction = Object.assign(
-  async (args: ActionFunctionArgs) => localizedActions[await getLocale(args.request)](args),
-  { intents: localizedActions.en.intents },
-);

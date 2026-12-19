@@ -6,35 +6,35 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   catalogProblems,
-  discoverSources,
   fingerprint,
   freshnessProblems,
   literalFindings,
   literalProblems,
   reviewSelected,
 } from "./core.ts";
+import { readDocumentSource } from "./documents.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
-const manifest = resolve(root, ".github/i18n/reviewed.json");
+const scope = JSON.parse(read(".github/i18n/scope.json"));
 const exceptions = JSON.parse(read(".github/i18n/exceptions.json"));
+const manifest = resolve(root, ".github/i18n/reviewed.json");
 
 async function catalogs() {
   const directory = pathToFileURL(resolve(root, "app/i18n") + "/").href;
   const hook = registerHooks({
-    resolve(specifier, context, nextResolve) {
+    resolve(specifier, context, next) {
       if (
         context.parentURL?.startsWith(directory) &&
         specifier.startsWith(".") &&
         !/\.[a-z]+$/i.test(specifier)
       )
         specifier += ".ts";
-      return nextResolve(specifier, context);
+      return next(specifier, context);
     },
   });
   try {
-    const { messages } = await import(pathToFileURL(resolve(root, "app/i18n/messages.ts")).href);
-    return messages;
+    return (await import(pathToFileURL(resolve(root, "app/i18n/messages.ts")).href)).messages;
   } finally {
     hook.deregister();
   }
@@ -49,21 +49,20 @@ function checkLiterals() {
       "scripts/i18n/oxlint.json",
       "--format",
       "json",
-      "app",
-      "docs/app",
+      ...scope.uiFiles,
     ],
-    { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+    { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
   );
   if (result.error) throw result.error;
   if (![0, 1].includes(result.status))
     throw new Error(`Localization lint could not run: ${result.stderr || result.stdout}`);
   const diagnostics = JSON.parse(result.stdout).diagnostics;
-  if (!Array.isArray(diagnostics))
-    throw new Error("Localization lint returned no diagnostics array");
+  if (!Array.isArray(diagnostics) || (result.status !== 0 && !diagnostics.length))
+    throw new Error("Localization lint returned an invalid result");
   const unexpected = diagnostics.filter(
     (entry) => !["react(jsx-no-literals)", "headplane-i18n(no-raw-messages)"].includes(entry.code),
   );
-  if (unexpected.length) throw new Error(`Localization lint errors: ${JSON.stringify(unexpected)}`);
+  if (unexpected.length) throw new Error(JSON.stringify(unexpected));
   return literalProblems(literalFindings(diagnostics, read), exceptions.literals);
 }
 
@@ -77,74 +76,81 @@ function writeReview(value) {
 
 async function main() {
   const [command = "check", ...args] = process.argv.slice(2);
-  if (!["check", "review"].includes(command))
-    throw new Error("Use check or review --message KEY / --file ENGLISH_PATH");
+  if (!["check", "review", "release"].includes(command))
+    throw new Error("Use check, review or release");
   const selected = { messages: [], files: [] };
   let initialize = false;
   for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (command === "review" && arg === "--initialize") initialize = true;
+    if (command === "review" && args[i] === "--initialize") initialize = true;
     else if (
       command === "review" &&
-      ["--message", "--file"].includes(arg) &&
+      ["--message", "--file"].includes(args[i]) &&
       args[i + 1] &&
       !args[i + 1].startsWith("--")
-    )
-      selected[arg === "--message" ? "messages" : "files"].push(args[++i].replaceAll("\\", "/"));
-    else throw new Error(`Unexpected argument: ${arg}`);
+    ) {
+      const kind = args[i] === "--message" ? "messages" : "files";
+      selected[kind].push(args[++i].replaceAll("\\", "/"));
+    } else throw new Error(`Unexpected argument: ${args[i]}`);
   }
-  const catalog = await catalogs();
-  const files = discoverSources(root);
-  const current = {
-    version: 1,
-    messages: Object.fromEntries(
-      Object.keys(catalog.en).map((key) => [
-        key,
-        fingerprint(catalog.en[key], catalog["zh-CN"][key] ?? ""),
-      ]),
-    ),
-    documents: files.documents,
-    shared: files.shared,
-  };
-  const problems = [
-    ...catalogProblems(catalog.en, catalog["zh-CN"], exceptions.messages),
-    ...files.problems,
-  ];
-  if (command === "check") {
-    problems.push(...checkLiterals());
-    if (existsSync(manifest))
-      problems.push(...freshnessProblems(current, JSON.parse(readFileSync(manifest, "utf8"))));
-    else problems.push("reviewed.json: missing initial translation review");
-  }
-  if (problems.length) {
-    console.error(problems.join("\n"));
-    console.error(
-      `\n${problems.length} localization problem(s). Review the source and Chinese translation; checks never update review records.`,
+  if (
+    scope.version !== 1 ||
+    scope.line !==
+      JSON.parse(read(".github/fork-release.json"))
+        .upstream.version.split(".")
+        .slice(0, 2)
+        .join(".") ||
+    !scope.uiFiles.length ||
+    !scope.documents.length
+  )
+    throw new Error("Invalid release-line translation scope");
+  if (command === "release" && (!scope.complete || scope.pending.length))
+    throw new Error(
+      `Release blocked: stable localization and acceptance are incomplete: ${scope.pending.join(", ")}`,
     );
-    process.exitCode = 1;
-    return;
+  const catalog = await catalogs();
+  const problems = catalogProblems(catalog.en, catalog["zh-CN"], exceptions.messages);
+  const current = { version: 1, messages: {}, documents: {}, shared: {} };
+  for (const [key, english] of Object.entries(catalog.en))
+    current.messages[key] = fingerprint(english, catalog["zh-CN"][key] ?? "");
+  for (const pair of scope.documents) {
+    if (!existsSync(resolve(root, pair.english)) || !existsSync(resolve(root, pair.chinese)))
+      problems.push(`${pair.english}: missing English or Chinese document`);
+    else {
+      const chinese = readDocumentSource(root, pair.chinese);
+      if (!/\p{Script=Han}/u.test(chinese)) problems.push(`${pair.chinese}: untranslated document`);
+      current.documents[pair.english] = fingerprint(
+        readDocumentSource(root, pair.english),
+        chinese,
+      );
+    }
   }
+  for (const file of scope.uiFiles) current.shared[file] = fingerprint(read(file));
+  current.shared[".github/i18n/scope.json"] = fingerprint(read(".github/i18n/scope.json"));
+  if (command !== "review" || initialize) problems.push(...checkLiterals());
+  if (command !== "review") {
+    if (!existsSync(manifest)) problems.push("Missing initial translation review");
+    else problems.push(...freshnessProblems(current, JSON.parse(readFileSync(manifest, "utf8"))));
+  }
+  if (problems.length) throw new Error(problems.join("\n"));
   if (command === "review") {
     if (initialize) {
       if (existsSync(manifest))
-        throw new Error(
-          "Review baseline already exists; select individual --message or --file entries",
-        );
+        throw new Error("Review baseline already exists; select individual entries");
       if (selected.messages.length || selected.files.length)
-        throw new Error("Do not combine --initialize with selected entries");
-      const literalErrors = checkLiterals();
-      if (literalErrors.length) throw new Error(literalErrors.join("\n"));
+        throw new Error("Do not combine initialization with selected entries");
       writeReview(current);
-    } else {
+    } else
       writeReview(reviewSelected(current, JSON.parse(readFileSync(manifest, "utf8")), selected));
-    }
+    console.log("Saved selected review records; run pnpm i18n:check.");
+  } else {
     console.log(
-      "Saved the selected translation review records. Run pnpm i18n:check before committing.",
+      `Scoped translation check passed: ${Object.keys(current.messages).length} messages, ${scope.uiFiles.length} UI sources, ${scope.documents.length} document pairs.`,
     );
-  } else
-    console.log(
-      `Localization check passed: ${Object.keys(current.messages).length} messages, ${Object.keys(current.documents).length} document pairs, ${Object.keys(current.shared).length} shared documentation sources.`,
-    );
+    if (!scope.complete)
+      console.log(
+        `Stable publication acceptance is INCOMPLETE. Pending: ${scope.pending.join(", ")}. This check does not approve publication.`,
+      );
+  }
 }
 
 main().catch((error) => {

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { useHref } from "react-router";
 import { Restty } from "restty";
 import type { GhosttyTheme } from "restty";
 import type { PtyTransport } from "restty/internal";
+
+const FONT_BASE = `${__PREFIX__}/fonts`;
 
 // Ghostty's default canvas background is rgb(20,23,26) — a dark gray, not black.
 // Override it so the terminal matches the page and pane container backgrounds.
@@ -20,7 +21,6 @@ function createSSHTransport(
   ipAddress: string,
   username: string,
   onConnected: () => void,
-  onOutput: (output: string) => void,
 ): PtyTransport {
   let session: IPNSSHSession | null = null;
   let writeInput: ((data: string) => void) | null = null;
@@ -28,14 +28,8 @@ function createSSHTransport(
   return {
     connect(options) {
       session = ipn.ssh(ipAddress, username, {
-        writeFn: (data) => {
-          options.callbacks.onData?.(data);
-          onOutput(data);
-        },
-        writeErrorFn: (error) => {
-          options.callbacks.onData?.(error);
-          onOutput(error);
-        },
+        writeFn: (data) => options.callbacks.onData?.(data),
+        writeErrorFn: (error) => options.callbacks.onData?.(error),
         setReadFn: (readFn) => {
           writeInput = readFn;
         },
@@ -83,17 +77,15 @@ interface GhosttyProps {
   ipAddress: string;
   username: string;
   onConnected: () => void;
-  onOutput: (output: string) => void;
 }
 
-export default function Ghostty({ ipn, ipAddress, username, onConnected, onOutput }: GhosttyProps) {
+export default function Ghostty({ ipn, ipAddress, username, onConnected }: GhosttyProps) {
   const divRef = useRef<HTMLDivElement>(null);
-  const fontBase = useHref("/fonts");
 
   useEffect(() => {
     if (!divRef.current) return;
 
-    const transport = createSSHTransport(ipn, ipAddress, username, onConnected, onOutput);
+    const transport = createSSHTransport(ipn, ipAddress, username, onConnected);
     const restty = new Restty({
       root: divRef.current,
       surface: {
@@ -111,27 +103,27 @@ export default function Ghostty({ ipn, ipAddress, username, onConnected, onOutpu
         ligatures: true,
         fonts: [
           {
-            url: `${fontBase}/JetBrainsMonoNLNerdFontMono-Regular.ttf`,
+            url: `${FONT_BASE}/JetBrainsMonoNLNerdFontMono-Regular.ttf`,
             name: "JetBrains Mono Nerd Font",
           },
           {
-            url: `${fontBase}/JetBrainsMonoNLNerdFontMono-Bold.ttf`,
+            url: `${FONT_BASE}/JetBrainsMonoNLNerdFontMono-Bold.ttf`,
             name: "JetBrains Mono Nerd Font Bold",
             weight: 700,
           },
           {
-            url: `${fontBase}/JetBrainsMonoNLNerdFontMono-Italic.ttf`,
+            url: `${FONT_BASE}/JetBrainsMonoNLNerdFontMono-Italic.ttf`,
             name: "JetBrains Mono Nerd Font Italic",
             style: "italic",
           },
           {
-            url: `${fontBase}/JetBrainsMonoNLNerdFontMono-BoldItalic.ttf`,
+            url: `${FONT_BASE}/JetBrainsMonoNLNerdFontMono-BoldItalic.ttf`,
             name: "JetBrains Mono Nerd Font Bold Italic",
             weight: 700,
             style: "italic",
           },
           {
-            url: `${fontBase}/SymbolsNerdFontMono-Regular.ttf`,
+            url: `${FONT_BASE}/SymbolsNerdFontMono-Regular.ttf`,
             name: "Symbols Nerd Font",
           },
         ],
@@ -148,7 +140,7 @@ export default function Ghostty({ ipn, ipAddress, username, onConnected, onOutpu
     return () => {
       restty.destroy();
     };
-  }, [ipn, ipAddress, username, onConnected, onOutput, fontBase]);
+  }, [ipn, ipAddress, username, onConnected]);
 
   return <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-black" ref={divRef} />;
 }

@@ -87,9 +87,12 @@ function diagnostic(message: string, locale: Locale) {
   const description =
     message === "Unexpected shutdown"
       ? t("ssh.diagnostic.shutdown")
-      : message === "Headscale rejected the auth key"
+      : message === "Headscale rejected the auth key" ||
+          message === "Headscale rejected the pre-auth key"
         ? t("ssh.diagnostic.authRejected")
-        : undefined;
+        : message === "Failed to load Go WASM helper"
+          ? t("ssh.diagnostic.helper")
+          : undefined;
   return description ? t("ssh.diagnostic.original", { description, message }) : message;
 }
 

@@ -1,13 +1,12 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { preload } from "react-dom";
-import { data, isRouteErrorResponse, type ShouldRevalidateFunction, useHref } from "react-router";
+import { data, isRouteErrorResponse, type ShouldRevalidateFunction } from "react-router";
 
 import Button from "~/components/button";
-import Callout from "~/components/callout";
+import Card from "~/components/card";
 import Code from "~/components/code";
-import Link from "~/components/link";
-import SSHFrame from "~/components/ssh-frame";
+import LanguageSwitch from "~/components/language-switch";
+import StatusBanner from "~/components/status-banner";
 import { getLocale } from "~/i18n/locale.server";
 import { Message, useI18n } from "~/i18n/provider";
 import { sshStatus, type SSHConnectionStatus } from "~/i18n/ssh";
@@ -17,14 +16,16 @@ import {
   headscaleContext,
   requestApiContext,
 } from "~/server/context";
-import { autoLink } from "~/server/web/link";
+import { findHeadscaleUserBySubject } from "~/server/web/headscale-identity";
 
 import type { Route } from "./+types/page";
-import { isSSHError, SSHError, sshErrors } from "./errors";
+import { isSSHError, SSHErrorBoundary, sshErrors } from "./errors";
 import Ghostty from "./ghostty.client";
 import UserPrompt from "./user-prompt";
-import { connectTailnet, MissingWasmError } from "./wasm.client";
+import { connectTailnet } from "./wasm.client";
 
+const WASM_MODULE_URL = `${__PREFIX__}/hp_ssh.wasm`;
+const WASM_HELPER_URL = `${__PREFIX__}/wasm_exec.js`;
 const SSH_PREAUTH_KEY_TTL_MS = 10 * 60 * 1000;
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => {
@@ -38,6 +39,21 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   const headscale = context.get(headscaleContext);
   const getRequestApi = context.get(requestApiContext);
   const compatibilityWarning = getBrowserSSHCompatibilityWarning(headscale.version);
+
+  const origin = url.origin;
+  const assets = [WASM_HELPER_URL, WASM_MODULE_URL];
+  const missing: string[] = [];
+
+  for (const file of assets) {
+    const res = await fetch(`${origin}${file}`, { method: "HEAD" });
+    if (!res.ok) {
+      missing.push(file);
+    }
+  }
+
+  if (missing.length > 0) {
+    throw data(errors.wasm_missing, 405);
+  }
 
   if (agents.state !== "enabled") {
     throw data(errors.agent_required, 400);
@@ -58,20 +74,12 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   }
 
   if (!node.online) {
-    return {
-      hostname,
-      machineId: node.id,
-      username,
-      offline: true,
-      node: undefined,
-      compatibilityWarning,
-    };
+    return { hostname, username, offline: true, node: undefined, compatibilityWarning };
   }
 
   if (!username) {
     return {
       hostname,
-      machineId: node.id,
       username: undefined,
       offline: false,
       node: undefined,
@@ -81,9 +89,9 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
 
   // The user must exist within Headscale to generate a pre-auth key
   const users = await api.users.list();
-  const headscaleUserId =
-    principal.user.headscaleUserId ?? (await autoLink({ request, context }, principal));
-  const hsUser = users.find((u) => u.id === headscaleUserId);
+  const hsUser = principal.user.headscaleUserId
+    ? users.find((u) => u.id === principal.user.headscaleUserId)
+    : findHeadscaleUserBySubject(users, principal.user.subject, principal.profile.email);
 
   if (!hsUser) {
     throw data(errors.user_not_linked, 404);
@@ -100,7 +108,6 @@ export async function loader({ request, params, context, url }: Route.LoaderArgs
   const controlURL = config.headscale.public_url ?? config.headscale.url;
   return {
     hostname,
-    machineId: node.id,
     username,
     offline: false,
     node: {
@@ -132,26 +139,53 @@ function generateHostname(username: string) {
   return `ssh-${hex}-${username}`;
 }
 
-export default function Page({ loaderData }: Route.ComponentProps) {
+export const links: Route.LinksFunction = () => [
+  {
+    rel: "preload",
+    href: WASM_MODULE_URL,
+    as: "fetch",
+    type: "application/wasm",
+    crossOrigin: "anonymous",
+  },
+];
+
+export default function Page(props: Route.ComponentProps) {
+  return (
+    <>
+      <SSHLanguageSwitch />
+      <SSHPage {...props} />
+    </>
+  );
+}
+
+function SSHLanguageSwitch() {
+  return (
+    <div className="fixed right-4 bottom-4 z-[70] rounded-lg bg-white/95 shadow-sm dark:bg-mist-900/95">
+      <LanguageSwitch />
+    </div>
+  );
+}
+
+function SSHPage({ loaderData }: Route.ComponentProps) {
   const { t } = useI18n();
-  const { hostname, machineId, username, offline, node, compatibilityWarning } = loaderData;
-  const wasmUrl = useHref("/hp_ssh.wasm");
-  preload(wasmUrl, { as: "fetch", type: "application/wasm", crossOrigin: "anonymous" });
+  const { hostname, username, offline, node, compatibilityWarning } = loaderData;
 
   if (offline) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <SSHFrame hostname={hostname} machineId={machineId} prompt>
-          <div className="flex flex-col gap-3">
-            <Callout title={t("ssh.offline.title", { hostname })} variant="error">
-              {t("ssh.offline.description")}
-            </Callout>
-            <Button onClick={() => window.location.reload()} variant="primary">
+        <div className="flex h-screen w-screen items-center justify-center bg-black">
+          <Card className="w-screen" variant="flat">
+            <div className="flex items-center justify-between gap-4">
+              <Card.Title>{t("ssh.offline.title", { hostname })}</Card.Title>
+              <WifiOff className="mb-2 h-6 w-6 text-red-500" />
+            </div>
+            <Card.Text>{t("ssh.offline.description")}</Card.Text>
+            <Button className="mt-8 w-full" onClick={() => window.location.reload()}>
               {t("ssh.retry")}
             </Button>
-          </div>
-        </SSHFrame>
+          </Card>
+        </div>
       </>
     );
   }
@@ -160,7 +194,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
     return (
       <>
         <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-        <UserPrompt hostname={hostname} machineId={machineId} />
+        <UserPrompt hostname={hostname} />
       </>
     );
   }
@@ -168,13 +202,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <BrowserSSHCompatibilityBanner warning={compatibilityWarning} />
-      <SSHConsole
-        hostname={hostname}
-        machineId={machineId}
-        username={username}
-        node={node}
-        wasmUrl={wasmUrl}
-      />
+      <SSHConsole hostname={hostname} username={username} node={node} />
     </>
   );
 }
@@ -188,10 +216,8 @@ function BrowserSSHCompatibilityBanner({
   if (!warning) return null;
 
   return (
-    <div className="relative z-10 mx-auto mb-4 max-w-2xl">
-      <Callout
-        className="bg-raised"
-        isDismissable
+    <div className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-2xl">
+      <StatusBanner
         variant="warning"
         title={t("ssh.compatibility.title", { version: warning.version })}
       >
@@ -199,40 +225,25 @@ function BrowserSSHCompatibilityBanner({
           id="ssh.compatibility.description"
           values={{ path: <Code>/ts2021</Code>, status: <Code>405 Method Not Allowed</Code> }}
         />
-      </Callout>
+      </StatusBanner>
     </div>
   );
 }
 
 function SSHConsole({
   hostname,
-  machineId,
   username,
   node,
-  wasmUrl,
 }: {
   hostname: string;
-  machineId: string;
   username: string;
-  wasmUrl: string;
   node: { ipAddress: string; controlURL: string; preAuthKey: string; ephemeralHostname: string };
 }) {
   const { locale, t } = useI18n();
+  const onConnected = useCallback(() => setConnected(true), []);
   const [ipn, setIpn] = useState<IPN | null>(null);
-  const [isTerminalShown, setIsTerminalShown] = useState(false);
-  const [isWasmMissing, setIsWasmMissing] = useState(false);
-  const [authUrl, setAuthUrl] = useState<string>();
+  const [connected, setConnected] = useState(false);
   const [status, setStatus] = useState<SSHConnectionStatus>({ kind: "joining" });
-  const wasmHelperUrl = useHref("/wasm_exec.js");
-
-  // Stable, so the terminal isn't torn down and reconnected on re-render.
-  const showTerminal = useCallback(() => setIsTerminalShown(true), []);
-  const onOutput = useCallback((output: string) => {
-    // Errors and check rules' sign-in banners arrive before the session.
-    setIsTerminalShown(true);
-    const url = output.match(/To authenticate, visit: (\S+)/)?.[1];
-    if (url) setAuthUrl(url);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -241,8 +252,6 @@ function SSHConsole({
       controlURL: node.controlURL,
       authKey: node.preAuthKey,
       hostname: node.ephemeralHostname,
-      wasmUrl,
-      wasmHelperUrl,
       onPanic: (error) => {
         if (!cancelled) setStatus({ kind: "stopped", error });
       },
@@ -254,11 +263,6 @@ function SSHConsole({
       },
       (error: unknown) => {
         if (cancelled) return;
-        if (error instanceof MissingWasmError) {
-          setIsWasmMissing(true);
-          return;
-        }
-
         setStatus({
           kind: "failed",
           error: error instanceof Error ? error.message : String(error),
@@ -269,60 +273,32 @@ function SSHConsole({
     return () => {
       cancelled = true;
     };
-  }, [node, hostname, wasmUrl, wasmHelperUrl]);
-
-  if (isWasmMissing) {
-    return <SSHError {...sshErrors(locale).wasm_missing} />;
-  }
+  }, [node, hostname]);
 
   return (
-    <SSHFrame
-      hostname={hostname}
-      machineId={machineId}
-      username={username}
-      address={node.ipAddress}
-      status={sshStatus(status, hostname, locale)}
+    <div
+      role="region"
+      aria-label={t("ssh.terminal", { username, hostname })}
+      className="fixed inset-0 flex flex-col bg-black"
     >
-      <div
-        aria-label={t("ssh.terminal", { username, hostname })}
-        role="region"
-        className="relative flex min-h-0 flex-1 flex-col bg-black"
-      >
-        {authUrl && (
-          <Callout className="m-4" title={t("ssh.signIn.title")} variant="warning">
-            <Message
-              id="ssh.signIn.description"
-              values={{
-                hostname,
-                signIn: (
-                  <Link external styled to={authUrl}>
-                    {t("ssh.signIn.link")}
-                  </Link>
-                ),
-              }}
-            />
-          </Callout>
-        )}
-        {!isTerminalShown && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="text-faint size-8 animate-spin" />
-              <p className="text-muted text-sm">{sshStatus(status, hostname, locale)}</p>
-            </div>
+      {!connected && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="size-8 animate-spin text-mist-200" />
+            <p className="text-sm text-mist-400">{sshStatus(status, hostname, locale)}</p>
           </div>
-        )}
+        </div>
+      )}
 
-        {ipn && (
-          <Ghostty
-            ipn={ipn}
-            username={username}
-            ipAddress={node.ipAddress}
-            onConnected={showTerminal}
-            onOutput={onOutput}
-          />
-        )}
-      </div>
-    </SSHFrame>
+      {ipn && (
+        <Ghostty
+          ipn={ipn}
+          username={username}
+          ipAddress={node.ipAddress}
+          onConnected={onConnected}
+        />
+      )}
+    </div>
   );
 }
 
@@ -333,5 +309,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     throw error;
   }
 
-  return <SSHError {...routeError} />;
+  return (
+    <>
+      <SSHLanguageSwitch />
+      <div className="flex h-screen w-screen items-center justify-center">
+        <SSHErrorBoundary {...routeError} />
+      </div>
+    </>
+  );
 }

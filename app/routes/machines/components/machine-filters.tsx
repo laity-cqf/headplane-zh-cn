@@ -1,25 +1,70 @@
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { JSX } from "react";
 
-import Button from "~/components/button";
-import FilterDropdown from "~/components/filter-dropdown";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "~/components/menu";
 import { useI18n } from "~/i18n/provider";
 import type { User } from "~/types/User";
+import cn from "~/utils/cn";
 import type { PopulatedNode } from "~/utils/node-info";
 import { getUserDisplayName, sortUsersByDisplayName } from "~/utils/user";
 
 import { useMachineFilterParams } from "../hooks/use-machine-filter-params";
 
-const STATUS_OPTIONS = [
-  { value: "online", label: "machines.online" },
-  { value: "offline", label: "machines.offline" },
-  { value: "expired", label: "expiry.expired" },
-] as const;
+function FilterDropdown({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string | null;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string | null) => void;
+}): JSX.Element {
+  const { t } = useI18n();
+  const activeOption = options.find((o) => o.value === value) ?? null;
+  const isActive = activeOption !== null;
 
-const ROUTE_OPTIONS = [
-  { value: "exit-node", label: "machines.exitNode" },
-  { value: "subnet", label: "machines.subnetRouter" },
-] as const;
+  return (
+    <Menu>
+      <MenuTrigger
+        className={cn(
+          "px-3 py-1.5 rounded-full text-sm font-medium",
+          "border transition-colors",
+          "flex items-center gap-1.5",
+          isActive
+            ? "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+            : "border-mist-200 dark:border-mist-700 text-mist-700 dark:text-mist-300 hover:border-mist-300 dark:hover:border-mist-600",
+        )}
+      >
+        {activeOption?.label ?? label}
+        <ChevronDown className="h-3.5 w-3.5" />
+      </MenuTrigger>
+      <MenuContent>
+        {options.map((option) => (
+          <MenuItem
+            key={option.value}
+            onClick={() => onChange(value === option.value ? null : option.value)}
+          >
+            {option.value === value ? (
+              <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                {option.label}
+              </span>
+            ) : (
+              option.label
+            )}
+          </MenuItem>
+        ))}
+        {isActive && (
+          <>
+            <MenuSeparator />
+            <MenuItem onClick={() => onChange(null)}>{t("common.clearFilter")}</MenuItem>
+          </>
+        )}
+      </MenuContent>
+    </Menu>
+  );
+}
 
 interface MachineFiltersProps {
   users: User[];
@@ -28,6 +73,17 @@ interface MachineFiltersProps {
 
 export function MachineFilters({ users, populatedNodes }: MachineFiltersProps): JSX.Element {
   const { t } = useI18n();
+  const STATUS_OPTIONS = [
+    { value: "online", label: t("machines.online") },
+    { value: "offline", label: t("machines.offline") },
+    { value: "expired", label: t("expiry.expired") },
+  ] as const;
+
+  const ROUTE_OPTIONS = [
+    { value: "exit-node", label: t("machines.exitNode") },
+    { value: "subnet", label: t("machines.subnetRouter") },
+  ] as const;
+
   const {
     filterUser,
     filterTag,
@@ -70,20 +126,29 @@ export function MachineFilters({ users, populatedNodes }: MachineFiltersProps): 
       <FilterDropdown
         label={t("machines.status")}
         onChange={(v) => setParam("status", v)}
-        options={STATUS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+        options={STATUS_OPTIONS}
         value={filterStatus}
       />
       <FilterDropdown
         label={t("machines.route")}
         onChange={(v) => setParam("route", v)}
-        options={ROUTE_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+        options={ROUTE_OPTIONS}
         value={filterRoute}
       />
       {hasActiveFilters && (
-        <Button onClick={clearFilters} variant="ghost">
+        <button
+          className={cn(
+            "flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium",
+            "border border-mist-200 dark:border-mist-700",
+            "text-mist-600 dark:text-mist-400",
+            "hover:border-mist-300 dark:hover:border-mist-600",
+          )}
+          onClick={clearFilters}
+          type="button"
+        >
           {t("machines.clearFilters")}
-          <X className="size-3.5" />
-        </Button>
+          <X className="h-3.5 w-3.5" />
+        </button>
       )}
     </>
   );

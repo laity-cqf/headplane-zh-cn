@@ -1,12 +1,12 @@
-import { Plus } from "lucide-react";
-
-import ActionDialog from "~/components/action-dialog";
 import Button from "~/components/button";
+import Dialog, { DialogPanel } from "~/components/dialog";
 import Input from "~/components/input";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
-import { fieldValidator } from "~/utils/form";
+import { USERNAME_PATTERN } from "~/utils/user";
 
-import { usernameSchema } from "../schemas";
+import { useNativeValidation } from "../use-native-validation";
 
 interface CreateUserProps {
   isOidc?: boolean;
@@ -14,35 +14,49 @@ interface CreateUserProps {
 }
 
 export default function CreateUser({ isOidc, isDisabled }: CreateUserProps) {
-  const { locale, t } = useI18n();
-  const validateUsername = fieldValidator(usernameSchema(locale));
+  const { t } = useI18n();
+  const validation = useNativeValidation();
   return (
-    <ActionDialog
-      description={t(isOidc ? "users.createOidcDescription" : "users.createDescription")}
-      intent="create"
-      submitLabel={t("users.create")}
-      title={t("users.createTitle")}
-      trigger={
-        <Button disabled={isDisabled} variant="primary">
-          <Plus className="size-3.5" />
-          {t("users.add")}
-        </Button>
-      }
+    <Dialog
+      onOpenChange={(open) => {
+        if (!open) validation.reset();
+      }}
     >
-      <Input
-        description={t("users.validation.usernameRule")}
-        label={t("users.username")}
-        name="name"
-        placeholder={t("users.usernamePlaceholder")}
-        required
-        validate={validateUsername}
-      />
-      <Input
-        label={t("users.displayName")}
-        name="display_name"
-        placeholder={t("users.displayNamePlaceholder")}
-      />
-      <Input label={t("users.email")} name="email" placeholder="name@example.com" type="email" />
-    </ActionDialog>
+      <Button disabled={isDisabled}>{t("users.add")}</Button>
+      <DialogPanel>
+        <Title>{t("users.createTitle")}</Title>
+        <Text className="mb-6">
+          {t(isOidc ? "users.createOidcDescription" : "users.createDescription")}
+        </Text>
+        <input name="action_id" type="hidden" value="create_user" />
+        <div className="flex flex-col gap-4">
+          <Input
+            {...validation.field("username", "users.validation.usernameRule")}
+            description={t("users.validation.usernameRule")}
+            minLength={2}
+            pattern={USERNAME_PATTERN}
+            required
+            title={t("users.validation.usernameRule")}
+            label={t("users.username")}
+            name="username"
+            placeholder={t("users.usernamePlaceholder")}
+            type="text"
+          />
+          <Input
+            label={t("users.displayName")}
+            name="display_name"
+            placeholder={t("users.displayNamePlaceholder")}
+            type="text"
+          />
+          <Input
+            {...validation.field("email", "users.validation.email")}
+            label={t("users.email")}
+            name="email"
+            placeholder="name@example.com"
+            type="email"
+          />
+        </div>
+      </DialogPanel>
+    </Dialog>
   );
 }

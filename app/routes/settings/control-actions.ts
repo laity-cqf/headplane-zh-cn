@@ -89,7 +89,10 @@ export function createControlAction(intents: ControlIntent[]) {
           log.error("config", "Failed to save Headscale control settings: %s", error);
           throw new ActionError(t("control.writeFailed"), 500);
         }
-        const integration = context.get(integrationContext);
+        // Stable proc/k8s integrations only send SIGHUP, which does not reload these settings.
+        const configuredIntegration = context.get(integrationContext);
+        const integration =
+          configuredIntegration?.name === "Docker" ? configuredIntegration : undefined;
         if (integration) {
           try {
             if (!(await integration.isAvailable()))
@@ -113,7 +116,7 @@ export function createControlAction(intents: ControlIntent[]) {
             { success: false as const, message: undefined, error: error.message },
             error.status,
           );
-        const upstream = headscaleErrorMessage(error, await getLocale(request));
+        const upstream = headscaleErrorMessage(error);
         if (upstream)
           return data(
             {

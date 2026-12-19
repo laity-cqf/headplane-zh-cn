@@ -33,7 +33,7 @@ in
     inherit (finalAttrs) pname version src;
 		fetcherVersion = 3;
 		pnpm = pnpm_10;
-		hash = "sha256-T7ddS9X+BHvqWujfxnPnpFH6eyAzPMOnkYQBgr4bFqc=";
+		hash = "sha256-ZO3gGd+3appKFugYffK9drZZrtlSlSSpSOfqE5zDP20=";
   };
 
     buildPhase = ''

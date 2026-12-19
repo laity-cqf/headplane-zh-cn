@@ -1,30 +1,26 @@
+const WASM_MODULE_URL = `${__PREFIX__}/hp_ssh.wasm`;
+const WASM_HELPER_URL = `${__PREFIX__}/wasm_exec.js`;
+
 export interface TailnetConfig {
   controlURL: string;
   authKey: string;
   hostname: string;
-  wasmUrl: string;
-  wasmHelperUrl: string;
   onPanic: (error: string) => void;
 }
 
-// The build doesn't include Browser SSH, or a proxy doesn't serve its files.
-export class MissingWasmError extends Error {}
-
 let goHelper: Promise<void> | null = null;
 
-function loadGoHelper(url: string): Promise<void> {
+function loadGoHelper(): Promise<void> {
   if (typeof globalThis.Go !== "undefined") {
     return Promise.resolve();
   }
 
   goHelper ??= new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = url;
+    script.src = WASM_HELPER_URL;
     script.crossOrigin = "anonymous";
-    // A proxy may answer with an HTML page, which loads but defines nothing.
-    script.onload = () =>
-      typeof globalThis.Go === "undefined" ? reject(new MissingWasmError()) : resolve();
-    script.onerror = () => reject(new MissingWasmError());
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Go WASM helper"));
     document.head.appendChild(script);
   });
 
@@ -36,15 +32,10 @@ function loadGoHelper(url: string): Promise<void> {
  * Rejects if the pre-auth key is refused or the Go runtime panics.
  */
 export async function connectTailnet(config: TailnetConfig): Promise<IPN> {
-  await loadGoHelper(config.wasmHelperUrl);
-
-  const response = await fetch(config.wasmUrl);
-  if (!response.ok) {
-    throw new MissingWasmError();
-  }
+  await loadGoHelper();
 
   const go = new Go();
-  const module = await WebAssembly.instantiateStreaming(response, go.importObject);
+  const module = await WebAssembly.instantiateStreaming(fetch(WASM_MODULE_URL), go.importObject);
 
   // The Go process parks on a channel forever, so returning means it died.
   go.run(module.instance).then(() => config.onPanic("Unexpected shutdown"));
@@ -71,7 +62,7 @@ export async function connectTailnet(config: TailnetConfig): Promise<IPN> {
       },
       notifyNetMap: () => {},
       // Only reached when the auth key was refused and the node wants a human.
-      notifyBrowseToURL: () => reject(new Error("Headscale rejected the auth key")),
+      notifyBrowseToURL: () => reject(new Error("Headscale rejected the pre-auth key")),
       notifyPanicRecover: (error) => reject(new Error(error)),
     });
   });

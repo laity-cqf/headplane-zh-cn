@@ -253,7 +253,7 @@ export default class DockerIntegration extends Integration<typeof configSchema.f
 
   async onConfigChange(headscale: Headscale) {
     if (!this.client || !this.apiVersion) {
-      return false;
+      return;
     }
 
     log.info("config", "Restarting Headscale via Docker");
@@ -274,15 +274,9 @@ export default class DockerIntegration extends Integration<typeof configSchema.f
           continue;
         }
 
+        const stringCode = response.statusCode.toString();
         const body = await response.body.text();
-        log.error(
-          "config",
-          "Failed to restart %s: %d %s",
-          this.containerId,
-          response.statusCode,
-          body,
-        );
-        return false;
+        throw new Error(`API request failed: ${stringCode} ${body}`);
       }
 
       break;
@@ -298,7 +292,7 @@ export default class DockerIntegration extends Integration<typeof configSchema.f
         }
 
         log.info("config", "Headscale is up and running");
-        return true;
+        return;
       } catch {
         if (attempts < this.maxAttempts) {
           attempts++;
@@ -307,10 +301,8 @@ export default class DockerIntegration extends Integration<typeof configSchema.f
         }
 
         log.error("config", "Missed restart deadline for %s", this.containerId);
-        return false;
+        return;
       }
     }
-
-    return false;
   }
 }

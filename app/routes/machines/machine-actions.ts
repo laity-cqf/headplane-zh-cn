@@ -1,189 +1,246 @@
-import { type ActionFunctionArgs, redirect } from "react-router";
-import * as v from "valibot";
+import { data, redirect } from "react-router";
 
-import type { Locale } from "~/i18n/locale";
 import { getLocale } from "~/i18n/locale.server";
 import { createTranslator } from "~/i18n/messages";
-import {
-  authContext,
-  headscaleContext,
-  headscaleLiveStoreContext,
-  requestApiContext,
-} from "~/server/context";
+import { authContext, headscaleLiveStoreContext, requestApiContext } from "~/server/context";
 import { isDataWithApiError } from "~/server/headscale/api/error-client";
 import { nodesResource } from "~/server/headscale/live-store";
-import { ActionError, createAction } from "~/server/web/actions";
 import { Capabilities } from "~/server/web/roles";
-import { invalid, list, ok } from "~/utils/form";
 import { normalizeRegistrationKey } from "~/utils/register-key";
 
-import { machineNameSchema } from "./schemas";
+import type { Route } from "./+types/machine";
 
-function createMachineAction(locale: Locale) {
-  const t = createTranslator(locale);
-  const nodeId = v.pipe(
-    v.string(t("machines.validation.id")),
-    v.minLength(1, t("machines.validation.id")),
-  );
-  const toggle = v.picklist(["true", "false"], t("machines.validation.toggle"));
-  const textList = () =>
-    list(v.string(t("machines.validation.text")), t("machines.validation.text"));
+export async function machineAction({ request, context }: Route.ActionArgs) {
+  const t = createTranslator(await getLocale(request));
+  const auth = context.get(authContext);
+  const getRequestApi = context.get(requestApiContext);
+  const headscaleLiveStore = context.get(headscaleLiveStoreContext);
 
-  return createAction({
-    locale,
-    async setup({ request, context }) {
-      const { principal, api } = await context.get(requestApiContext)(request);
-      const auth = context.get(authContext);
-      const liveStore = context.get(headscaleLiveStoreContext);
-      const { capabilities } = context.get(headscaleContext);
+  const { principal, api } = await getRequestApi(request);
 
-      async function requireNode(id: string) {
-        const node = await api.nodes.get(id).catch((error: unknown) => {
-          if (isDataWithApiError(error) && error.data.statusCode === 404) {
-            throw new ActionError(t("machines.error.notFound"), 404);
-          }
+  const formData = await request.formData();
 
-          throw error;
+  const action = formData.get("action_id")?.toString();
+  if (!action) {
+    throw data(t("machines.error.missing.action_id"), {
+      status: 400,
+    });
+  }
+
+  // Fast track register since it doesn't require an existing machine
+  if (action === "register") {
+    if (!auth.can(principal, Capabilities.write_machines)) {
+      throw data(t("machines.error.manageForbidden"), {
+        status: 403,
+      });
+    }
+
+    const registrationKeyInput = formData.get("register_key")?.toString();
+    if (!registrationKeyInput) {
+      throw data(t("machines.error.missing.register_key"), {
+        status: 400,
+      });
+    }
+
+    const registrationKey = normalizeRegistrationKey(registrationKeyInput);
+    if (!registrationKey) {
+      throw data(t("machines.error.invalidRegistration"), {
+        status: 400,
+      });
+    }
+
+    const user = formData.get("user")?.toString();
+    if (!user) {
+      throw data(t("machines.error.missing.user"), {
+        status: 400,
+      });
+    }
+
+    const node = await api.nodes.register(user, registrationKey);
+    await headscaleLiveStore.refresh(nodesResource, api);
+    return redirect(`/machines/${node.id}`);
+  }
+
+  // Check if the user has permission to manage this machine
+  const nodeId = formData.get("node_id")?.toString();
+  if (!nodeId) {
+    throw data(t("machines.error.missing.node_id"), {
+      status: 400,
+    });
+  }
+
+  const node = await api.nodes.get(nodeId);
+  if (!node) {
+    throw data(t("machines.error.notFound", { id: nodeId }), {
+      status: 404,
+    });
+  }
+
+  if (!auth.canManageNode(principal, node)) {
+    throw data(t("machines.error.forbidden"), {
+      status: 403,
+    });
+  }
+
+  switch (action) {
+    case "rename": {
+      const newName = formData.get("name")?.toString();
+      if (!newName) {
+        throw data(t("machines.error.missing.name"), {
+          status: 400,
         });
-
-        if (!auth.canManageNode(principal, node)) {
-          throw new ActionError(t("machines.error.forbidden"), 403);
-        }
-
-        return node;
       }
 
+      const name = String(formData.get("name"));
+      if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name.toLowerCase())) {
+        throw data(t("machines.error.name"), { status: 400 });
+      }
+
+      await api.nodes.rename(nodeId, name);
+      await headscaleLiveStore.refresh(nodesResource, api);
+      return { message: t("machines.success.renamed") };
+    }
+
+    case "delete": {
+      await api.nodes.delete(nodeId);
+      await headscaleLiveStore.refresh(nodesResource, api);
+      return redirect("/machines");
+    }
+
+    case "expire": {
+      await api.nodes.expire(nodeId);
+      await headscaleLiveStore.refresh(nodesResource, api);
+      return { message: t("machines.success.expired") };
+    }
+
+    case "toggle_expiry": {
+      const disableExpiry = String(formData.get("disableExpiry")) === "true";
+      await api.nodes.toggleExpiry(nodeId, disableExpiry);
+      await headscaleLiveStore.refresh(nodesResource, api);
       return {
-        principal,
-        api,
-        capabilities,
-        requireNode,
-        refresh: () => liveStore.refresh(nodesResource, api),
+        message: t(
+          disableExpiry ? "machines.success.expiryDisabled" : "machines.success.expiryEnabled",
+        ),
       };
-    },
-    intents: {
-      register: {
-        capability: Capabilities.write_machines,
-        fields: {
-          register_key: v.pipe(
-            v.string(t("machines.validation.keyRequired")),
-            v.minLength(1, t("machines.validation.keyRequired")),
-          ),
-          user: v.pipe(
-            v.string(t("machines.validation.owner")),
-            v.minLength(1, t("machines.validation.owner")),
-          ),
-        },
-        async handler(input, { api, refresh }) {
-          const registrationKey = normalizeRegistrationKey(input.register_key);
-          if (!registrationKey) {
-            return invalid({
-              register_key: t("machines.validation.registrationCommand"),
-            });
-          }
+    }
 
-          const node = await api.nodes.register(input.user, registrationKey);
-          await refresh();
-          return redirect(`/machines/${node.id}`);
-        },
-      },
-      rename: {
-        fields: { node_id: nodeId, name: machineNameSchema(locale) },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          await api.nodes.rename(node.id, input.name);
-          await refresh();
-          return ok(t("machines.success.renamed"));
-        },
-      },
-      delete: {
-        fields: { node_id: nodeId },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          await api.nodes.delete(node.id);
-          await refresh();
-          return redirect("/machines");
-        },
-      },
-      expire: {
-        fields: { node_id: nodeId },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          await api.nodes.expire(node.id);
-          await refresh();
-          return ok(t("machines.success.expired"));
-        },
-      },
-      toggle_expiry: {
-        fields: { node_id: nodeId, disable_expiry: toggle },
-        async handler(input, { api, capabilities, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          const disableExpiry = input.disable_expiry === "true";
+    case "update_tags": {
+      const tags = formData.get("tags")?.toString().split(",") ?? [];
+      if (tags.length === 0) {
+        throw data(t("machines.error.missing.tags"), {
+          status: 400,
+        });
+      }
 
-          // Older versions take this as a request to expire the machine now.
-          if (disableExpiry && !capabilities.keyExpiryCanBeDisabled) {
-            throw new ActionError(t("machines.error.expiryVersion"));
-          }
+      try {
+        await api.nodes.setTags(
+          nodeId,
+          tags.map((tag) => tag.trim()).filter((tag) => tag !== ""),
+        );
 
-          await api.nodes.toggleExpiry(node.id, disableExpiry);
-          await refresh();
-          return ok(
-            t(disableExpiry ? "machines.success.expiryDisabled" : "machines.success.expiryEnabled"),
+        await headscaleLiveStore.refresh(nodesResource, api);
+        return { success: true as const, message: t("machines.success.tags") };
+      } catch (error) {
+        if (isDataWithApiError(error) && error.data.statusCode === 400) {
+          const original = extractApiErrorMessage(error.data);
+          return data(
+            {
+              success: false as const,
+              error: original
+                ? t("machines.error.tagDetails", { message: original })
+                : t("machines.error.unknownTags"),
+            },
+            { status: 400 },
           );
-        },
-      },
-      update_tags: {
-        fields: { node_id: nodeId, tags: textList() },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          const tags = input.tags.map((tag) => tag.trim()).filter((tag) => tag !== "");
-          await api.nodes.setTags(node.id, tags);
-          await refresh();
-          return ok(t("machines.success.tags"));
-        },
-      },
-      update_routes: {
-        fields: { node_id: nodeId, routes: textList(), enabled: toggle },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          const routes = input.routes.map((route) => route.trim()).filter((route) => route !== "");
-          const approved =
-            input.enabled === "true"
-              ? [...new Set([...node.approvedRoutes, ...routes])]
-              : node.approvedRoutes.filter((route) => !routes.includes(route));
+        }
 
-          await api.nodes.approveRoutes(node.id, approved);
-          await refresh();
-          return ok(t("machines.success.routes"));
-        },
-      },
-      reassign: {
-        fields: {
-          node_id: nodeId,
-          user_id: v.pipe(
-            v.string(t("machines.validation.owner")),
-            v.minLength(1, t("machines.validation.owner")),
-          ),
-        },
-        async handler(input, { api, requireNode, refresh }) {
-          const node = await requireNode(input.node_id);
-          if (!api.nodes.reassignUser) {
-            throw new ActionError(t("machines.error.ownerVersion"));
+        throw error;
+      }
+    }
+
+    case "update_routes": {
+      const newApproved = node.approvedRoutes;
+      const routes = formData.get("routes")?.toString();
+      if (!routes) {
+        throw data(t("machines.error.missing.routes"), {
+          status: 400,
+        });
+      }
+
+      const allRoutes = routes.split(",").map((route) => route.trim());
+      if (allRoutes.length === 0) {
+        throw data(t("machines.error.noRoutes"), {
+          status: 400,
+        });
+      }
+
+      const enabled = formData.get("enabled")?.toString();
+      if (enabled === undefined) {
+        throw data(t("machines.error.missing.enabled"), {
+          status: 400,
+        });
+      }
+
+      if (enabled === "true") {
+        for (const route of allRoutes) {
+          // If already approved, skip, otherwise add to approved
+          if (newApproved.includes(route)) {
+            continue;
           }
 
-          await api.nodes.reassignUser(node.id, input.user_id);
-          await refresh();
-          return ok(t("machines.success.owner"));
-        },
-      },
-    },
-  });
+          newApproved.push(route);
+        }
+      } else {
+        for (const route of allRoutes) {
+          // If not approved, skip, otherwise remove from approved
+          if (!newApproved.includes(route)) {
+            continue;
+          }
+
+          const index = newApproved.indexOf(route);
+          if (index > -1) {
+            newApproved.splice(index, 1);
+          }
+        }
+      }
+
+      await api.nodes.approveRoutes(nodeId, newApproved);
+      await headscaleLiveStore.refresh(nodesResource, api);
+      return { message: t("machines.success.routes") };
+    }
+
+    case "reassign": {
+      const user = formData.get("user_id")?.toString();
+      if (!user) {
+        throw data(t("machines.error.missing.user_id"), {
+          status: 400,
+        });
+      }
+
+      if (!api.nodes.reassignUser) {
+        throw data(t("machines.error.ownerVersion"), {
+          status: 400,
+        });
+      }
+      await api.nodes.reassignUser(nodeId, user);
+      await headscaleLiveStore.refresh(nodesResource, api);
+      return { message: t("machines.success.owner") };
+    }
+
+    default:
+      throw data(t("machines.error.invalidAction"), {
+        status: 400,
+      });
+  }
 }
 
-// Immutable handlers per language keep schemas and responses isolated between
-// concurrent requests. The harness still sees the original intent list.
-const localizedActions = { en: createMachineAction("en"), "zh-CN": createMachineAction("zh-CN") };
-export const machineAction = Object.assign(
-  async (args: ActionFunctionArgs) => localizedActions[await getLocale(args.request)](args),
-  { intents: localizedActions.en.intents },
-);
+function extractApiErrorMessage(error: { data?: unknown; rawData: string }) {
+  if (error.data != null && typeof error.data === "object" && "message" in error.data) {
+    const message = (error.data as { message?: unknown }).message;
+    if (typeof message === "string" && message.length > 0) {
+      return message;
+    }
+  }
+
+  return error.rawData.length > 0 ? error.rawData : undefined;
+}

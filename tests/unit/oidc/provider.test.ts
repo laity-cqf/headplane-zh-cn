@@ -2,9 +2,13 @@ import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { createOidcService, type OidcConfig } from "~/server/oidc/provider";
+
+vi.mock("~/utils/log", () => ({
+  default: { warn: vi.fn(), error: vi.fn(), debug: vi.fn(), info: vi.fn() },
+}));
 
 let server: Server;
 let baseUrl: string;
@@ -145,7 +149,6 @@ function testConfig(overrides?: Partial<OidcConfig>): OidcConfig {
     clientId: CLIENT_ID,
     clientSecret: CLIENT_SECRET,
     baseUrl: "https://headplane.example.com",
-    basePath: "/admin",
     ...overrides,
   };
 }
@@ -287,19 +290,6 @@ describe("invalidate and reload", () => {
 });
 
 describe("startFlow", () => {
-  test("uses the configured dashboard path for callback and logout", async () => {
-    const svc = createOidcService(testConfig({ basePath: "/tools/web" }));
-    const result = await svc.startFlow();
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(new URL(result.value.url).searchParams.get("redirect_uri")).toBe(
-      "https://headplane.example.com/tools/web/oidc/callback",
-    );
-    expect(
-      new URL(svc.buildEndSessionUrl("token")!).searchParams.get("post_logout_redirect_uri"),
-    ).toBe("https://headplane.example.com/tools/web/login?s=logout");
-  });
-
   test("builds authorization URL with required params", async () => {
     const svc = createOidcService(testConfig());
     const result = await svc.startFlow();
@@ -1092,41 +1082,6 @@ describe("userinfo enrichment", () => {
 
     expect(result.value.name).toBe("From Token");
     expect(userinfoCalledCount).toBe(0);
-  });
-
-  test("fetches picture from userinfo when id token has profile claims without one", async () => {
-    const svc = createOidcService(testConfig({ usePkce: false }));
-    const flowResult = await svc.startFlow();
-    if (!flowResult.ok) {
-      throw new Error("startFlow failed");
-    }
-
-    const { flowState } = flowResult.value;
-    const idToken = await signIdToken(
-      { sub: "user-123", name: "From Token", email: "token@example.com" },
-      flowState.nonce,
-    );
-
-    tokenHandler = async (_req, res) => {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ access_token: "at", id_token: idToken, token_type: "Bearer" }));
-    };
-
-    userinfoHandler = (_req, res) => {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ name: "Should Not Use", picture: "https://example.com/pic.jpg" }));
-    };
-
-    const params = new URLSearchParams({ code: "c", state: flowState.state });
-    const result = await svc.handleCallback(params, flowState);
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) {
-      return;
-    }
-
-    expect(result.value.name).toBe("From Token");
-    expect(result.value.picture).toBe("https://example.com/pic.jpg");
   });
 
   test("userinfo failure does not block login", async () => {

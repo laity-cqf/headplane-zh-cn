@@ -1,17 +1,13 @@
-import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import { EditorView } from "@codemirror/view";
 import * as shopify from "@shopify/lang-jsonc";
 import CodeMirror, { EditorState } from "@uiw/react-codemirror";
-import { BookCopy, Braces, CircleCheck, CircleDashed, CircleX } from "lucide-react";
+import { BookCopy, CircleX } from "lucide-react";
 import { useMemo } from "react";
 import Merge from "react-codemirror-merge";
 import { ErrorBoundary } from "react-error-boundary";
 
-import Button from "~/components/button";
 import { editorPhrases } from "~/i18n/editor";
 import { useI18n } from "~/i18n/provider";
-import { formatPolicy, parsePolicy } from "~/utils/acl-policy";
-import cn from "~/utils/cn";
 
 import { headplaneTheme } from "./theme";
 
@@ -24,27 +20,6 @@ interface EditorProps {
 export function Editor(props: EditorProps) {
   const { locale, t } = useI18n();
   const language = useMemo(() => EditorState.phrases.of(editorPhrases(locale)), [locale]);
-  const policyLinter = useMemo(
-    () =>
-      linter((view): Diagnostic[] => {
-        const parsed = parsePolicy(view.state.doc.toString(), locale);
-        if (parsed.ok) return [];
-        return parsed.diagnostics.map((diagnostic) => ({
-          ...diagnostic,
-          severity: "error",
-          source: "HuJSON",
-        }));
-      }),
-    [locale],
-  );
-  const isEmpty = props.value.trim().length === 0;
-  const parsed = parsePolicy(props.value, locale);
-  const status = !parsed.ok
-    ? { Icon: CircleX, label: parsed.error, className: "text-bad" }
-    : isEmpty
-      ? { Icon: CircleDashed, label: t("acls.noPolicy"), className: "text-muted" }
-      : { Icon: CircleCheck, label: t("acls.validHujson"), className: "text-ok" };
-
   return (
     <div className="text-sm">
       <ErrorBoundary
@@ -55,30 +30,10 @@ export function Editor(props: EditorProps) {
           </div>
         }
       >
-        <div className="border-line bg-surface flex items-center justify-between gap-4 border-b px-3 py-2">
-          <div role="status" className={cn("flex min-w-0 items-center gap-2", status.className)}>
-            <status.Icon className="size-4 shrink-0" />
-            <span className="truncate">{status.label}</span>
-          </div>
-          <Button
-            disabled={props.isDisabled || isEmpty || !parsed.ok}
-            onClick={() => {
-              const result = formatPolicy(props.value, locale);
-              if (result.ok) props.onChange(result.value);
-            }}
-            size="sm"
-            type="button"
-          >
-            <Braces className="size-4" />
-            {t("acls.format")}
-          </Button>
-        </div>
         <CodeMirror
           editable={!props.isDisabled}
           extensions={[
             shopify.jsonc(),
-            policyLinter,
-            lintGutter(),
             language,
             EditorView.contentAttributes.of({ "aria-label": t("acls.editorLabel") }),
           ]}

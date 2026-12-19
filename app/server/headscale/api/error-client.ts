@@ -1,6 +1,3 @@
-import { defaultLocale, type Locale } from "~/i18n/locale";
-import { translate } from "~/i18n/messages";
-
 import type { HeadscaleConnectionError } from "./error";
 
 /**
@@ -77,16 +74,13 @@ export function isDataWithApiError(error: unknown): error is { data: HeadscaleAP
   return error != null && typeof error === "object" && "data" in error && isApiError(error.data);
 }
 
-export function headscaleErrorMessage(
-  error: unknown,
-  locale: Locale = defaultLocale,
-): string | undefined {
+export function headscaleErrorMessage(error: unknown): string | undefined {
   if (error == null || typeof error !== "object" || !("data" in error)) {
     return undefined;
   }
 
   if (isConnectionError(error.data)) {
-    return translate(locale, "action.connection");
+    return "Couldn't reach Headscale. Check that it's running and try again.";
   }
 
   if (!isApiError(error.data)) {
@@ -100,10 +94,8 @@ export function headscaleErrorMessage(
       : rawData;
 
   if (message.length === 0) {
-    return translate(locale, "action.rejected", { status: statusCode });
+    return `Headscale rejected the change (${statusCode}).`;
   }
 
-  return locale === "en"
-    ? message.charAt(0).toUpperCase() + message.slice(1)
-    : translate(locale, "action.rejectedDetail", { status: statusCode, message });
+  return message.charAt(0).toUpperCase() + message.slice(1);
 }

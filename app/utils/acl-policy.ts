@@ -1,17 +1,5 @@
-import {
-  applyEdits,
-  createScanner,
-  type Edit,
-  format as formatJson,
-  getNodeValue,
-  parseTree,
-  ParseErrorCode,
-  type ParseError,
-  SyntaxKind,
-} from "jsonc-parser";
-
 import { defaultLocale, type Locale } from "~/i18n/locale";
-import { translate, type MessageKey } from "~/i18n/messages";
+import { createTranslator } from "~/i18n/messages";
 import { scanHuJson } from "~/utils/node-info";
 
 // A structured view over the Headscale ACL policy (HuJSON), which Headscale
@@ -36,13 +24,13 @@ export interface SshRule {
   extra: Record<string, unknown>;
 }
 
-// Ports and protocols live in `ip`, so `dst` carries no port spec. `app`
-// capabilities are kept in `extra`.
+// The SSH actions the editor offers; anything else is kept and shown as-is.
+export const KNOWN_SSH_ACTIONS = ["accept", "check"];
+
 export interface Grant {
   src: string[];
   dst: string[];
   ip: string[];
-  // Tags of the subnet routers the traffic must go through.
   via: string[];
   extra: Record<string, unknown>;
 }
@@ -53,9 +41,6 @@ export interface AutoApprovers {
   extra: Record<string, unknown>;
 }
 
-// The SSH actions the editor offers; anything else is kept and shown as-is.
-export const KNOWN_SSH_ACTIONS = ["accept", "check"];
-
 export interface Policy {
   groups: Record<string, string[]>;
   tagOwners: Record<string, string[]>;
@@ -64,25 +49,15 @@ export interface Policy {
   ssh: SshRule[];
   grants: Grant[];
   autoApprovers: AutoApprovers;
-  // Top-level keys Headplane does not model (nodeAttrs, tests, ...)
+  // Top-level keys Headplane does not model (nodeAttrs, ...)
   extra: Record<string, unknown>;
   // The order the top-level keys appeared in, so serializing keeps it.
   keyOrder: string[];
 }
 
-// `error` is the first problem with its location, `diagnostics` every problem
-// as a range for the editor to mark.
-type ParseFailure = { ok: false; error: string; diagnostics: PolicyDiagnostic[] };
-
-export type ParseResult = { ok: true; policy: Policy; hasComments: boolean } | ParseFailure;
-
-export type FormatResult = { ok: true; value: string } | { ok: false; error: string };
-
-export interface PolicyDiagnostic {
-  from: number;
-  to: number;
-  message: string;
-}
+export type ParseResult =
+  | { ok: true; policy: Policy; hasComments: boolean }
+  | { ok: false; error: string };
 
 export const EMPTY_POLICY: Policy = {
   groups: {},
@@ -99,16 +74,32 @@ export const EMPTY_POLICY: Policy = {
 const KNOWN_KEYS = ["groups", "tagOwners", "hosts", "acls", "ssh", "grants", "autoApprovers"];
 
 export function parsePolicy(raw: string, locale: Locale = defaultLocale): ParseResult {
+  const t = createTranslator(locale);
   if (raw.trim().length === 0) {
     return { ok: true, policy: structuredClone(EMPTY_POLICY), hasComments: false };
   }
 
-  const result = parseHuJson(raw, locale);
-  if (!result.ok) return result;
+  const { stripped, hasComments } = scanHuJson(raw);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripped);
+  } catch (error) {
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? locale === "en"
+            ? error.message
+            : t("acls.parse.diagnostic", { error: error.message })
+          : t("acls.parse.invalid"),
+    };
+  }
 
-  const { parsed, hasComments } = result;
+  if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, error: t("acls.parse.object") };
+  }
 
-  const record = parsed;
+  const record = parsed as Record<string, unknown>;
   const extra: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(record)) {
     if (!KNOWN_KEYS.includes(key)) {
@@ -133,117 +124,6 @@ export function parsePolicy(raw: string, locale: Locale = defaultLocale): ParseR
   };
 }
 
-export function formatPolicy(raw: string, locale: Locale = defaultLocale): FormatResult {
-  if (raw.trim().length === 0) {
-    return { ok: false, error: translate(locale, "acls.parse.empty") };
-  }
-
-  const result = parseHuJson(raw, locale);
-  if (!result.ok) return result;
-
-  // Line breaks are kept: a hand-written policy groups rules with blank lines
-  // and keeps short arrays inline, and reflowing would throw both away.
-  const edits = formatJson(raw, undefined, {
-    eol: "\n",
-    insertFinalNewline: true,
-    insertSpaces: true,
-    keepLines: true,
-    tabSize: 2,
-  });
-  return { ok: true, value: trimBracketPadding(applyEdits(raw, edits)) };
-}
-
-// The formatter writes single-line arrays as `[ "a" ]`, policies use `["a"]`.
-function trimBracketPadding(text: string): string {
-  const tokens: { kind: SyntaxKind; offset: number; length: number }[] = [];
-  const scanner = createScanner(text, false);
-  for (let kind = scanner.scan(); kind !== SyntaxKind.EOF; kind = scanner.scan()) {
-    tokens.push({ kind, offset: scanner.getTokenOffset(), length: scanner.getTokenLength() });
-  }
-
-  const isCode = (kind: SyntaxKind) =>
-    kind !== SyntaxKind.LineBreakTrivia &&
-    kind !== SyntaxKind.LineCommentTrivia &&
-    kind !== SyntaxKind.BlockCommentTrivia;
-
-  const edits: Edit[] = [];
-  for (let i = 1; i < tokens.length - 1; i++) {
-    const [before, space, after] = [tokens[i - 1], tokens[i], tokens[i + 1]];
-    if (space.kind !== SyntaxKind.Trivia) continue;
-
-    const isAfterOpen = before.kind === SyntaxKind.OpenBracketToken && isCode(after.kind);
-    const isBeforeClose = after.kind === SyntaxKind.CloseBracketToken && isCode(before.kind);
-    if (isAfterOpen || isBeforeClose) {
-      edits.push({ offset: space.offset, length: space.length, content: "" });
-    }
-  }
-
-  return applyEdits(text, edits);
-}
-
-type HuJsonResult =
-  | { ok: true; parsed: Record<string, unknown>; hasComments: boolean }
-  | ParseFailure;
-
-function parseHuJson(raw: string, locale: Locale): HuJsonResult {
-  const errors: ParseError[] = [];
-  const tree = parseTree(raw, errors, { allowTrailingComma: true });
-  if (errors.length > 0) {
-    const first = errors[0];
-    return {
-      ok: false,
-      error: withLocation(raw, humanizeParseError(first, locale), first.offset, locale),
-      diagnostics: errors.map((error) => ({
-        from: error.offset,
-        to: Math.min(raw.length, error.offset + Math.max(1, error.length)),
-        message: humanizeParseError(error, locale),
-      })),
-    };
-  }
-
-  if (tree?.type !== "object") {
-    const message = translate(locale, "acls.parse.object");
-    return { ok: false, error: message, diagnostics: [{ from: 0, to: raw.length, message }] };
-  }
-
-  return {
-    ok: true,
-    parsed: getNodeValue(tree) as Record<string, unknown>,
-    hasComments: scanHuJson(raw).hasComments,
-  };
-}
-
-const parseErrorKeys = {
-  [ParseErrorCode.InvalidSymbol]: "acls.parse.invalidSymbol",
-  [ParseErrorCode.InvalidNumberFormat]: "acls.parse.invalidNumber",
-  [ParseErrorCode.PropertyNameExpected]: "acls.parse.property",
-  [ParseErrorCode.ValueExpected]: "acls.parse.value",
-  [ParseErrorCode.ColonExpected]: "acls.parse.colon",
-  [ParseErrorCode.CommaExpected]: "acls.parse.comma",
-  [ParseErrorCode.CloseBraceExpected]: "acls.parse.brace",
-  [ParseErrorCode.CloseBracketExpected]: "acls.parse.bracket",
-  [ParseErrorCode.EndOfFileExpected]: "acls.parse.eof",
-  [ParseErrorCode.InvalidCommentToken]: "acls.parse.commentToken",
-  [ParseErrorCode.UnexpectedEndOfComment]: "acls.parse.commentEnd",
-  [ParseErrorCode.UnexpectedEndOfString]: "acls.parse.stringEnd",
-  [ParseErrorCode.UnexpectedEndOfNumber]: "acls.parse.numberEnd",
-  [ParseErrorCode.InvalidUnicode]: "acls.parse.unicode",
-  [ParseErrorCode.InvalidEscapeCharacter]: "acls.parse.escape",
-  [ParseErrorCode.InvalidCharacter]: "acls.parse.character",
-} as const satisfies Record<ParseErrorCode, MessageKey>;
-
-function humanizeParseError(error: ParseError, locale: Locale): string {
-  return translate(locale, parseErrorKeys[error.error]);
-}
-
-function withLocation(raw: string, message: string, offset: number, locale: Locale): string {
-  const before = raw.slice(0, offset);
-  const line = before.split(/\r\n|\r|\n/).length;
-  const lastLineBreak = Math.max(before.lastIndexOf("\n"), before.lastIndexOf("\r"));
-  const column = offset - lastLineBreak;
-  return translate(locale, "acls.parse.location", { message, line, column });
-}
-
 export function serializePolicy(policy: Policy): string {
   const sections: Record<string, unknown> = {};
 
@@ -259,8 +139,19 @@ export function serializePolicy(policy: Policy): string {
   if (policy.grants.length > 0 || policy.keyOrder.includes("grants")) {
     sections.grants = policy.grants.map(compactGrant);
   }
-  const autoApprovers = compactAutoApprovers(policy.autoApprovers);
-  if (Object.keys(autoApprovers).length > 0) sections.autoApprovers = autoApprovers;
+  const approvers = policy.autoApprovers;
+  if (
+    Object.keys(approvers.routes).length > 0 ||
+    approvers.exitNode.length > 0 ||
+    Object.keys(approvers.extra).length > 0 ||
+    policy.keyOrder.includes("autoApprovers")
+  ) {
+    sections.autoApprovers = {
+      routes: approvers.routes,
+      ...(approvers.exitNode.length > 0 ? { exitNode: approvers.exitNode } : {}),
+      ...approvers.extra,
+    };
+  }
   for (const [key, value] of Object.entries(policy.extra)) {
     sections[key] = value;
   }
@@ -499,8 +390,6 @@ function toStringList(value: unknown): string[] {
 
 const ACL_RULE_KEYS = ["action", "src", "dst", "proto"];
 const SSH_RULE_KEYS = ["action", "src", "dst", "users", "checkPeriod"];
-const GRANT_KEYS = ["src", "dst", "ip", "via"];
-const AUTO_APPROVER_KEYS = ["routes", "exitNode"];
 
 function toAclRules(value: unknown): AclRule[] {
   if (!Array.isArray(value)) {
@@ -545,11 +434,9 @@ function toSshRules(value: unknown): SshRule[] {
     });
 }
 
+// Fields with no editor — `srcPosture`, `acceptEnv` — ride along untouched.
 function toGrants(value: unknown): Grant[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
+  if (!Array.isArray(value)) return [];
   return value
     .filter((entry): entry is Record<string, unknown> => entry != null && typeof entry === "object")
     .map((entry) => ({
@@ -557,7 +444,7 @@ function toGrants(value: unknown): Grant[] {
       dst: toStringList(entry.dst),
       ip: toStringList(entry.ip),
       via: toStringList(entry.via),
-      extra: extraKeys(entry, GRANT_KEYS),
+      extra: extraKeys(entry, ["src", "dst", "ip", "via"]),
     }));
 }
 
@@ -565,16 +452,24 @@ function toAutoApprovers(value: unknown): AutoApprovers {
   if (value == null || typeof value !== "object" || Array.isArray(value)) {
     return { routes: {}, exitNode: [], extra: {} };
   }
-
   const record = value as Record<string, unknown>;
   return {
     routes: toStringListMap(record.routes),
     exitNode: toStringList(record.exitNode),
-    extra: extraKeys(record, AUTO_APPROVER_KEYS),
+    extra: extraKeys(record, ["routes", "exitNode"]),
   };
 }
 
-// Fields with no editor — `srcPosture`, `acceptEnv` — ride along untouched.
+function compactGrant(grant: Grant): Record<string, unknown> {
+  return {
+    src: grant.src,
+    dst: grant.dst,
+    ...(grant.ip.length > 0 ? { ip: grant.ip } : {}),
+    ...(grant.via.length > 0 ? { via: grant.via } : {}),
+    ...grant.extra,
+  };
+}
+
 function extraKeys(entry: Record<string, unknown>, known: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(entry)) {
@@ -600,20 +495,6 @@ function compactSshRule(rule: SshRule): Record<string, unknown> {
   };
   if (rule.checkPeriod) out.checkPeriod = rule.checkPeriod;
   return { ...out, ...rule.extra };
-}
-
-function compactGrant(grant: Grant): Record<string, unknown> {
-  const out: Record<string, unknown> = { src: grant.src, dst: grant.dst };
-  if (grant.ip.length > 0) out.ip = grant.ip;
-  if (grant.via.length > 0) out.via = grant.via;
-  return { ...out, ...grant.extra };
-}
-
-function compactAutoApprovers(approvers: AutoApprovers): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  if (Object.keys(approvers.routes).length > 0) out.routes = approvers.routes;
-  if (approvers.exitNode.length > 0) out.exitNode = approvers.exitNode;
-  return { ...out, ...approvers.extra };
 }
 
 function unique(values: string[]): string[] {

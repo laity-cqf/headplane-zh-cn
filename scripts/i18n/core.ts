@@ -1,6 +1,4 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 
 type ReviewKind = "messages" | "documents" | "shared";
 export type ReviewManifest = { version: number } & Record<ReviewKind, Record<string, string>>;
@@ -182,80 +180,4 @@ export function literalProblems(findings: LiteralFinding[], exceptions: LiteralE
   if (allowed.size !== exceptions.length)
     problems.push("exceptions.json: duplicate literal exceptions");
   return problems;
-}
-
-function walk(root: string, directory: string): string[] {
-  if (!existsSync(join(root, directory))) return [];
-  return readdirSync(join(root, directory), { withFileTypes: true }).flatMap((entry) => {
-    if (
-      entry.name.startsWith(".") ||
-      ["node_modules", "build", "assets", "public"].includes(entry.name)
-    )
-      return [];
-    const path = `${directory}/${entry.name}`;
-    return entry.isDirectory() ? walk(root, path) : entry.isFile() ? [path] : [];
-  });
-}
-
-export function discoverSources(root: string) {
-  const read = (file: string) => readFileSync(join(root, file), "utf8");
-  const pages = walk(root, "docs").filter(
-    (file) =>
-      !/^docs\/(app|scripts)\//.test(file) &&
-      (/\.mdx?$/.test(file) || /\/meta(?:\.zh-CN)?\.json$/.test(file)),
-  );
-  pages.push("README.md", "CHANGELOG.md", "README.zh-CN.md", "CHANGELOG.zh-CN.md");
-  const sources = new Set(pages);
-  const documents: Record<string, string> = {};
-  const shared: Record<string, string> = {};
-  const problems = [];
-  for (const file of [...sources].sort()) {
-    if (file.includes(".zh-CN.")) {
-      if (!sources.has(file.replace(".zh-CN.", ".")))
-        problems.push(`${file}: Chinese document has no English source`);
-      continue;
-    }
-    const chinese = file.replace(/\.(mdx?|json)$/, ".zh-CN.$1");
-    if (!existsSync(join(root, file)) || !existsSync(join(root, chinese))) {
-      problems.push(`${file}: missing English source or Chinese document ${chinese}`);
-      continue;
-    }
-    const english = read(file);
-    const translated = read(chinese);
-    if (!file.endsWith(".json") && !/\p{Script=Han}/u.test(translated))
-      problems.push(`${chinese}: empty or untranslated Chinese document`);
-    documents[file] = fingerprint(english, translated);
-    if (file.endsWith("meta.json")) {
-      const en = JSON.parse(english);
-      const zh = JSON.parse(translated);
-      if (en.title && !/\p{Script=Han}/u.test(zh.title ?? ""))
-        problems.push(`${chinese}: untranslated navigation title`);
-      const navigation = (pages?: unknown[]) =>
-        pages?.map((page) =>
-          typeof page === "string" && /^---.*---$/.test(page) ? "---separator---" : page,
-        );
-      if (JSON.stringify(navigation(en.pages)) !== JSON.stringify(navigation(zh.pages)))
-        problems.push(`${chinese}: navigation order or page references differ from English`);
-      for (const page of zh.pages ?? []) {
-        if (
-          typeof page === "string" &&
-          /^---.*---$/.test(page) &&
-          /[a-z]/i.test(page) &&
-          !/\p{Script=Han}/u.test(page)
-        )
-          problems.push(`${chinese}: untranslated navigation separator ${page}`);
-      }
-    }
-    if (file === "CHANGELOG.md") {
-      const markers = (text: string) =>
-        text.split(/\r?\n/).filter((line) => /^# |^## (?:Upgrading|Changes|Fixes)$/.test(line));
-      if (JSON.stringify(markers(english)) !== JSON.stringify(markers(translated)))
-        problems.push(`${chinese}: release versions or section markers differ from English`);
-    }
-  }
-  const sharedFiles = walk(root, "docs").filter(
-    (file) => /\.tsx?$/.test(file) && !file.endsWith(".d.ts") && !file.startsWith("docs/scripts/"),
-  );
-  for (const file of [...new Set(sharedFiles)].sort()) shared[file] = fingerprint(read(file));
-  return { documents, shared, problems };
 }

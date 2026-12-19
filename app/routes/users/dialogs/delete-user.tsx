@@ -1,5 +1,6 @@
-import ActionDialog from "~/components/action-dialog";
-import Callout from "~/components/callout";
+import Dialog, { DialogPanel } from "~/components/dialog";
+import Text from "~/components/text";
+import Title from "~/components/title";
 import { useI18n } from "~/i18n/provider";
 import type { Machine, User } from "~/types";
 
@@ -12,23 +13,27 @@ interface DeleteProps {
 
 export default function DeleteUser({ user, machines, isOpen, setIsOpen }: DeleteProps) {
   const { t } = useI18n();
-  const hasMachines = machines.length > 0;
+  const name = user.name || user.displayName;
 
   return (
-    <ActionDialog
-      description={t(
-        user.provider === "oidc" ? "users.deleteOidcDescription" : "users.deleteDescription",
-      )}
-      fields={{ headscale_user_id: user.id }}
-      intent="delete"
-      isDestructive
-      isDisabled={hasMachines}
-      onOpenChange={setIsOpen}
-      open={isOpen}
-      submitLabel={t("users.delete")}
-      title={t("users.deleteTitle", { name: user.name || user.displayName || user.id })}
-    >
-      {hasMachines && <Callout variant="warning">{t("users.deleteMachines")}</Callout>}
-    </ActionDialog>
+    <Dialog isOpen={isOpen} onOpenChange={setIsOpen}>
+      <DialogPanel variant={machines.length > 0 ? "unactionable" : "normal"}>
+        <Title>{t("users.deleteTitle", { name: name || user.id })}</Title>
+        {machines.length > 0 ? (
+          <Text className="mb-6">{t("users.deleteMachines")}</Text>
+        ) : (
+          <Text className="mb-6">
+            {t("users.deleteDescription")}
+            {user.provider === "oidc" && (
+              <span className="mt-4 block text-sm text-mist-600 dark:text-mist-300">
+                {t("users.deleteOidcNotice")}
+              </span>
+            )}
+          </Text>
+        )}
+        <input name="action_id" type="hidden" value="delete_user" />
+        <input name="headscale_user_id" type="hidden" value={user.id} />
+      </DialogPanel>
+    </Dialog>
   );
 }

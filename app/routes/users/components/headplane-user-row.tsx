@@ -1,12 +1,14 @@
-import Avatar from "~/components/avatar";
+import { CircleUser } from "lucide-react";
+
 import Chip from "~/components/chip";
-import { TableCell } from "~/components/table";
+import StatusCircle from "~/components/status-circle";
+import type { Locale } from "~/i18n/locale";
+import { createTranslator } from "~/i18n/messages";
 import { useI18n } from "~/i18n/provider";
+import type { Role } from "~/server/web/roles";
 import cn from "~/utils/cn";
-import { formatDateTime, formatTimeDelta } from "~/utils/time";
 
 import type { HeadplaneUserData } from "../overview";
-import MachinesSeen from "./machines-seen";
 import MenuOptions from "./menu";
 
 interface HeadplaneUserRowProps {
@@ -28,7 +30,13 @@ export default function HeadplaneUserRow({
   policyGroups,
   policyHasComments,
 }: HeadplaneUserRowProps) {
-  const { locale, t } = useI18n();
+  const { t, locale } = useI18n();
+  const isOnline = user.machines.some((machine) => machine.online);
+  const lastSeen = user.machines.reduce(
+    (acc, machine) => Math.max(acc, new Date(machine.lastSeen).getTime()),
+    0,
+  );
+
   const displayName = user.linkedHeadscaleUser?.displayName || user.name || user.email || user.sub;
   const displayUsername =
     user.linkedHeadscaleUser?.displayName &&
@@ -38,41 +46,56 @@ export default function HeadplaneUserRow({
   const displayEmail = user.linkedHeadscaleUser?.email ?? user.email;
 
   return (
-    <tr className="group">
-      <TableCell>
-        <div className="flex items-start gap-3">
-          <Avatar name={displayName} src={user.profilePicUrl} />
-          <div className="min-w-0">
-            <p className="font-medium">{displayName}</p>
-            <div className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-              {displayUsername && <span>{displayUsername}</span>}
-              {displayEmail && <span>{displayEmail}</span>}
-              {user.groups.map((group) => (
-                <span className="font-mono" key={group}>
-                  {group}
-                </span>
-              ))}
-              {!user.headscaleUserId && <Chip text={t("users.notLinked")} variant="warn" />}
-            </div>
+    <tr className="group hover:bg-mist-100 dark:hover:bg-mist-800" key={user.id}>
+      <td className="py-2 pl-2">
+        <div className="flex items-center">
+          {user.profilePicUrl ? (
+            <img alt={displayName} className="h-10 w-10 rounded-full" src={user.profilePicUrl} />
+          ) : (
+            <CircleUser className="h-10 w-10" />
+          )}
+          <div className="ml-4">
+            <p className="leading-snug font-semibold">{displayName}</p>
+            {displayUsername && <p className="text-sm opacity-50">{displayUsername}</p>}
+            {displayEmail && <p className="text-sm opacity-50">{displayEmail}</p>}
+            {!user.headscaleUserId && (
+              <p className="text-xs text-amber-600 dark:text-amber-400">{t("users.notLinked")}</p>
+            )}
+            {user.groups.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {user.groups.map((group) => (
+                  <Chip className="font-mono" key={group} text={group} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </TableCell>
-      <TableCell className={cn(user.role === "member" && "text-muted")}>
-        {t(`users.role.${user.role}`)}
-      </TableCell>
-      <TableCell className="text-muted whitespace-nowrap">
-        {user.lastLoginAt ? (
-          <span suppressHydrationWarning title={formatDateTime(new Date(user.lastLoginAt), locale)}>
-            {formatTimeDelta(new Date(user.lastLoginAt), locale)}
+      </td>
+      <td className="py-2 pl-0.5">
+        <p>{mapRoleToName(user.role, locale)}</p>
+      </td>
+      <td className="py-2 pl-0.5">
+        <p className="text-sm text-mist-600 dark:text-mist-300" suppressHydrationWarning>
+          {user.lastLoginAt
+            ? new Date(user.lastLoginAt).toLocaleDateString(locale)
+            : t("common.never")}
+        </p>
+      </td>
+      <td className="py-2 pl-0.5">
+        {user.machines.length > 0 ? (
+          <span
+            className={cn("flex items-center gap-x-1 text-sm", "text-mist-600 dark:text-mist-300")}
+          >
+            <StatusCircle className="h-4 w-4" isOnline={isOnline} />
+            <p suppressHydrationWarning>
+              {isOnline ? t("users.connected") : new Date(lastSeen).toLocaleString(locale)}
+            </p>
           </span>
         ) : (
-          t("common.never")
+          <p className="text-sm text-mist-600 dark:text-mist-300">{t("users.noMachines")}</p>
         )}
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        <MachinesSeen machines={user.machines} />
-      </TableCell>
-      <TableCell className="w-12 text-right align-middle">
+      </td>
+      <td className="py-2 pr-0.5">
         <MenuOptions
           canEditGroups={canEditGroups}
           currentLink={user.headscaleUserId ?? undefined}
@@ -83,7 +106,29 @@ export default function HeadplaneUserRow({
           policyHasComments={policyHasComments}
           user={user}
         />
-      </TableCell>
+      </td>
     </tr>
   );
+}
+
+function mapRoleToName(role: Role, locale: Locale) {
+  const t = createTranslator(locale);
+  switch (role) {
+    case "owner":
+      return t("users.role.owner");
+    case "admin":
+      return t("users.role.admin");
+    case "network_admin":
+      return t("users.role.network_admin");
+    case "it_admin":
+      return t("users.role.it_admin");
+    case "auditor":
+      return t("users.role.auditor");
+    case "viewer":
+      return t("users.role.viewer");
+    case "member":
+      return <span className="opacity-50">{t("users.role.member")}</span>;
+    default:
+      return t("common.unknown");
+  }
 }

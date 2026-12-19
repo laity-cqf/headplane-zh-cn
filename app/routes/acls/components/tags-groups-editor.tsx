@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import Chip from "~/components/chip";
 import Link from "~/components/link";
-import List from "~/components/list";
+import TableList from "~/components/table-list";
 import { Message, useI18n } from "~/i18n/provider";
 import type { Policy } from "~/utils/acl-policy";
 import { asUserReference } from "~/utils/acl-policy";
@@ -90,7 +90,7 @@ export default function TagsGroupsEditor({
       ) : null}
 
       <Section
-        description={t("acls.groupsDescription")}
+        description={<>{t("acls.groupsDescription")}</>}
         isDisabled={isDisabled}
         onAdd={() => setEditing({ kind: "group", name: null })}
         title={t("acls.groups")}
@@ -99,7 +99,7 @@ export default function TagsGroupsEditor({
           <Empty text={t("acls.noGroups")} />
         ) : (
           groups.map(([name, members]) => (
-            <List.Item
+            <TableList.Item
               className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
               key={name}
             >
@@ -120,23 +120,25 @@ export default function TagsGroupsEditor({
                 onDelete={() => remove("group", name)}
                 onEdit={() => setEditing({ kind: "group", name })}
               />
-            </List.Item>
+            </TableList.Item>
           ))
         )}
       </Section>
 
       <Section
         description={
-          <Message
-            id="acls.tagsDescription"
-            values={{
-              docs: (
-                <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
-                  {t("acls.tagDocs")}
-                </Link>
-              ),
-            }}
-          />
+          <>
+            <Message
+              id="acls.tagsDescription"
+              values={{
+                docs: (
+                  <Link external styled to="https://tailscale.com/kb/1068/acl-tags">
+                    {t("acls.tagDocs")}
+                  </Link>
+                ),
+              }}
+            />
+          </>
         }
         isDisabled={isDisabled}
         onAdd={() => setEditing({ kind: "tag", name: null })}
@@ -148,7 +150,7 @@ export default function TagsGroupsEditor({
           tags.map(([name, owners]) => {
             const usedBy = tagUsage.find((usage) => usage.tag === name)?.nodes ?? [];
             return (
-              <List.Item
+              <TableList.Item
                 className="flex-col items-stretch gap-2 py-3 md:flex-row md:items-center"
                 key={name}
               >
@@ -177,7 +179,7 @@ export default function TagsGroupsEditor({
                   onDelete={() => remove("tag", name)}
                   onEdit={() => setEditing({ kind: "tag", name })}
                 />
-              </List.Item>
+              </TableList.Item>
             );
           })
         )}

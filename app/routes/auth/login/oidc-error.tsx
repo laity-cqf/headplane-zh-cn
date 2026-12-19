@@ -1,35 +1,58 @@
-import Callout from "~/components/callout";
+import { AlertCircle } from "lucide-react";
+
+import Card from "~/components/card";
 import Code from "~/components/code";
 import { Message, useI18n } from "~/i18n/provider";
 
 export function OidcErrorNotice({ code }: { code: string }) {
   const { t } = useI18n();
   return (
-    <Callout className="mb-6" title={t("oidc.failedTitle")} variant="error">
-      <p>
-        <OidcErrorMessage code={code} />
-      </p>
-    </Callout>
+    <Card className="mb-4 max-w-md border border-red-500">
+      <div className="flex items-center justify-between gap-4">
+        <Card.Title className="text-red-500">{t("login.configurationIssues")}</Card.Title>
+        <AlertCircle className="mb-2 h-6 w-6 text-red-500" />
+      </div>
+      {getErrorMessage(code)}
+    </Card>
   );
 }
 
-function OidcErrorMessage({ code }: { code: string }) {
-  const { t } = useI18n();
+function getErrorMessage(code: string) {
   switch (code) {
     case "error_no_query":
-      return t("oidc.noQuery");
+      return (
+        <Card.Text>
+          <Message id="oidc.noQuery" values={{}} />
+        </Card.Text>
+      );
 
     case "error_no_session":
     case "error_invalid_session":
-      return t("oidc.noSession");
+      return (
+        <Card.Text>
+          <Message id="oidc.noSession" values={{}} />
+        </Card.Text>
+      );
 
     case "error_no_sub":
-      return <Message id="oidc.noSubject" values={{ claim: <Code>sub</Code> }} />;
+      return (
+        <Card.Text>
+          <Message id="oidc.noSubject" values={{ claim: <Code>sub</Code> }} />
+        </Card.Text>
+      );
 
     case "error_auth_failed":
-      return t("oidc.authFailed");
+      return (
+        <Card.Text>
+          <Message id="oidc.authFailed" values={{}} />
+        </Card.Text>
+      );
 
     default:
-      return t("oidc.unknown");
+      return (
+        <Card.Text>
+          <Message id="oidc.unknown" values={{}} />
+        </Card.Text>
+      );
   }
 }

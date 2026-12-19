@@ -85,7 +85,7 @@ export default {
   "control.taildropDescription":
     "Enable Headscale's Taildrop capability. Taildrop and Taildrive are separate features; this does not configure Taildrive shares.",
   "control.restartNotice":
-    "Saving writes the YAML configuration and restarts Headscale when a platform integration is configured. Otherwise, restart Headscale manually. Existing values are not changed merely by opening this page.",
+    "Saving writes the YAML configuration. A configured Docker integration restarts Headscale; otherwise restart Headscale manually, including with the stable proc/Kubernetes integrations. Opening this page does not change existing values.",
   "control.save": "Save server settings",
   "control.saved": "Settings saved and the Headscale integration applied the change.",
   "control.restartRequired": "Settings saved. Restart Headscale manually to apply them.",

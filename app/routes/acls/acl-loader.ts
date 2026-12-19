@@ -1,3 +1,7 @@
+import { data } from "react-router";
+
+import { getLocale } from "~/i18n/locale.server";
+import { createTranslator } from "~/i18n/messages";
 import {
   authContext,
   headscaleContext,
@@ -11,7 +15,6 @@ import log from "~/utils/log";
 import { groupSubnetRoutes, type SubnetRouteGroup } from "~/utils/subnet-routes";
 
 import type { Route } from "./+types/overview";
-import { policyRevision } from "./policy-write.server";
 
 // The logic for deciding policy factors is very complicated because
 // there are so many factors that need to be accounted for:
@@ -21,24 +24,30 @@ import { policyRevision } from "./policy-write.server";
 //    If database, we can read/write easily via the API.
 //    If in file mode, we can only write if the Headscale config is available.
 export async function aclLoader({ request, context }: Route.LoaderArgs) {
+  const t = createTranslator(await getLocale(request));
   const auth = context.get(authContext);
   const getRequestApi = context.get(requestApiContext);
   const headscaleLiveStore = context.get(headscaleLiveStoreContext);
 
-  const principal = await auth.requireCapability(request, Capabilities.read_policy);
+  const principal = await auth.require(request);
+  const check = auth.can(principal, Capabilities.read_policy);
+  if (!check) {
+    throw data(t("acls.error.readForbidden"), {
+      status: 403,
+    });
+  }
 
   const flags = {
     // Can the user write to the ACL policy
     access: auth.can(principal, Capabilities.write_policy),
     writable: false,
+    policy: "",
+    canReadRoutes: auth.can(principal, Capabilities.read_machines),
     canEditGrants: context.get(headscaleContext).capabilities.policySupportsGrants,
     canCheckPolicy: context.get(headscaleContext).capabilities.policyCanBeChecked,
     canEditSshEnvironment: context.get(headscaleContext).capabilities.sshAcceptEnvWorks,
-    policy: "",
-    revision: policyRevision(""),
-    canReadRoutes: auth.can(principal, Capabilities.read_machines),
-    routesLoaded: false,
     subnetRoutes: [] as SubnetRouteGroup[],
+    routesLoaded: false,
     // Context for the visual editor; both are optional.
     users: [] as string[],
     tagUsage: [] as { tag: string; nodes: string[] }[],
@@ -79,23 +88,18 @@ export async function aclLoader({ request, context }: Route.LoaderArgs) {
     const { policy, updatedAt } = await api.policy.get();
     flags.writable = updatedAt !== null;
     flags.policy = policy;
-    flags.revision = policyRevision(policy);
     return flags;
   } catch (error) {
-    // Database mode before the first save. Any other failure must not look
-    // like an empty policy, or saving one would replace the real policy.
-    if (isDataWithApiError(error) && error.data.rawData.includes("acl policy not found")) {
-      flags.policy = "";
-      flags.writable = true;
-      return flags;
-    }
-
-    // File mode without a file, which is Headscale's default configuration.
-    if (
-      isDataWithApiError(error) &&
-      String(error.data.data?.message).startsWith('reading policy from path "":')
-    ) {
-      return flags;
+    if (isDataWithApiError(error)) {
+      // Headscale returns "acl policy not found" when the policy mode is
+      // set to file but no file exists, and returns a 500 when database
+      // mode is used but the policies table is empty.
+      // https://github.com/juanfont/headscale/blob/c4600346f9c29b514dc9725ac103efb9d0381f23/hscontrol/types/policy.go#L10
+      if (error.data.rawData.includes("acl policy not found")) {
+        flags.policy = "";
+        flags.writable = true;
+        return flags;
+      }
     }
 
     throw error;

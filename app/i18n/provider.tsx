@@ -27,11 +27,14 @@ export function useI18n() {
 export function Message<K extends MessageKey>({
   id,
   values,
+  locale: explicitLocale,
 }: {
   id: K;
   values: MessageValues<K, ReactNode>;
+  locale?: Locale;
 }) {
-  const { locale } = useI18n();
+  const { locale: contextLocale } = useI18n();
+  const locale = explicitLocale ?? contextLocale;
   return messages[locale][id]
     .split(/(\{\w+\})/g)
     .map((part, index) => (
