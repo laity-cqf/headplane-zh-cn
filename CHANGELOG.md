@@ -2,11 +2,11 @@
 
 ## Fixes
 
-- Community maintenance release 0.8.5 delivers the feature-entrance and Agent fixes with the original bilingual interface. Upgrade to `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.5` after publication, retaining configuration and data volumes; the maintainer explicitly selected 0.8.5 after the earlier rebuild releases were withdrawn.
+- Community maintenance release 0.8.11 delivers the feature-entrance and Agent fixes with the original bilingual interface. Upgrade to `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.11` after publication, retaining configuration and data volumes; the maintainer authorized the next unused version because withdrawn immutable tags 0.8.5–0.8.10 cannot be reused.
 
 - Keep DNS, Settings and the client version/OS column discoverable in limited mode, with setup guidance. Add persistent DNS ordering, independently writable record files, comment-preserving HuJSON formatting and an optional identity-provider management link. Backport upstream 0.8.3 Agent private-CA and addressless-peer fixes while retaining the original bilingual interface.
 
-- Restore the original community 0.8.4 interface and withdraw the later frontend rebuild releases. Use the existing v0.8.4 image; no new image is built. Development and upstream synchronization remain paused.
+- Retain the original community 0.8.4 interface; the later frontend rebuild releases remain withdrawn. Automatic upstream synchronization and the prototype rebuild remain paused.
 
 ## Upgrading
 
