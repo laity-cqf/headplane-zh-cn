@@ -4,6 +4,15 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：0.8.5 标签被 GitHub 永久保留，误发 0.8.10 已全部撤回
+
+- **代码验收**：更正为 0.8.5 的 main `5f09c792dc5c5c101f8368c293ac1815ae67a0e6` 及 stable `82063dd237efb468457d677a2ffedcebc39a878d` 均通过精确提交 Build／Translations／Docs；stable [Build 50468963208](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963208)、[Translations 50468963122](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963122)、[Docs 50468963154](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963154)。应用功能不变。
+- **实际阻塞**：按脚本从干净 stable 创建本地 v0.8.5-zh 后，远端以 GH013 拒绝创建该 ref（Cannot create ref due to creations being restricted）。仓库用户规则集为空，管理员账号也受限；[GitHub 官方文档](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases) 明确：删除不可变发行及标签后，原标签名称仍不可复用。未关闭不可变保护、未绕过保护、未发布新 0.8.5。请求维护者选择只改变 Git 标签拼写为 v0.8.5-community（显示及镜像仍 0.8.5），或暂缓发行。
+- **误发撤回完成**：v0.8.10-zh GitHub Release 和远端标签已删除；gh release delete --cleanup-tag 第二步因转义标签 API 路径返回 422，随后核实 Release 已删而 ref 尚存，用限定的 git push origin :refs/tags/v0.8.10-zh 成功删除 ref。不是发行成功或新标签可复用的证据。
+- **容器撤回**：[一次性 Release 50470491912](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50470491912) 成功，先按原始 index 字节将 latest／0.8 恢复到 0.8.4，再定向删除误发 0.8.10 的五个 index／架构／provenance 清单；检查无共享子摘要和其他标签。匿名确认 v0.8.10 为 404，latest／0.8／v0.8.4 均为原摘要 `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`。临时清理脚本、四项测试和工作流入口随后移除，仍仅五工作流。
+- **保留与状态**：0.8.4、0.8.3、0.8.2 的发行、标签、镜像及附件保留，0.8.4 为 Latest。仓库外完整备份位于 E:/code/headplane-backups/correct-version-0810-to-085-20261219。main 保持 development；stable publicationReady 暂时关闭，等待标签命名选择。未部署生产。
+- **English**: Corrected 0.8.5 source passed exact-source CI, but GitHub permanently reserves the previously immutable v0.8.5-zh tag and rejected recreation with GH013. No new 0.8.5 was published and no protection was disabled. The mistaken 0.8.10 release/ref and all five container manifests were removed; latest/0.8 point to the original preserved 0.8.4 digest. Awaiting the maintainer’s choice of an alternate Git tag spelling, with image/display version still 0.8.5. No production deployment.
+
 ## 2026-12-19：按维护者要求更正为 0.8.5
 
 - **明确指令**：维护者指出 0.8.4 后应发布 0.8.5，而非 0.8.10。本次明确授权覆盖旧“不复用撤回版本号”的一般规则，仅使用现在不存在的 0.8.5；撤回误发 0.8.10，保留 0.8.4 及更早资产。
