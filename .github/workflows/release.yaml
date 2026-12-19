@@ -493,3 +493,21 @@ jobs:
       - name: Check startup, real Headscale, health and English/Chinese access
         run: node ../release-tools/.github/scripts/container-smoke.mjs
         working-directory: source
+
+  withdraw-misnumbered-0810:
+    name: Withdraw explicitly superseded 0.8.10 container manifests
+    needs: public-runtime
+    if: github.event_name == 'push' && github.ref_name == 'v0.8.5-zh'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+      - name: Remove only the backed-up wrong release image after accepted anonymous verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/withdraw-misnumbered-0810.cjs

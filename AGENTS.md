@@ -29,16 +29,17 @@ Read session/README.md and the latest session/HISTORY.md entries first.
 Preserve local changes; update session status/history after every task and both
 maintenance manuals when lasting rules change.
 
-The maintainer froze this fork at community v0.8.4-zh on 2026-12-19. Both main
-and stable use its original product code and bilingual UI. Do not resume the
-prototype frontend rebuild, upstream synchronization or new releases without
-an explicit request. This freeze takes precedence over future-upgrade procedures
-below. The maintainer subsequently authorized scoped feature additions and one
-community v0.8.10-zh release after all exact-source checks pass. Preserve the
-original bilingual interface; automatic upstream sync and the prototype rebuild
-remain paused. Never reuse withdrawn 0.8.5–0.8.9. main remains development and cannot publish. The one-time authorized
-withdrawal removes 0.8.5 through 0.8.9 and the later preview; preserve 0.8.4 and
-earlier tags, images and assets, and never reuse withdrawn version numbers. Agent
+The maintainer retains the original community 0.8.4 bilingual UI and authorizes
+scoped feature additions. Automatic upstream synchronization and the prototype
+frontend rebuild remain paused. On 2026-12-19 the maintainer explicitly corrected
+the next release to v0.8.5-zh (image v0.8.5) and requested withdrawal of the mistaken
+v0.8.10-zh release. This explicit instruction permits reusing the absent 0.8.5
+version after the old frontend rebuild was withdrawn; it supersedes the earlier
+blanket ban for this version. Preserve 0.8.4 and earlier tags, images and assets.
+Do not reuse another withdrawn version without explicit authorization. main stays
+channel=development and cannot publish. Release only accepted stable source.
+
+## Agent
 
 The Headplane Agent is a lightweight component that runs on the same server as
 Headplane and connects directly to the Tailnet in order to pull in details about

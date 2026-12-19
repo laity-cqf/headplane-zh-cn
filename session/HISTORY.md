@@ -4,6 +4,13 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：按维护者要求更正为 0.8.5
+
+- **明确指令**：维护者指出 0.8.4 后应发布 0.8.5，而非 0.8.10。本次明确授权覆盖旧“不复用撤回版本号”的一般规则，仅使用现在不存在的 0.8.5；撤回误发 0.8.10，保留 0.8.4 及更早资产。
+- **范围**：保留已验收功能和原双语界面，仅更正发行版本、文档与维护规则。Git refs／误发源码／四个发行附件／Release 元数据／容器清单已备份至仓库外 E:/code/headplane-backups/correct-version-0810-to-085-20261219。已确认 v0.8.5 远端标签及容器标签均不存在。
+- **执行**：main 保持 development 不发布；stable 的现有产品功能已经通过完整验收，更新版本元数据后仍等待新精确提交 Build／Translations／Docs，再撤回误发 GitHub Release／标签，按发行脚本发布 0.8.5。仅在新版本全部匿名运行通过、别名已移动后，定向删除旧 0.8.10 的五个容器清单。未部署生产。
+- **English**: The maintainer explicitly selected 0.8.5 as the next version after 0.8.4 and requested correction of the mistaken 0.8.10. This overrides the old no-reuse rule for absent 0.8.5 only. Published source, refs, assets and manifests are backed up externally; exact-source CI and full release verification remain mandatory. No production deployment.
+
 ## 2026-12-19：正式发布社区功能补齐版 v0.8.10-zh
 
 - **授权与结果**：按用户“全部通过后发布新版本”的要求，发布新的社区维护版 [v0.8.10-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.10-zh)。GitHub Release 已发布并锁定 immutable，设为 Latest；普通正式镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.10`，支持 linux/amd64、linux/arm64。没有复用已撤回的 0.8.5～0.8.9，也没有操作生产。
