@@ -31,13 +31,12 @@ maintenance manuals when lasting rules change.
 
 The maintainer retains the original community 0.8.4 bilingual UI and authorizes
 scoped feature additions. Automatic upstream synchronization and the prototype
-frontend rebuild remain paused. On 2026-12-19 the maintainer explicitly corrected
-the next release to v0.8.5-zh (image v0.8.5) and requested withdrawal of the mistaken
-v0.8.10-zh release. This explicit instruction permits reusing the absent 0.8.5
-version after the old frontend rebuild was withdrawn; it supersedes the earlier
-blanket ban for this version. Preserve 0.8.4 and earlier tags, images and assets.
-Do not reuse another withdrawn version without explicit authorization. main stays
-channel=development and cannot publish. Release only accepted stable source.
+frontend rebuild remain paused. On 2026-12-19 the maintainer authorized advancing
+to the next unused release when the requested version is unavailable. Deleted
+immutable GitHub release tags 0.8.5 through 0.8.10 remain permanently reserved;
+publish the accepted functionality as v0.8.11-zh (image v0.8.11). Preserve 0.8.4
+and earlier tags, images and assets. main remains channel=development and cannot
+publish; only clean stable source that passes exact-commit CI may be tagged.
 
 ## Agent
 

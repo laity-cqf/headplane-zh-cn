@@ -4,6 +4,13 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：授权顺延至未使用的社区 0.8.11
+
+- **最新授权**：用户先表示“那就用 0.8.10”，随后补充“如果也不可用了，就继续向后延续”。0.8.10 曾发布为 immutable 后被完整撤回，与 0.8.5 一样由 GitHub 永久保留标签名；遵照授权选择未使用的 v0.8.11-zh／镜像 v0.8.11，不再尝试重建旧标签。
+- **预检查**：远端无 v0.8.11-zh；认证 GHCR 查询 v0.8.11 返回 MANIFEST_UNKNOWN 404。保留 main 与 stable 本地干净状态，产品代码与此前已验收功能一致，仅更新发行元数据、双语文档和当前维护规则。main 仍 development，不发布；stable 最终精确提交仍需 Build／Translations／Docs push 检查，Release 再验证不可变附件、双架构真实 Headscale 与匿名拉取。
+- **历史与保留**：0.8.10 继续保持已撤回，不恢复原型重构；0.8.4 及更早发行保留，不操作生产。后续只记录实际完成的 CI、标签与发行结果。
+- **English**: The maintainer authorized advancing when 0.8.10 is unavailable. Since deleted immutable tags remain permanently reserved, selected unused v0.8.11-zh/image v0.8.11. Existing accepted product functionality is retained; only release identity, bilingual docs and current maintenance rules change. Exact-source CI and full release verification remain required. No production deployment.
+
 ## 2026-12-19：0.8.5 标签被 GitHub 永久保留，误发 0.8.10 已全部撤回
 
 - **代码验收**：更正为 0.8.5 的 main `5f09c792dc5c5c101f8368c293ac1815ae67a0e6` 及 stable `82063dd237efb468457d677a2ffedcebc39a878d` 均通过精确提交 Build／Translations／Docs；stable [Build 50468963208](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963208)、[Translations 50468963122](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963122)、[Docs 50468963154](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50468963154)。应用功能不变。

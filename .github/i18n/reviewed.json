@@ -947,9 +947,9 @@
     "validation.required": "b609356db4df000b822a439d80f94f9ffa7f63c5cdbd6de2686ec834315ab793"
   },
   "documents": {
-    "CHANGELOG.md": "c57b06a6da8a4a4d4ee2a26cfda5164a1446d3140d5d74711e961345c81aba14",
+    "CHANGELOG.md": "06cc496b9db8540c0978f1fd7bf536a0221bc9a1f2ad82f3fe9d8e170dfe6722",
     "deploy/README.md": "84e01bf48ed7a2a1fa1b19c3bd7f03fed871a06629b3741085cac0abdb1c1e79",
-    "docs/CHANGELOG.md": "d447bfe9d40ba3aecd8815de6bfaad42fc152f16f91567227ad3eb1f74eeaa04",
+    "docs/CHANGELOG.md": "b0bb2880489fce0191facc58fac6a374eb5143a3a27db8bb571b5b7ea648af80",
     "docs/configuration/common-issues.md": "6ae48554aa4f0c0755102963b0c9a1d9e8ae04d482c38cf9253c091c40ce22eb",
     "docs/configuration/index.md": "7ec6417f0318cba9b2435b822769bd1dbf56d031d91a144fdc0092ffb1d91bf4",
     "docs/configuration/tls.md": "d27dd9ffb6dad652f26a9d970ac1cc1bc1c94da1c2f5d95996f46989969878a9",
@@ -965,7 +965,7 @@
     "docs/features/settings.md": "b2b8ca6c4af35b52b8748f4bb45df0b707d711927361054dea1a93f42a18119c",
     "docs/features/ssh.md": "ec6ce20b5379fe147f4bc2a1199dbd1a421afd80e289e5b5f7cf417a8d85c253",
     "docs/features/sso.md": "454d248df2d4ac38b91ac1925faefe81ef0c89071076afb2ea341504f4cf7dd7",
-    "docs/features/upstream-parity.md": "cd38f3f5d9dfee4906c7e4805a6ba0d62ea4dee0559af58a2fa72fcb407e58e6",
+    "docs/features/upstream-parity.md": "e741e10b42627242e9bada740e1307d18389fb880820808e27d3fc6715f122af",
     "docs/features/users-bilingual.md": "51724e36250fee1c8745049340d61e7478ed1e39cca27c4ae99acba36a7823fe",
     "docs/index.md": "d8b15507baf6ef50d5b4638efe667554550dabef8db470a25c69791d9a43cd73",
     "docs/install/docker.md": "1ee96a4da228a6279951125b19ba56b51abdb71364b4e96f3aab95c07704b644",
@@ -976,7 +976,7 @@
     "docs/Nix.md": "4f4b039f48f6ab89d9f4d3373fa2cffd3053d1e99559355c5b562d16b1a94087",
     "docs/NixOS-options.md": "c187a8ec1da30a2be6ae843c1e443d48d226b8d748cb7dab5a7f9d6301bdf101",
     "docs/SECURITY.md": "03fc3ce13b719b49587c0c2d3c53ad23b9b775ae8e5873cc4697eea36624cb9d",
-    "README.md": "fe06ab380f77864df9a0a33c24695b8f70bf595799891aa9770a539e4adb4f60"
+    "README.md": "fa5985920bb8d350f1f458f67e05db0f5f9ef276a28125a7e24a8048ef3169e2"
   },
   "shared": {
     ".github/i18n/scope.json": "e6646670c4fff49efd04c857f7308fb1a36393eb642f6fade254ef7b6aa2b180",
