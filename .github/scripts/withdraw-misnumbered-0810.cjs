@@ -32,11 +32,12 @@ function deletionPlan(versions) {
 
 async function main() {
   assert.equal(process.env.GITHUB_REPOSITORY, REPOSITORY);
-  assert.equal(process.env.GITHUB_REF_NAME, "v0.8.5-zh");
+  assert.equal(process.env.GITHUB_REF_NAME, "main");
+  assert.equal(process.env.WITHDRAW_TAG, "v0.8.10-zh");
   const state = JSON.parse(readFileSync(".github/fork-release.json", "utf8"));
-  assert.equal(state.channel, "stable");
+  assert.equal(state.channel, "development");
   assert.equal(state.communityRelease.version, "0.8.5");
-  const release = JSON.parse(gh("api", `repos/${REPOSITORY}/releases/tags/v0.8.5-zh`));
+  const release = JSON.parse(gh("api", `repos/${REPOSITORY}/releases/tags/v0.8.4-zh`));
   assert.equal(release.immutable, true);
   assert.equal(release.draft, false);
   const releases = JSON.parse(
@@ -48,7 +49,14 @@ async function main() {
   );
   const tokenResponse = await fetch(
     "https://ghcr.io/token?service=ghcr.io&scope=" +
-      encodeURIComponent(`repository:${REPOSITORY}:pull`),
+      encodeURIComponent(`repository:${REPOSITORY}:pull,push`),
+    {
+      headers: {
+        Authorization:
+          "Basic " +
+          Buffer.from(process.env.GITHUB_ACTOR + ":" + process.env.GH_TOKEN).toString("base64"),
+      },
+    },
   );
   assert.ok(tokenResponse.ok);
   const { token } = await tokenResponse.json();
@@ -63,24 +71,6 @@ async function main() {
       signal: AbortSignal.timeout(30_000),
     });
   }
-  const current = await manifest("v0.8.5");
-  assert.ok(current.ok);
-  const digest = current.headers.get("docker-content-digest");
-  assert.ok(/^sha256:[a-f0-9]{64}$/.test(digest) && !DIGESTS.includes(digest));
-  const currentIndex = await current.json();
-  assert.ok(
-    currentIndex.manifests.every((item) => !DIGESTS.includes(item.digest)),
-    "Never remove a child used by corrected 0.8.5",
-  );
-  for (const alias of ["latest", "0.8"]) {
-    const response = await manifest(alias);
-    assert.ok(response.ok);
-    assert.equal(
-      response.headers.get("docker-content-digest"),
-      digest,
-      "Aliases must already point to accepted 0.8.5",
-    );
-  }
   const original = await manifest("v0.8.4");
   assert.ok(original.ok);
   assert.equal(original.headers.get("docker-content-digest"), PRESERVED);
@@ -89,6 +79,31 @@ async function main() {
     originalIndex.manifests.every((item) => !DIGESTS.includes(item.digest)),
     "Never remove a child used by preserved 0.8.4",
   );
+  // Use the exact immutable index bytes so aliases retain the original digest.
+  const source = await manifest("v0.8.4");
+  assert.ok(source.ok);
+  const raw = await source.text();
+  for (const alias of ["latest", "0.8"]) {
+    const before = await manifest(alias);
+    assert.ok(before.ok);
+    assert.ok(
+      [OLD, PRESERVED].includes(before.headers.get("docker-content-digest")),
+      "Unexpected alias destination",
+    );
+    const put = await fetch(`https://ghcr.io/v2/${REPOSITORY}/manifests/${alias}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": source.headers.get("content-type"),
+      },
+      body: raw,
+      signal: AbortSignal.timeout(30_000),
+    });
+    assert.equal(put.status, 201, "Restore default alias to original 0.8.4");
+    const verified = await manifest(alias);
+    assert.ok(verified.ok);
+    assert.equal(verified.headers.get("docker-content-digest"), PRESERVED);
+  }
   const versions = JSON.parse(
     gh(
       "api",
@@ -113,15 +128,14 @@ async function main() {
     body.errors?.length &&
       body.errors.every((error) => ["NAME_UNKNOWN", "MANIFEST_UNKNOWN"].includes(error.code)),
   );
-  for (const tag of ["v0.8.5", "latest", "0.8", "v0.8.4"]) {
+  for (const tag of ["latest", "0.8", "v0.8.4"]) {
     const response = await manifest(tag);
     assert.ok(response.ok);
-    assert.equal(
-      response.headers.get("docker-content-digest"),
-      tag === "v0.8.4" ? PRESERVED : digest,
-    );
+    assert.equal(response.headers.get("docker-content-digest"), PRESERVED);
   }
-  console.log("Wrong 0.8.10 image removed; accepted 0.8.5 and original 0.8.4 verified");
+  console.log(
+    "Wrong 0.8.10 image removed; defaults restored to original 0.8.4 while 0.8.5 is blocked by GitHub tag immutability",
+  );
 }
 
 module.exports = { deletionPlan, DIGESTS };

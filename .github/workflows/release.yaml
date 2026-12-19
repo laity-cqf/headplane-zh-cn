@@ -5,7 +5,7 @@ on:
       operation:
         description: Recover uploads, verify a release, or add its short image tag
         type: choice
-        options: [verify, recover, short-tag]
+        options: [verify, recover, short-tag, withdraw-0810]
         default: verify
       tag:
         description: Existing community Git tag (vX.Y.Z-zh)
@@ -496,8 +496,7 @@ jobs:
 
   withdraw-misnumbered-0810:
     name: Withdraw explicitly superseded 0.8.10 container manifests
-    needs: public-runtime
-    if: github.event_name == 'push' && github.ref_name == 'v0.8.5-zh'
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'withdraw-0810' && inputs.tag == 'v0.8.10-zh' && github.ref_name == 'main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -507,7 +506,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: package.json
-      - name: Remove only the backed-up wrong release image after accepted anonymous verification
+      - name: Restore original 0.8.4 defaults and remove only the backed-up wrong release image
         env:
           GH_TOKEN: ${{ github.token }}
+          WITHDRAW_TAG: ${{ inputs.tag }}
         run: node .github/scripts/withdraw-misnumbered-0810.cjs
