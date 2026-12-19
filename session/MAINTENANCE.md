@@ -6,6 +6,10 @@ The maintainer stopped the frontend rebuild and requested that both main and sta
 
 Community version: 0.8.4. Actual upstream Headplane: 0.8.2; keep package.json at the real upstream version. Original source: 28b94da361b005b1d8bca7d42ac0f3c1f4192a07. Original image digest: sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533.
 
+A later request on the same day authorizes scoped feature additions within the existing bilingual interface: backport missing released-upstream behavior and reviewed standalone features, and fix configuration-gated discoverability. Preserve the 0.8.4 page structure and published artifacts; this does not resume the prototype rebuild, whole-line upgrade, automatic synchronization or releases. See docs/features/upstream-parity.md. Unreleased source changes are not present in the existing v0.8.4 image.
+
+The maintainer additionally authorized one new community maintenance release after all checks pass: v0.8.10-zh (image v0.8.10), skipping withdrawn 0.8.5–0.8.9. This permits committing/pushing main, applying the same change to stable, and tagging/publishing only after Build/Translations/Docs pass on the exact stable source. No production deployment, automatic upstream sync or prototype rebuild is authorized. Main remains development; only accepted stable can set publicationReady=true.
+
 ## Withdrawal and retained assets
 
 Explicit exception authorized for this rollback: delete v0.8.5 through v0.8.9 releases, Git tags, container versions and associated manifests, including the later preview image. Move latest and 0.8 to the original v0.8.4 image. Retain v0.8.4 and earlier releases, images, tags and assets. Do not rebuild old versions or rewrite commit history. Never reuse withdrawn version numbers.

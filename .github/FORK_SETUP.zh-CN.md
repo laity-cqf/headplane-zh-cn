@@ -1,6 +1,6 @@
 # Headplane zh-CN 双语版本维护（非官方）
 
-> 2026-12-19：当前固定为社区 0.8.4，后续版本已撤回。暂停上游同步、重构和新版本发行；下文未来升级／发行步骤仅为保留流程，需维护者明确恢复后才执行。以 session/MAINTENANCE.zh-CN.md 为当前规则。
+> 2026-12-19：保留社区 0.8.4 原界面，0.8.5～0.8.9 已撤回且不可复用。维护者随后授权定向功能补齐，并在全部检查通过后发布社区维护版 v0.8.10-zh；只按本次授权执行发行流程，不恢复上游自动同步或原型重构。以 session/MAINTENANCE.zh-CN.md 为当前规则。
 
 `laity-cqf/headplane-zh-cn` 是 [tale/headplane](https://github.com/tale/headplane) 的社区中英双语 fork，**不是 Headplane、Headscale 或 Tailscale 官方中文版**。保留上游 `LICENSE` 原文、作者版权及来源说明。
 

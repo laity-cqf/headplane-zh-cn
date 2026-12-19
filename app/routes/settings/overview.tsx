@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import { data } from "react-router";
 
+import HeadscaleConfigNotice from "~/components/headscale-config-notice";
 import Link from "~/components/link";
 import PageError from "~/components/page-error";
 import { useI18n } from "~/i18n/provider";
@@ -12,16 +14,18 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const headscaleConfig = context.get(headscaleConfigContext);
   const auth = context.get(authContext);
   const principal = await auth.require(request);
+  if (!auth.can(principal, Capabilities.read_feature)) throw data(null, 403);
 
   return {
     config: headscaleConfig.writable(),
+    readable: headscaleConfig.readable(),
     hasOidcConfig: headscaleConfig.hasOIDCConfig(),
     canConfigure: auth.can(principal, Capabilities.configure_iam),
   };
 }
 
 export default function Page({
-  loaderData: { config, hasOidcConfig, canConfigure },
+  loaderData: { config, readable, hasOidcConfig, canConfigure },
 }: Route.ComponentProps) {
   const { t } = useI18n();
   return (
@@ -30,6 +34,7 @@ export default function Page({
         <h1 className="mb-4 text-2xl font-medium">{t("settings.title")}</h1>
         <p>{t("settings.description")}</p>
       </div>
+      {!readable && <HeadscaleConfigNotice />}
       <div className="flex w-full flex-col sm:w-2/3">
         <h1 className="mb-4 text-2xl font-medium">{t("authKeys.title")}</h1>
         <p>

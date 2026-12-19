@@ -1,6 +1,6 @@
 # Headplane zh-CN (unofficial fork)
 
-> This fork is pinned to community v0.8.4-zh. Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`. Later frontend rebuild releases are withdrawn; upgrades and new releases are paused.
+> Community maintenance release v0.8.10-zh retains the original bilingual interface and restores feature entrances, DNS ordering and Agent compatibility. Release requires successful exact-source CI; v0.8.4 and earlier assets are preserved.
 
 This is `laity-cqf/headplane-zh-cn`, a community-maintained English and
 Simplified Chinese fork of [tale/headplane](https://github.com/tale/headplane).

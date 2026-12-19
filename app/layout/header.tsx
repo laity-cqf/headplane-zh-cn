@@ -39,7 +39,6 @@ export interface HeaderProps {
     policy: boolean;
     settings: boolean;
   };
-  configAvailable: boolean;
 }
 
 const tabs = [
@@ -60,7 +59,7 @@ const colorSchemes = [
   icon: typeof Monitor;
 }>;
 
-export default function Header({ user, access, configAvailable }: HeaderProps) {
+export default function Header({ user, access }: HeaderProps) {
   const { t } = useI18n();
   const submit = useSubmit();
   const showTabs = access.ui;
@@ -93,7 +92,6 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
             <nav className="hidden items-center gap-x-2 overflow-x-auto p-1 text-sm font-medium md:flex">
               {tabs.map((tab) => {
                 if (!access[tab.key]) return null;
-                if ((tab.key === "dns" || tab.key === "settings") && !configAvailable) return null;
 
                 return (
                   <NavLink
@@ -202,7 +200,6 @@ export default function Header({ user, access, configAvailable }: HeaderProps) {
           <nav className="flex items-center gap-x-2 text-sm font-medium">
             {tabs.map((tab) => {
               if (!access[tab.key]) return null;
-              if ((tab.key === "dns" || tab.key === "settings") && !configAvailable) return null;
 
               return (
                 <NavLink

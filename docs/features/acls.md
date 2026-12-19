@@ -148,3 +148,7 @@ file editor remains available for corrections. A missing file-mode policy has
 a dedicated error page. Other API failures retain the original diagnostic
 information. Full documentation localization and publication acceptance remain
 in progress; see [language and maintenance](/features/language).
+
+## Formatting the policy source
+
+**Edit file → Format HuJSON** formats the current draft while retaining comments, trailing commas, unknown fields and string values. Invalid syntax is reported without replacing the draft. Formatting does not save or apply the policy; review the diff and save explicitly.

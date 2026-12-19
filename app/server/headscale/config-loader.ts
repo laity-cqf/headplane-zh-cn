@@ -141,6 +141,7 @@ interface HeadscaleConfig {
   getControlSettings: () => ControlSettings;
   readable: () => boolean;
   writable: () => boolean;
+  recordsWritable: () => boolean;
   getDNSConfig: () => DNSConfigView;
   getMagicDNSBaseDomain: () => string | undefined;
   getOIDCConfig: () => OIDCConfigView | undefined;
@@ -170,6 +171,7 @@ function createHeadscaleConfig(
     getControlSettings: () => readControlSettings(state.config),
     readable: () => readable(state),
     writable: () => writable(state),
+    recordsWritable: () => (state.dns ? state.dns.writable() : writable(state)),
     getDNSConfig: () => getDNSConfig(state),
     getMagicDNSBaseDomain: () => getMagicDNSBaseDomain(state),
     getOIDCConfig: () => getOIDCConfig(state),

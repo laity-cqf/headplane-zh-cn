@@ -1,0 +1,26 @@
+# Upstream feature comparison
+
+Compared on 2026-12-19 against upstream's published **v0.8.3** (`8b9b679e793c40404fe9d3604bb792fab2a2e69c`) and the development branch (`b02f2342404060d0e6819248c4d6d800a2517051`). Community 0.8.4 is based on upstream 0.8.2; the community version is not the upstream version.
+
+| Feature                                                                                                            | Finding and result                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| DNS and Settings navigation                                                                                        | Already implemented, but hidden when Headscale YAML was unavailable. The entries now remain visible to permitted users and explain missing configuration.                                        |
+| Client version and OS                                                                                              | Already implemented through the optional Agent. The column now stays visible, using Unknown until real data is supplied, with an Agent setup link.                                               |
+| Auth keys, Agent status and authentication approvals                                                               | Existing Settings features were unreachable from navigation in limited mode. Settings no longer depends on the YAML mount; each operation keeps its own authorization and server-version checks. |
+| DNS server and search-domain ordering                                                                              | Backported from development: up/down controls persist order to YAML. Snapshot checking rejects stale lists and local DNS writes run sequentially.                                                |
+| External DNS records                                                                                               | Backported independent records-file writability. A writable JSON records file remains editable when the main YAML is read-only. Existing inline-record support is retained.                      |
+| HuJSON formatting                                                                                                  | Backported comment-preserving draft formatting and syntax feedback; formatting never saves automatically. Editor extensions are stable while typing, keeping search open.                        |
+| Identity-provider user-management link                                                                             | Backported `oidc.manage_url`; issuer remains the default.                                                                                                                                        |
+| Agent private CAs and peers without addresses                                                                      | Backported upstream v0.8.3 correction `49570ec9f9d151feaf5e01a5029bda54dca1f166`. Public roots remain trusted; an addressless peer does not stop other syncs.                                    |
+| Agent diagnostics                                                                                                  | Consecutive failures and Agent node key are shown. No completed first sync means pending rather than healthy. Machine-read permission protects both status and sync.                             |
+| ACL/Grants, auto approvers, node capabilities, policy tests, subnet gateways, Headscale 0.29 settings, Browser SSH | Already present in community 0.8.4. Their existing server-version, file-access, client and permission requirements still apply; see the feature guides.                                          |
+
+## Development-only differences
+
+Upstream main is not its published 0.8.3 release. Its full UI redesign, runtime `server.base_path`, signed-JWT proxy authentication, latest-Tailscale-version badges and additional behavior changes are separate from released-version parity. The maintainer selected released v0.8.3 as the comparison baseline. This task retains the original bilingual interface and does not replace the application with main, restart automatic upstream synchronization, deploy to production. Broader development-branch adoption needs a selected scope and its own compatibility acceptance.
+
+## Enabling the highlighted features
+
+Read [Settings](/features/settings#feature-availability), [DNS](/features/dns#requirements) and [Agent](/features/agent). Menus do not grant file access: mount the Headscale YAML and configure `headscale.config_path` to read real DNS settings. To populate client information, enable the Agent on Headscale 0.28+ with `headscale.api_key`. These changes are source changes; existing v0.8.4 images are not overwritten.
+
+The maintainer subsequently authorized community maintenance release **v0.8.10-zh** (image `v0.8.10`) once all exact-source checks pass. This new version preserves 0.8.4 and does not reuse withdrawn 0.8.5–0.8.9.

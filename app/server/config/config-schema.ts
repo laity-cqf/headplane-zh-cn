@@ -119,6 +119,7 @@ const assignableRole = '"admin" | "network_admin" | "it_admin" | "auditor" | "vi
 const oidcConfig = type({
   enabled: "boolean = true",
   issuer: "string.url",
+  manage_url: "string.url?",
   client_id: "string",
   client_secret: "string",
   headscale_api_key: type("string")
@@ -171,6 +172,7 @@ const oidcConfig = type({
 const partialOidcConfig = type({
   enabled: "boolean?",
   issuer: "string.url?",
+  manage_url: "string.url?",
   client_id: "string?",
   client_secret: "string?",
   use_pkce: "boolean?",

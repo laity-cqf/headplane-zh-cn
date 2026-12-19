@@ -73,3 +73,9 @@ integration:
   <img class="light-only" src="../../assets/machine-light.png" alt="设备详情页" />
   <figcaption>设备详情页（上游英文界面截图）</figcaption>
 </figure>
+
+## 客户端信息与私有 CA {#client-information-and-private-cas}
+
+设备列表在 Agent 未启用时也显示版本／系统列。启用 Agent 后才能获得真实客户端详情及浏览器 SSH 主机信息。Agent 页显示连续失败次数和自身节点密钥；查看或触发同步均要求设备读取权限。首次同步未完成时，不会显示为健康。
+
+Agent 继承 `NODE_EXTRA_CA_CERTS` 和 `headscale.tls_cert_path` 中的额外 CA 文件，同时保留公共证书根。证书文件路径必须对 Agent 可读。没有 Tailscale 地址的节点会被跳过，不再使整次同步中断。

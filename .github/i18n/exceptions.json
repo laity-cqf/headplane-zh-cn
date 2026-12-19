@@ -358,6 +358,11 @@
       "file": "app/routes/acls/dialogs/grant.tsx",
       "text": "placeholder=\"tcp:443\"",
       "reason": "配置键、协议名称或可直接执行的技术示例，保留原文。"
+    },
+    {
+      "file": "app/components/headscale-config-notice.tsx",
+      "text": "headscale.config_path",
+      "reason": "Headplane 配置键，须原样显示以便填写配置。"
     }
   ]
 }

@@ -15,3 +15,13 @@ OIDC restrictions use permitted email domains, groups and users. An empty list p
 ## Headplane Agent
 
 The [Agent](/features/agent) still requires Headscale 0.28+ and headscale.api_key. The page translates disabled, pending approval, healthy, sync time/count and error states. Known diagnostics receive a Chinese explanation; unknown errors and original details remain visible. Changing language does not trigger a sync.
+
+## Feature availability
+
+Settings remains available to permitted accounts even without a mounted Headscale YAML. Auth keys, authentication approvals and Agent status use their own permissions and API/version requirements; they do not require YAML access. DNS and Headscale server settings explain their configuration requirements instead of disappearing. Read-only server settings stay read-only.
+
+The machines list always shows its version/OS column. Unknown means the optional Agent has not supplied that information. Open **Settings → Agent Settings** to see why it is disabled or failing. Configure Headscale 0.28+, `headscale.api_key` and `integration.agent.enabled: true`; preserve the Agent work directory. No client version or operating system is inferred from the node name.
+
+## Identity-provider management
+
+Set `oidc.manage_url` to the provider's user-management page if it differs from `oidc.issuer`. The provider link on Users opens this URL; omitting it retains the issuer link. This does not change sign-in endpoints.

@@ -10,6 +10,7 @@ import { useI18n } from "~/i18n/provider";
 import cn from "~/utils/cn";
 
 import AddNS from "../dialogs/add-ns";
+import Reorder from "./reorder";
 
 interface Props {
   nameservers: Record<string, string[]>;
@@ -113,21 +114,29 @@ function NameserverList({ isGlobal, isDisabled, nameservers, overrideLocalDns, n
           ? list.map((ns) => (
               <TableList.Item key={ns}>
                 <p className="font-mono text-sm">{ns}</p>
-                <Form method="POST">
-                  <input name="action_id" type="hidden" value="remove_ns" />
-                  <input name="ns" type="hidden" value={ns} />
-                  <input name="split_name" type="hidden" value={isGlobal ? "global" : name} />
-                  <Button
-                    className={cn(
-                      "shrink-0 whitespace-nowrap px-2 py-1 rounded-md",
-                      "text-red-500 dark:text-red-400",
-                    )}
+                <div className="flex shrink-0 items-center gap-2">
+                  <Reorder
+                    items={list}
+                    item={ns}
+                    split={isGlobal ? "global" : name}
                     disabled={isDisabled}
-                    type="submit"
-                  >
-                    {t("common.remove")}
-                  </Button>
-                </Form>
+                  />
+                  <Form method="POST">
+                    <input name="action_id" type="hidden" value="remove_ns" />
+                    <input name="ns" type="hidden" value={ns} />
+                    <input name="split_name" type="hidden" value={isGlobal ? "global" : name} />
+                    <Button
+                      className={cn(
+                        "shrink-0 whitespace-nowrap px-2 py-1 rounded-md",
+                        "text-red-500 dark:text-red-400",
+                      )}
+                      disabled={isDisabled}
+                      type="submit"
+                    >
+                      {t("common.remove")}
+                    </Button>
+                  </Form>
+                </div>
               </TableList.Item>
             ))
           : undefined}

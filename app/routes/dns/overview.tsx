@@ -1,7 +1,8 @@
 import type { ActionFunctionArgs } from "react-router";
-import { useLoaderData } from "react-router";
+import { useActionData, useLoaderData } from "react-router";
 
 import Code from "~/components/code";
+import HeadscaleConfigNotice from "~/components/headscale-config-notice";
 import Notice from "~/components/notice";
 import PageError from "~/components/page-error";
 import { getLocale } from "~/i18n/locale.server";
@@ -24,10 +25,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const auth = context.get(authContext);
   const headscaleConfig = context.get(headscaleConfigContext);
 
-  if (!headscaleConfig.readable()) {
-    throw new Error(t("dns.noConfig"));
-  }
-
   const principal = await auth.require(request);
   const check = auth.can(principal, Capabilities.read_network);
   if (!check) {
@@ -35,14 +32,20 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw new Error(t("dns.viewForbidden"));
   }
 
+  if (!headscaleConfig.readable()) {
+    return { available: false as const };
+  }
+
   const writablePermission = auth.can(principal, Capabilities.write_network);
 
   const dns = headscaleConfig.getDNSConfig();
 
   return {
+    available: true as const,
     ...dns,
     access: writablePermission,
     writable: headscaleConfig.writable(),
+    recordsWritable: headscaleConfig.recordsWritable(),
   };
 }
 
@@ -53,6 +56,16 @@ export async function action(data: ActionFunctionArgs) {
 export default function Page() {
   const { t } = useI18n();
   const data = useLoaderData<typeof loader>();
+  const result = useActionData<typeof action>();
+
+  if (!data.available) {
+    return (
+      <div>
+        <h1 className="text-2xl font-medium">{t("dns.page")}</h1>
+        <HeadscaleConfigNotice />
+      </div>
+    );
+  }
 
   const allNs: Record<string, string[]> = {};
   for (const key of Object.keys(data.splitDns)) {
@@ -64,11 +77,17 @@ export default function Page() {
 
   return (
     <div className="flex max-w-(--breakpoint-lg) flex-col gap-16">
+      {result && "message" in result && (
+        <p role={"success" in result && !result.success ? "alert" : "status"}>{result.message}</p>
+      )}
       {data.writable ? undefined : <Notice>{t("dns.readOnly")}</Notice>}
       {data.access ? undefined : <Notice>{t("dns.noPermission")}</Notice>}
       <RenameTailnet isDisabled={isDisabled} name={data.baseDomain} />
       <ManageNS isDisabled={isDisabled} nameservers={allNs} overrideLocalDns={data.overrideDns} />
-      <ManageRecords isDisabled={isDisabled} records={data.extraRecords} />
+      <ManageRecords
+        isDisabled={!data.access || !data.recordsWritable}
+        records={data.extraRecords}
+      />
       <ManageDomains
         isDisabled={isDisabled}
         magic={data.magicDns ? data.baseDomain : undefined}

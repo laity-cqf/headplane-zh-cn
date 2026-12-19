@@ -4,6 +4,24 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：开始验收社区维护版 0.8.10
+
+- **授权**：用户要求全部通过后发布一个新版本，选择未使用的 v0.8.10-zh／镜像 v0.8.10；不复用撤回的 0.8.5～0.8.9，不覆盖 0.8.4。只定向补齐功能，保留原双语界面，不恢复自动上游同步或部署生产。
+- **候选**：main 保持 development、publicationReady=false；已加入双语发行说明，Build 工作流明确运行 Go internal 单测，DNS 页显示排序与验证操作结果。先提交并推送 main，获取真实 Headscale／容器／Nix 验收，随后更新 stable。
+- **本地**：此前 327 单测、应用／文档／翻译及 Go 测试与双架构交叉编译通过；本次发布脚本 17 项通过，类型检查通过。后续以精确 stable 提交的 Build／Translations／Docs push 和 Release 实际结果为准。
+- **English**: The maintainer authorized publishing one new maintenance version after all checks pass. Preparing v0.8.10-zh without reusing withdrawn versions or replacing historical assets; main remains non-publishing development. Real Headscale, container and Nix acceptance will run on GitHub before stable is accepted and tagged.
+
+## 2026-12-19：按正式上游 0.8.3 补齐功能并恢复入口可见性
+
+- **授权与基准**：维护者明确选择“正式版 v0.8.3 为基准，补齐功能并保留当前界面”。通过 gh 核对上游最新正式版为 v0.8.3 / 8b9b679e793c40404fe9d3604bb792fab2a2e69c，main 为 b02f2342404060d0e6819248c4d6d800a2517051。保留社区 0.8.4 页面和双语界面，package.json 的真实上游基础仍为 0.8.2，仅定向移植；不做整线升级，不恢复自动同步，不发布。
+- **截图根因**：DNS、设置及设备版本信息本已有实现；菜单受 Headscale YAML 可读性判断隐藏，版本列受 Agent 启用条件隐藏。现在有权限者始终可见 DNS／设置，缺配置时展示挂载及 headscale.config_path 指引；设置里的密钥、审批、Agent 不再被无 YAML 的状态挡住。版本／系统列保持显示，未取得真实信息时为未知，并提供 Agent 设置入口；不猜测设备数据。
+- **补齐**：DNS 全局／分域服务器和搜索域上移下移持久化（快照冲突检查、同进程串行写入、只读和权限限制）；外部 JSON 记录文件独立写权限；防止启用 DNS 覆盖时删除最后一个全局服务器；HuJSON 草稿格式化保留注释及未知字段、不自动保存，稳定编辑器扩展；修正尾逗号扫描误改字符串内逗号；oidc.manage_url 提供用户管理链接。Agent 补齐连续失败和自身节点密钥、首轮同步等待状态及读设备权限检查。
+- **上游 0.8.3 修复**：定向移植 49570ec9 的 Agent 私有 CA 及无地址节点处理，保留系统证书根。配置/schema、Go 源码和集成 harness 同步更新；双语文档、更新日志、config.example.yaml、选定翻译指纹及维护手册已更新。完整功能表见 docs/zh-CN/features/upstream-parity.md；没有引入 main 的 UI 重做、JWT 代理登录、运行时 base_path 或最新 Tailscale 版本提示。
+- **验证通过**：Node 24.11.1、pnpm 10.4.0；327 项单测（新增 20 项，含文件落盘、排序冲突、权限、外部记录及双语导航渲染）、pnpm run typecheck、lint、应用构建、VitePress 文档构建、翻译检查（944 消息／120 UI 源文件／30 文档对）、定向格式与 diff 检查。lint 仅原有 app/utils/live-data.tsx 未使用参数警告。
+- **Go 验证**：下载 go.dev 列出的 Go 1.27.3 Windows 压缩包并核对 SHA256，仅存 ignored .cache/feature-parity-go。internal 全部 Go 测试通过，Agent 的 linux/amd64 与 linux/arm64 交叉编译通过，gofmt 检查通过。原上游私有 CA 测试在 Windows 原生证书池先失败；验证时通过 SSL_CERT_FILE、SSL_CERT_DIR 与 x509sslcertoverrideplatform=1 使用 Node 公共 CA 根文件后通过，生产代码未绕过 TLS 校验。Linux 实际运行仍需 CI。
+- **验收限制**：已实际运行 pnpm test:integration；因为本机无 Docker／容器运行时，14 个文件报告 249 失败、14 跳过，根因为 Could not find a working container runtime strategy，不能视为真实 Headscale 验收。没有假 Headscale，没有登录后浏览器交互或生产运行验收；本次未提交、推送、创建版本、发布镜像、操作 stable 或部署生产。现有 v0.8.4 镜像不包含这些工作区修改。
+- **English**: Preserved the original bilingual interface and used published upstream v0.8.3 as the selected baseline. Fixed configuration-hidden navigation and Agent-hidden version columns, added DNS ordering, separate record-file editing, comment-preserving formatting, OIDC management links and upstream Agent fixes. All 327 unit tests, types, lint, application/docs/localization checks, internal Go tests and Linux amd64/arm64 Agent cross-builds passed. Real Headscale integration was attempted but blocked by the missing container runtime. Source changes remain local and unreleased; no stable or production changes.
+
 ## 2026-12-19：回退至 0.8.4 并撤回后续版本
 
 - **授权与范围**：维护者明确要求撤销失败的页面重构，产品代码恢复至 v0.8.4-zh，停止后续版本；本次允许删除指定的 0.8.5～0.8.9 发布资产。

@@ -218,6 +218,9 @@ integration:
 #   # The OIDC issuer URL
 #   issuer: "https://accounts.google.com"
 #
+#   # Optional user-management link on the Users page (defaults to issuer).
+#   # manage_url: "https://idp.example.com/admin/users"
+#
 #   # DEPRECATED: Use headscale.api_key instead.
 #   # If set, this will be used as a fallback for headscale.api_key.
 #   headscale_api_key: "<your-headscale-api-key>"

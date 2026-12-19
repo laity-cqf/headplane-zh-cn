@@ -33,7 +33,10 @@ The maintainer froze this fork at community v0.8.4-zh on 2026-12-19. Both main
 and stable use its original product code and bilingual UI. Do not resume the
 prototype frontend rebuild, upstream synchronization or new releases without
 an explicit request. This freeze takes precedence over future-upgrade procedures
-below. main remains development and cannot publish. The one-time authorized
+below. The maintainer subsequently authorized scoped feature additions and one
+community v0.8.10-zh release after all exact-source checks pass. Preserve the
+original bilingual interface; automatic upstream sync and the prototype rebuild
+remain paused. Never reuse withdrawn 0.8.5–0.8.9. main remains development and cannot publish. The one-time authorized
 withdrawal removes 0.8.5 through 0.8.9 and the later preview; preserve 0.8.4 and
 earlier tags, images and assets, and never reuse withdrawn version numbers. Agent
 

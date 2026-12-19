@@ -2,6 +2,10 @@
 
 ## 当前状态
 
+- 2026-12-19 发行授权：用户要求“如果全部通过了，那就发布一个新版本”。准备全新社区 v0.8.10-zh／镜像 v0.8.10，不复用撤回版本；main 保持 development、publicationReady=false，待 GitHub 全量检查后同步 stable 并按精确提交验收发行。不操作生产。
+
+- 2026-12-19 后续功能任务：维护者选择正式上游 v0.8.3 为对比基准，保留现有 0.8.4 双语界面。main 本地已修复隐藏的 DNS／设置入口、常显客户端版本列，补 DNS 排序、外部记录权限、HuJSON 格式化、OIDC 管理链接和上游 Agent 修复；详细功能表见 ../docs/zh-CN/features/upstream-parity.md。327 单测、typecheck、lint、应用／文档／翻译、Go 测试及 Agent linux/amd64、arm64 交叉编译通过；真实 Headscale 集成因缺少容器运行时未验收。改动未提交、未推送、未发布、未操作 stable 或生产；已有 0.8.4 镜像不含本轮源码修改。以下冻结记录保留为原发行状态，本任务仅授权定向补齐，自动同步／原型重做／新发行继续暂停。
+
 - 2026-12-19：按维护者要求，main 与 stable 的应用、测试、依赖和文档恢复为社区 v0.8.4-zh（提交 28b94da361b005b1d8bca7d42ac0f3c1f4192a07）；撤销此后的页面重构。真实上游仍为 Headplane 0.8.2，package.json 保持该版本。
 - 当前保留版本为 v0.8.4-zh，镜像 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4；原多架构摘要 sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533。
 - v0.8.5-zh 至 v0.8.9-zh 的 GitHub Release 和远端标签已删除；v0.8.4-zh 已设为 Latest。后续 36 个容器清单及预览镜像已删除；latest／0.8 已恢复原 0.8.4 摘要，匿名验证通过。两分支 Build／Translations／Docs 已全部成功，原镜像双架构真实 Headscale 验证通过，详情见 HISTORY.md 顶部。

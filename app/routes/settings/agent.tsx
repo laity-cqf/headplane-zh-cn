@@ -1,4 +1,4 @@
-import { useFetcher } from "react-router";
+import { data, useFetcher } from "react-router";
 
 import Button from "~/components/button";
 import Link from "~/components/link";
@@ -9,6 +9,7 @@ import Title from "~/components/title";
 import { agentError, agentReason } from "~/i18n/agent";
 import { useI18n } from "~/i18n/provider";
 import { agentsContext, authContext } from "~/server/context";
+import { Capabilities } from "~/server/web/roles";
 import { formatTimeDelta } from "~/utils/time";
 
 import type { Route } from "./+types/agent";
@@ -17,7 +18,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const agents = context.get(agentsContext);
   const auth = context.get(authContext);
 
-  await auth.require(request);
+  const principal = await auth.require(request);
+  if (!auth.can(principal, Capabilities.read_machines)) throw data(null, 403);
 
   if (agents.state !== "enabled") {
     return { enabled: false as const, reason: agents.reason };
@@ -28,6 +30,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     enabled: true as const,
     syncedAt: sync.syncedAt?.toISOString() ?? null,
     nodeCount: sync.nodeCount,
+    consecutiveErrors: sync.consecutiveErrors,
+    nodeKey: agents.value.agentNodeKey(),
     error: sync.error,
     authUrl: sync.authUrl,
   };
@@ -37,7 +41,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   const agents = context.get(agentsContext);
   const auth = context.get(authContext);
 
-  await auth.require(request);
+  const principal = await auth.require(request);
+  if (!auth.can(principal, Capabilities.read_machines)) throw data(null, 403);
 
   if (agents.state !== "enabled") {
     return { success: false, error: agents.reason };
@@ -71,7 +76,7 @@ export default function Page({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  const isPending = !loaderData.syncedAt && loaderData.authUrl;
+  const isPending = !loaderData.syncedAt;
   const hasError = Boolean(loaderData.error);
 
   return (
@@ -109,9 +114,13 @@ export default function Page({ loaderData }: Route.ComponentProps) {
           </span>
           {loaderData.nodeCount}
         </Text>
+        <Text>{t("features.agent.errors", { count: loaderData.consecutiveErrors })}</Text>
+        {loaderData.nodeKey && (
+          <Text>{t("features.agent.nodeKey", { key: loaderData.nodeKey })}</Text>
+        )}
       </div>
 
-      {isPending ? (
+      {isPending && loaderData.authUrl ? (
         <Notice variant="warning" title={t("agent.approvalTitle")}>
           {t("agent.approvalDescription")}{" "}
           <Link external styled to={loaderData.authUrl!}>
