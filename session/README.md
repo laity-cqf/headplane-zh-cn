@@ -2,29 +2,16 @@
 
 ## 当前状态
 
-- **最新授权（2026-12-19）**：用户同意 0.8.10 不可用就继续顺延。0.8.5～0.8.10 的不可变标签均已退役并由 GitHub 保留，本次准备 **v0.8.11-zh／镜像 v0.8.11**，已确认 Git 标签和镜像均未占用。保留已验收功能及原双语界面；等待新精确提交 CI 与 Release 验收。main 仍 development 不发布，未部署生产；以下命名待定记录为历史。
-
-- **当前发行仍为 v0.8.4-zh**：误发 v0.8.10 的 Release／远端标签和五个容器清单已全部删除；latest／0.8 已恢复原 v0.8.4 摘要。清理验收 Release run 50470491912 成功，v0.8.4 及更早资产保留。修正后的 0.8.5 源码 CI 全通过，但 GitHub 永久保留旧不可变 v0.8.5-zh 标签并拒绝重建，尚未发布；已向维护者提出 v0.8.5-community 标签（显示／镜像仍 0.8.5）或暂缓发行的选项。main 开发通道，stable 暂停 publicationReady，无生产部署。以下历史状态由本条覆盖。
-
-- **发行阻塞（2026-12-19）**：0.8.5 的 main／stable 新精确提交 Build／Translations／Docs 已全通过，但 GitHub 因旧版不可变发行占用过 `v0.8.5-zh` 而以 GH013 永久禁止重建该标签。尚未发布新 0.8.5；误发 0.8.10 Release 与远端标签已撤回，正在恢复默认镜像到 0.8.4 并清理其镜像。需维护者选择可用的新 Git 标签名；不关闭不可变保护或伪报发布成功。
-
-- **最新指令（2026-12-19）**：维护者明确要求将误发 0.8.10 更正为 0.8.5，0.8.4 后连续编号。0.8.5 当前不存在，本次明确授权使用，旧不复用规则对本次不适用；保留原双语功能与 0.8.4 及更早资产。正在更正元数据并重新进行精确源码验收／发布，误发资产已做仓库外备份；下列 0.8.10 发行记录属于待撤回历史。无生产部署。
-
-- 2026-12-19 最新发行：**v0.8.10-zh 已正式发布并设为 Latest**，保留原界面与中英切换。镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.10`，双架构摘要 `sha256:34065f36624a5b75023772565d7e3978410ae8fbdd2c1c8ea6f191c221fd9d91`；`0.8`／`latest` 已前移。发行源码 stable `5deacefe924f1586a22923589be69cb322e0d7d7`，精确提交 Build／Translations／Docs 与 Release 50464497507 全部成功；327 单测、249 真实集成（14 适用范围跳过）、Go、Nix、双架构真实运行及匿名拉取通过。四个双语附件及校验和已核对，Release 已锁定。main 保持 development 不发布；上游自动同步与原型重构仍暂停，旧冻结记录仅为历史。v0.8.4 及更早发行保留，0.8.5～0.8.9 不可复用。未部署生产。
-
-- 2026-12-19 发行授权：用户要求“如果全部通过了，那就发布一个新版本”。准备全新社区 v0.8.10-zh／镜像 v0.8.10，不复用撤回版本；main 保持 development、publicationReady=false，待 GitHub 全量检查后同步 stable 并按精确提交验收发行。不操作生产。
-
-- 2026-12-19 后续功能任务：维护者选择正式上游 v0.8.3 为对比基准，保留现有 0.8.4 双语界面。main 本地已修复隐藏的 DNS／设置入口、常显客户端版本列，补 DNS 排序、外部记录权限、HuJSON 格式化、OIDC 管理链接和上游 Agent 修复；详细功能表见 ../docs/zh-CN/features/upstream-parity.md。327 单测、typecheck、lint、应用／文档／翻译、Go 测试及 Agent linux/amd64、arm64 交叉编译通过；真实 Headscale 集成因缺少容器运行时未验收。改动未提交、未推送、未发布、未操作 stable 或生产；已有 0.8.4 镜像不含本轮源码修改。以下冻结记录保留为原发行状态，本任务仅授权定向补齐，自动同步／原型重做／新发行继续暂停。
-
-- 2026-12-19：按维护者要求，main 与 stable 的应用、测试、依赖和文档恢复为社区 v0.8.4-zh（提交 28b94da361b005b1d8bca7d42ac0f3c1f4192a07）；撤销此后的页面重构。真实上游仍为 Headplane 0.8.2，package.json 保持该版本。
-- 当前保留版本为 v0.8.4-zh，镜像 ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4；原多架构摘要 sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533。
-- v0.8.5-zh 至 v0.8.9-zh 的 GitHub Release 和远端标签已删除；v0.8.4-zh 已设为 Latest。后续 36 个容器清单及预览镜像已删除；latest／0.8 已恢复原 0.8.4 摘要，匿名验证通过。两分支 Build／Translations／Docs 已全部成功，原镜像双架构真实 Headscale 验证通过，详情见 HISTORY.md 顶部。
-- 暂停新版本与上游自动同步，直到维护者明确要求恢复。不得重新引入 ui-mockups 页面重构，也不得重建或覆盖 v0.8.4 的镜像、标签和附件。
-- 本机未提交改动已存入 Git stash 和仓库外备份；不重新套用失败重构的测试改动。ignored 的原型与生产资料保持本地，不上传。
-- 本次不操作生产部署或数据卷。历史发布记录仅为历史，不代表仍可下载或当前版本。
+- **最新正式版：v0.8.11-zh（2026-12-19）**。[GitHub Release](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.11-zh) 已发布、锁定并设为 Latest。镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.11`，支持 linux/amd64、linux/arm64；`latest`／`0.8` 已前移。
+- **摘要**：`sha256:ed726b050cd2006c3154f223007df6124e18b3002c0d72a12d255fc9c8e26b9d`。发行源码为 stable `c49bc4aa5b3eb5096601e0b592b8f1d9e5d1cc1a`；Build／Translations／Docs 精确提交 push 与 [Release 50472947579](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50472947579) 均成功。四个公开双语附件与全部校验和已核对。
+- **产品与来源**：保留社区 0.8.4 原有页面和英文／简体中文切换，补齐 DNS／设置入口、客户端版本列、DNS 排序、独立记录文件权限、HuJSON 格式化、OIDC 管理链接及 Agent 修复。真实上游基础是 Headplane 0.8.2，package.json 保持 0.8.2，并定向移植 0.8.3 修复；详见 ../docs/zh-CN/features/upstream-parity.md。
+- **验收**：327 单测、17 仓库脚本测试、Go、Nix 和 249 真实集成通过（14 项适用范围跳过），两个架构均通过六个 Headscale 版本的健康、中英登录和认证后功能入口检查，最终匿名拉取与运行验收成功。
+- **版本决定**：维护者明确授权不可用时顺延。已撤回的不可变 Git 标签 0.8.5～0.8.10 不能重建，因此使用未占用 0.8.11。误发 0.8.10 的 Release、远端标签和五个容器清单已完整删除；0.8.5 镜像也不存在。此前命名尝试及撤回细节保留在 HISTORY.md。
+- **保留与暂停**：v0.8.4 及更早发行资产保持不变；原 0.8.4 镜像摘要 `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`。main 保持 development、不发布；只接受 stable 精确提交验收后的正式发行。自动上游同步和原型重构仍暂停，五工作流保留。
+- **本机与生产**：工作区原本的改动备份、ignored 原型和生产资料保留，不重新套用失败重构测试。误发版本审计备份在 E:/code/headplane-backups/correct-version-0810-to-085-20261219；早先回退备份在 E:/code/headplane-backups/rollback-0.8.4-20261219-141324。本次未部署生产，未改 Headscale 数据库或数据卷。
 
 ## 定位
 
-先读本页及 HISTORY.md 顶部，再按需读 MAINTENANCE.zh-CN.md 或英文版。0.8.4 的详细维护和发布流程见 ../.github/FORK_SETUP.zh-CN.md。
+先读本页及 HISTORY.md 顶部，再按需读 MAINTENANCE.zh-CN.md 或英文版。操作流程见 ../.github/FORK_SETUP.zh-CN.md，当前授权和暂停事项以本页与维护手册为准。
 
-每次任务后更新本页和 HISTORY.md；长期规则同时更新两份维护手册。保留 LICENSE、上游来源和非官方说明。使用 package.json 所需 Node/pnpm；本机工具入口为用户 LOCALAPPDATA/headplane-tools/bin。
+每次任务后更新本页和 HISTORY.md；长期规则同步两份维护手册。保留本地改动、LICENSE、上游来源与非官方声明。按 package.json 使用 Node/pnpm；本机工具入口为用户 LOCALAPPDATA/headplane-tools/bin。不可重建 GitHub 已退役的不可变发行标签，也不可覆盖仍存在的正式镜像完整标签。

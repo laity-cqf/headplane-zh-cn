@@ -4,6 +4,18 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：按授权顺延并正式发布 v0.8.11-zh
+
+- **授权与版本**：用户明确补充“如果也不可用了，就继续向后延续”。0.8.5～0.8.10 的不可变 Git 标签已退役并由 GitHub 永久保留，本次选择并成功创建下一个未使用版本 **v0.8.11-zh**（镜像 v0.8.11）；不重建旧标签、不恢复原型重构。
+- **正式发行**：[v0.8.11-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.11-zh) 已发布、锁定 immutable 并设为 Latest。标签固定到 stable `c49bc4aa5b3eb5096601e0b592b8f1d9e5d1cc1a`；普通正式镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.11`，支持 linux/amd64、linux/arm64。
+- **范围**：保留此前已验收的所有功能与原有双语界面；只修改社区发行版本、双语说明及当前维护决定。已用 git diff 确认 app／internal／runtime／tests／Dockerfile／依赖及 Nix 产品源码与先前已验收实现一致。真实上游仍为 Headplane 0.8.2，package.json 保持 0.8.2，保留定向移植的上游 0.8.3 修复。
+- **精确提交验收**：main `9f9745793830a5491cba6d1ef0c37fe496fb719a` 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471826514)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471826469)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471826402) 全通过；发行 stable 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471830123)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471830081)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50471830166) push 全通过后，才从干净 stable 用发行脚本创建并推送唯一新标签。
+- **检查覆盖**：327 单测、17 仓库脚本测试、Go internal 测试、Nix flake、249 真实 Headscale 集成测试通过（14 项适用范围跳过）。两种架构均在 Headscale 0.27.0、0.27.1、0.28.0、0.29.0、0.29.1、0.29.7 检查启动、真实健康、中英登录、认证后设备页、无 YAML 时 DNS／设置／Agent 入口和无 Agent 时版本列。翻译 944 消息／120 UI 源文件／30 文档对完整通过；双语根路径及归档快照构建通过。
+- **Release 完成**：[50472947579](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50472947579) 全成功，涵盖未占用版本检查、正式镜像上传、按摘要双架构复验、draft 全资产上传后发布锁定、最终双架构匿名拉取和真实运行验收。
+- **摘要及附件**：新镜像摘要 `sha256:ed726b050cd2006c3154f223007df6124e18b3002c0d72a12d255fc9c8e26b9d`；v0.8.11、latest、0.8 已匿名验证为同一摘要并具备双架构。公开下载 docs-root.tar.gz、docs-archive.tar.gz、release-manifest.json、SHA256SUMS 四个附件并逐项核对 GitHub 资产摘要和 SHA256SUMS；清单源码／镜像正确，两份文档归档均有英文及中文功能对比页。本机下载使用 Node --use-system-ca 信任系统证书库，TLS 校验保持开启。
+- **旧版保留与收尾**：v0.8.4 镜像仍为 `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`，更早发行保留；v0.8.10 和 v0.8.5 镜像匿名查询均为 404。main 保持 development／publicationReady=false；自动上游同步和原型重构继续暂停。最终维护记录以 [skip ci] 提交同步 main／stable，不修改已锁定发行标签、镜像或附件。未部署生产，未改 Headscale 数据库及数据卷。
+- **English**: Following the maintainer’s authorization to advance when a requested version is unavailable, published immutable community v0.8.11-zh from stable c49bc4aa5b3eb5096601e0b592b8f1d9e5d1cc1a after exact-source CI passed. All 327 unit tests, 17 automation tests, Go tests, Nix and 249 real Headscale integration tests passed, with 14 applicable skips. Release 50472947579 passed uploaded-digest and anonymous runtime acceptance on amd64/arm64. All four public assets and checksums match; aliases point to the new digest and the original 0.8.4 image is unchanged. The withdrawn 0.8.10 remains absent. No production deployment.
+
 ## 2026-12-19：授权顺延至未使用的社区 0.8.11
 
 - **最新授权**：用户先表示“那就用 0.8.10”，随后补充“如果也不可用了，就继续向后延续”。0.8.10 曾发布为 immutable 后被完整撤回，与 0.8.5 一样由 GitHub 永久保留标签名；遵照授权选择未使用的 v0.8.11-zh／镜像 v0.8.11，不再尝试重建旧标签。
