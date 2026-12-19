@@ -2,6 +2,8 @@
 
 ## 当前状态
 
+- 2026-12-19 最新发行：**v0.8.10-zh 已正式发布并设为 Latest**，保留原界面与中英切换。镜像 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.10`，双架构摘要 `sha256:34065f36624a5b75023772565d7e3978410ae8fbdd2c1c8ea6f191c221fd9d91`；`0.8`／`latest` 已前移。发行源码 stable `5deacefe924f1586a22923589be69cb322e0d7d7`，精确提交 Build／Translations／Docs 与 Release 50464497507 全部成功；327 单测、249 真实集成（14 适用范围跳过）、Go、Nix、双架构真实运行及匿名拉取通过。四个双语附件及校验和已核对，Release 已锁定。main 保持 development 不发布；上游自动同步与原型重构仍暂停，旧冻结记录仅为历史。v0.8.4 及更早发行保留，0.8.5～0.8.9 不可复用。未部署生产。
+
 - 2026-12-19 发行授权：用户要求“如果全部通过了，那就发布一个新版本”。准备全新社区 v0.8.10-zh／镜像 v0.8.10，不复用撤回版本；main 保持 development、publicationReady=false，待 GitHub 全量检查后同步 stable 并按精确提交验收发行。不操作生产。
 
 - 2026-12-19 后续功能任务：维护者选择正式上游 v0.8.3 为对比基准，保留现有 0.8.4 双语界面。main 本地已修复隐藏的 DNS／设置入口、常显客户端版本列，补 DNS 排序、外部记录权限、HuJSON 格式化、OIDC 管理链接和上游 Agent 修复；详细功能表见 ../docs/zh-CN/features/upstream-parity.md。327 单测、typecheck、lint、应用／文档／翻译、Go 测试及 Agent linux/amd64、arm64 交叉编译通过；真实 Headscale 集成因缺少容器运行时未验收。改动未提交、未推送、未发布、未操作 stable 或生产；已有 0.8.4 镜像不含本轮源码修改。以下冻结记录保留为原发行状态，本任务仅授权定向补齐，自动同步／原型重做／新发行继续暂停。
