@@ -4,6 +4,18 @@
 
 Newest entries first. Record actual changes, validation, source references, release/deployment status and next steps. Do not include credentials or production configuration.
 
+## 2026-12-19：正式发布社区功能补齐版 v0.8.10-zh
+
+- **授权与结果**：按用户“全部通过后发布新版本”的要求，发布新的社区维护版 [v0.8.10-zh](https://github.com/laity-cqf/headplane-zh-cn/releases/tag/v0.8.10-zh)。GitHub Release 已发布并锁定 immutable，设为 Latest；普通正式镜像为 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.10`，支持 linux/amd64、linux/arm64。没有复用已撤回的 0.8.5～0.8.9，也没有操作生产。
+- **源码与功能**：发行标签指向 stable `5deacefe924f1586a22923589be69cb322e0d7d7`。保持原有双语界面；修复隐藏的 DNS／设置入口与版本列，补 DNS 排序持久化、独立记录文件权限、HuJSON 格式化、OIDC 管理链接及 Agent 0.8.3 定向修复。真实上游基础仍为 Headplane 0.8.2；package.json 保留 0.8.2，不冒充上游 0.8.10。自动上游同步和原型重构继续暂停。
+- **候选验收**：main `669314dad60d054fd63f2c1aeaad3efc8d498596` 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462407085)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462406975)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462406972) 通过；stable 候选 `f6cb939e076c0c368355d967f3ebe8fab1c63ea5` 的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462411244)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462411301)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50462411234) 通过后才开启 stable publicationReady。
+- **精确发行提交验收**：同一 stable 源码的 [Build](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50463457745)、[Translations](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50463457771)、[Docs](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50463457792) push 全成功，才从干净 stable 用发行脚本创建并推送新标签。main 保持 development／publicationReady=false。
+- **验证覆盖**：327 单测、17 仓库脚本测试、Go internal 测试、249 真实 Headscale 集成测试通过（14 项适用范围跳过）；Nix flake、双语根／归档文档、翻译检查通过。首轮 Nix 因新增 jsonc-parser 的依赖摘要过旧失败，已依据实际构建结果更新到 sha256-7ZMyXikRAEQhcZL+owZM1flP6xNE8Paq2ysFHJgQhU4=，没有跳过检查。容器在六个 Headscale 版本（0.27.0、0.27.1、0.28.0、0.29.0、0.29.1、0.29.7）及 amd64／arm64 检查真实健康、中英登录、认证后设备页，并增加无 YAML 时 DNS／设置／Agent 可访问及版本列可见检查。
+- **发行验收**：[Release 50464497507](https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50464497507) 全成功，包括按上传摘要双架构复验、完整 draft 附件上传后发布锁定，以及最终双架构匿名拉取和真实运行验证。
+- **镜像与附件**：新多架构摘要 `sha256:34065f36624a5b75023772565d7e3978410ae8fbdd2c1c8ea6f191c221fd9d91`；v0.8.10、0.8、latest 均匿名核对为此摘要。下载并核对 docs-root.tar.gz、docs-archive.tar.gz、release-manifest.json、SHA256SUMS 四个资产及全部校验和，文档快照包含中英功能对比页；清单源码和镜像均匹配。原 v0.8.4 镜像仍为 `sha256:9cee931c497ca816e731eb36491c2efee90baa5a1bfe5e5cefdc20dc01a21533`。
+- **完成状态**：产品与 CI 修改已推送 main／stable，发行已经完成。最终会话记录以 [skip ci] 文档提交同步两分支，不改变已锁定标签、镜像及附件。未部署生产、未改 Headscale 数据库或数据卷。
+- **English**: Published immutable community maintenance release v0.8.10-zh from stable 5deacefe924f1586a22923589be69cb322e0d7d7 after exact-source Build, Translations and Docs succeeded. All 327 unit tests, 17 automation tests, Go tests, Nix and 249 real Headscale integration tests passed, with 14 applicable skips. Both image architectures passed the full real Headscale matrix, bilingual access, feature-entrance checks and final anonymous pulls. All four downloaded release assets and checksums match; the original v0.8.4 image is unchanged. No production deployment.
+
 ## 2026-12-19：开始验收社区维护版 0.8.10
 
 - **授权**：用户要求全部通过后发布一个新版本，选择未使用的 v0.8.10-zh／镜像 v0.8.10；不复用撤回的 0.8.5～0.8.9，不覆盖 0.8.4。只定向补齐功能，保留原双语界面，不恢复自动上游同步或部署生产。
