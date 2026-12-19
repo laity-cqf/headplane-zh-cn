@@ -38,11 +38,27 @@ const { startHeadscale } = await import(
 // A registry digest can identify an index. Inspect its selected platform rather
 // than Docker's host-default entry, which may have no downloaded image config.
 assert.equal(
-  docker("image", "inspect", "--platform", platform, image, "--format", "{{.Os}}/{{.Architecture}}"),
+  docker(
+    "image",
+    "inspect",
+    "--platform",
+    platform,
+    image,
+    "--format",
+    "{{.Os}}/{{.Architecture}}",
+  ),
   platform,
 );
 const entrypoint = JSON.parse(
-  docker("image", "inspect", "--platform", platform, image, "--format", "{{json .Config.Entrypoint}}"),
+  docker(
+    "image",
+    "inspect",
+    "--platform",
+    platform,
+    image,
+    "--format",
+    "{{json .Config.Entrypoint}}",
+  ),
 );
 // Distroless uses an absolute Node entrypoint; the debug image puts Node on PATH.
 // /proc/1/exe points at the QEMU interpreter during cross-architecture checks.
@@ -159,6 +175,40 @@ for (const version of versions) {
       headers: { Cookie: cookies, "Accept-Language": "zh-CN" },
     });
     assert.equal(machines.status, 200, "Authenticated Machines page must load");
+    if (!mainHarness) {
+      for (const locale of ["en", "zh-CN"]) {
+        const headers = { Cookie: cookies, "Accept-Language": locale };
+        const response = await fetch(`${base}/machines`, { headers });
+        assert.equal(response.status, 200);
+        const html = await response.text();
+        assert.ok(html.includes('href="/admin/dns"'), "DNS must stay visible without YAML");
+        assert.ok(
+          html.includes('href="/admin/settings"'),
+          "Settings must stay visible without YAML",
+        );
+        const tableHead = html.match(/<thead[\s\S]*?<\/thead>/)?.[0] ?? "";
+        assert.ok(
+          tableHead.includes(locale === "en" ? "Version" : "版本"),
+          "Client version column must remain visible without the Agent",
+        );
+        for (const path of ["/dns", "/settings", "/settings/agent"]) {
+          const page = await fetch(base + path, { headers, redirect: "manual" });
+          assert.equal(page.status, 200, "Limited-mode page must remain accessible: " + path);
+          const content = await page.text();
+          assert.ok(content.includes(`lang="${locale}"`));
+          if (path === "/dns")
+            assert.ok(
+              content.includes("headscale.config_path"),
+              "DNS must explain its missing configuration",
+            );
+          if (path === "/settings")
+            assert.ok(
+              content.includes('href="/admin/settings/auth-keys"'),
+              "Auth keys remain accessible without YAML",
+            );
+        }
+      }
+    }
     console.log(
       `${platform} ${image}: Headscale ${version}, healthcheck, EN/中文 sign-in and authenticated Machines passed`,
     );
