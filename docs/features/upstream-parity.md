@@ -23,4 +23,4 @@ Upstream main is not its published 0.8.3 release. Its full UI redesign, runtime 
 
 Read [Settings](/features/settings#feature-availability), [DNS](/features/dns#requirements) and [Agent](/features/agent). Menus do not grant file access: mount the Headscale YAML and configure `headscale.config_path` to read real DNS settings. To populate client information, enable the Agent on Headscale 0.28+ with `headscale.api_key`. These changes are source changes; existing v0.8.4 images are not overwritten.
 
-The maintainer subsequently authorized community maintenance release **v0.8.10-zh** (image `v0.8.10`) once all exact-source checks pass. This new version preserves 0.8.4 and does not reuse withdrawn 0.8.5–0.8.9.
+The maintainer subsequently authorized community maintenance release **v0.8.5-zh** (image `v0.8.5`) once all exact-source checks pass. This correction preserves 0.8.4 and follows the maintainer’s explicit request to use 0.8.5; the mistaken 0.8.10 is withdrawn.

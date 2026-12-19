@@ -1,6 +1,6 @@
 # Headplane zh-CN (unofficial fork)
 
-> Community maintenance release v0.8.10-zh retains the original bilingual interface and restores feature entrances, DNS ordering and Agent compatibility. Release requires successful exact-source CI; v0.8.4 and earlier assets are preserved.
+> Community maintenance release v0.8.5-zh retains the original bilingual interface and restores feature entrances, DNS ordering and Agent compatibility. Release requires successful exact-source CI; v0.8.4 and earlier assets are preserved.
 
 This is `laity-cqf/headplane-zh-cn`, a community-maintained English and
 Simplified Chinese fork of [tale/headplane](https://github.com/tale/headplane).

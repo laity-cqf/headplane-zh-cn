@@ -23,4 +23,4 @@
 
 参阅[设置](/zh-CN/features/settings#feature-availability)、[DNS](/zh-CN/features/dns#requirements)与 [Agent](/zh-CN/features/agent)。显示菜单不能自动获得文件权限：需要挂载 Headscale YAML，并配置 `headscale.config_path` 才能读取真实 DNS 设置。填充客户端信息需要在 Headscale 0.28+ 配置 `headscale.api_key` 并启用 Agent。本次改动在源码中，已有 v0.8.4 镜像不会被覆盖。
 
-维护者随后授权在全部精确源码检查通过后发布社区维护版 **v0.8.10-zh**（镜像 `v0.8.10`），本次使用新版本，不覆盖原有 0.8.4，也不复用撤回的 0.8.5～0.8.9。
+维护者随后授权在全部精确源码检查通过后发布社区维护版 **v0.8.5-zh**（镜像 `v0.8.5`），本次保留原有 0.8.4，按维护者明确要求接续发布 0.8.5，并撤回误发的 0.8.10。
