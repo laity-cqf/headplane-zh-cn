@@ -1,5 +1,7 @@
 # Headplane zh-CN（非官方 fork）
 
+> 当前版本固定为社区 v0.8.4-zh，使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4`。之后的页面重构版本已撤回，暂停升级与新版本发布。
+
 [English](./README.md) · 简体中文
 
 本仓库为社区维护的 [tale/headplane](https://github.com/tale/headplane) 中英双语 fork，**不是 Headplane、Headscale 或 Tailscale 的官方中文版**。保留上游 [MIT 许可证原文](./LICENSE)及原作者版权声明。

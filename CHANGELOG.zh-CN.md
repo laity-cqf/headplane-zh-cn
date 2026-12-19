@@ -1,5 +1,9 @@
 # 下一版本（Next） {#next}
 
+## 修复
+
+- 恢复社区 0.8.4 原有界面并撤回后续页面重构版本；继续使用现有 v0.8.4 镜像，不重建镜像，暂停开发升级与上游同步。
+
 ## 升级步骤 {#upgrading}
 
 - 使用 `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` 获取 Headscale 0.29 可视化操作。修改服务器设置前，以可写方式挂载 Headscale YAML；未配置 Docker 集成时，保存后完整重启 Headscale。在 Headscale 0.29.7+ 启用 SSH 环境变量转发前，将 SSH 目标客户端升级到 Tailscale 1.104.4+。

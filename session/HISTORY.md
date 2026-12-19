@@ -10,10 +10,12 @@ Newest entries first. Record actual changes, validation, source references, rele
 - **代码**：main、stable 恢复标签 28b94da361b005b1d8bca7d42ac0f3c1f4192a07 的应用、测试、依赖、文档与五工作流。保留提交历史，另作恢复提交；main 保持 development，两分支关闭 publicationReady。
 - **备份**：原有 6 项本机改动保存在 Git stash；完整 refs／stash bundle、会话原文及发布清单位于仓库外 E:/code/headplane-backups/rollback-0.8.4-20261219-141324。ignored 原型与生产目录保持原位，不上传。
 - **已完成发布撤回**：删除 v0.8.5-zh 至 v0.8.9-zh 的 GitHub Releases 和远端标签；原 v0.8.4-zh 恢复为 Latest，保留其标签、附件和镜像原件；更早版本保留。Upstream sync 已暂停。
-- **进行中**：容器版本清理、latest／0.8 别名恢复、本地与远端检查。最终验证结果将在本条补充。
+- **容器清理完成**：一次性 Release 清理运行 https://github.com/laity-cqf/headplane-zh-cn/actions/runs/50453554283 成功，删除 36 个明确选定的后续镜像／平台／provenance 清单（含后期 preview）。匿名 manifest 核对 v0.8.5～v0.8.9 均为 404；latest、0.8 与 v0.8.4 均为原摘要，保留双架构。临时清理入口与脚本随最终记录提交移除。
+- **本地验证**：307 项单测、17 项仓库脚本测试、typecheck、lint、应用构建、VitePress 文档构建通过；翻译仅复核 README 对与 CHANGELOG 对的选定指纹。集成命令已尝试，但初始化因缺少 go（spawnSync go ENOENT）失败；本机也没有 Docker，真实运行由 GitHub 验收。原 Go 源码恢复发行标签原文，没有新 Go 修改；本机提交仅跳过缺少工具的 gofmt，并保留 lint 和已执行的定向文档格式检查。
+- **提交与远端验证**：main 的首个恢复提交 d9269450760ba4abb9080f911ad4e38e134ed778 已推送。首轮 Docs／Translations 因提交格式化改动原文档、软链接及未暂存中文 README 失败；最终提交恢复原文档／软链接并补齐中文，重新运行检查。两分支最终 Build、Translations、Docs 与原镜像双架构验证结果待补充。
 - **长期决定**：当前产品停留 0.8.4；恢复原界面和语言切换。无新指示不继续原型重构、不自动升级、不新发版本。两份手册已同步。
 - **部署**：未操作生产、Headscale 数据库或数据卷。
-- **English**: Restored both branches to the original community 0.8.4 product, withdrew 0.8.5–0.8.9 GitHub releases and tags, selected 0.8.4 as Latest, and suspended upstream automation. Local changes and Git objects are backed up outside the repository. Container cleanup and validation are being completed; no production deployment.
+- **English**: Restored both branches to the original community 0.8.4 product, withdrew 0.8.5–0.8.9 GitHub releases and tags, selected 0.8.4 as Latest, and suspended upstream automation. Local changes and Git objects are backed up outside the repository. All 36 selected later container artifacts were deleted and the original image aliases were verified anonymously. Local checks passed except integration startup blocked by missing Go/Docker; final remote checks are pending. No production deployment.
 
 ## 2026-12-19：提交社区前端代码至 main
 
