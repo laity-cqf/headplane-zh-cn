@@ -931,9 +931,9 @@
     "validation.required": "b609356db4df000b822a439d80f94f9ffa7f63c5cdbd6de2686ec834315ab793"
   },
   "documents": {
-    "CHANGELOG.md": "4ce176e1c33c4b5d5c0ee136f895377115284660dcb6e971103b15eb6aedd2ba",
+    "CHANGELOG.md": "7191e565aab57a411a7fe1bb50fc28ccf62d9552d328fcd7ddf9208355fc3dec",
     "deploy/README.md": "84e01bf48ed7a2a1fa1b19c3bd7f03fed871a06629b3741085cac0abdb1c1e79",
-    "docs/CHANGELOG.md": "3df270dde9bc7a260802b446386e0710c39ee51e687c7c272a4e6a87470b2c8a",
+    "docs/CHANGELOG.md": "8119f32aa02661a6f35b24a2e55f24e1fd4d46431ee5c02504db697f2110d5db",
     "docs/configuration/common-issues.md": "6ae48554aa4f0c0755102963b0c9a1d9e8ae04d482c38cf9253c091c40ce22eb",
     "docs/configuration/index.md": "7ec6417f0318cba9b2435b822769bd1dbf56d031d91a144fdc0092ffb1d91bf4",
     "docs/configuration/tls.md": "d27dd9ffb6dad652f26a9d970ac1cc1bc1c94da1c2f5d95996f46989969878a9",

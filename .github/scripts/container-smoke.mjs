@@ -38,27 +38,11 @@ const { startHeadscale } = await import(
 // A registry digest can identify an index. Inspect its selected platform rather
 // than Docker's host-default entry, which may have no downloaded image config.
 assert.equal(
-  docker(
-    "image",
-    "inspect",
-    "--platform",
-    platform,
-    image,
-    "--format",
-    "{{.Os}}/{{.Architecture}}",
-  ),
+  docker("image", "inspect", "--platform", platform, image, "--format", "{{.Os}}/{{.Architecture}}"),
   platform,
 );
 const entrypoint = JSON.parse(
-  docker(
-    "image",
-    "inspect",
-    "--platform",
-    platform,
-    image,
-    "--format",
-    "{{json .Config.Entrypoint}}",
-  ),
+  docker("image", "inspect", "--platform", platform, image, "--format", "{{json .Config.Entrypoint}}"),
 );
 // Distroless uses an absolute Node entrypoint; the debug image puts Node on PATH.
 // /proc/1/exe points at the QEMU interpreter during cross-architecture checks.

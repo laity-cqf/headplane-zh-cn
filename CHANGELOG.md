@@ -1,5 +1,9 @@
 # Next
 
+## Fixes
+
+- Restore the original community 0.8.4 interface and withdraw the later frontend rebuild releases. Use the existing v0.8.4 image; no new image is built. Development and upstream synchronization remain paused.
+
 ## Upgrading
 
 - Use `ghcr.io/laity-cqf/headplane-zh-cn:v0.8.4` for the Headscale 0.29 visual controls. Mount Headscale YAML with write access to edit server settings and fully restart Headscale after saving when no Docker integration is configured. Upgrade SSH destination clients to Tailscale 1.104.4+ before enabling environment forwarding on Headscale 0.29.7+.
